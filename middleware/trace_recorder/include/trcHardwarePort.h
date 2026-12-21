@@ -620,13 +620,14 @@ uint32_t uiTraceTimerGetValue(void);
 	#define TRACE_ENTER_CRITICAL_SECTION() __asm__ __volatile__("csrr %0, mstatus	\n\t"	\
 																"csrci mstatus, 8	\n\t"	\
 																"andi %0, %0, 8		\n\t"	\
-																: "=r"(TRACE_ALLOC_CRITICAL_SECTION_NAME))
+																: "=r"(TRACE_ALLOC_CRITICAL_SECTION_NAME)	\
+																: : "memory")
     #define TRACE_EXIT_CRITICAL_SECTION() __asm__ __volatile__("csrr a1, mstatus	\n\t"	\
     															"or %0, %0, a1		\n\t"	\
 																"csrs mstatus, %0	\n\t"	\
 																:							\
 																: "r" (TRACE_ALLOC_CRITICAL_SECTION_NAME)	\
-																: "a1")
+																: "a1", "memory")
 	#define TRC_HWTC_TYPE TRC_FREE_RUNNING_32BIT_INCR
 	#define TRC_HWTC_COUNT ({ unsigned int __count;			\
 		__asm__ __volatile__("rdcycle %0" : "=r"(__count));	\
