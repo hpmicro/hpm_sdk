@@ -185,7 +185,12 @@ void irq_handler_trap(void)
         "mv a0, a7\n"
         #endif
         "jalr %0\n"
-        : : "r"(syscall_handler) : "a4"
+        : : "r"(syscall_handler)
+        : "ra", "t0", "t1", "t2", "a0", "a1", "a2", "a3", "a4", "a5",
+#ifndef __riscv_32e
+          "t3", "t4", "t5", "t6", "a6", "a7",
+#endif
+          "memory"
         );
         mepc += 4;
     } else {
@@ -271,7 +276,12 @@ void irq_handler_s_trap(void)
         "mv a0, a7\n"
         #endif
         "jalr %0\n"
-        : : "r"(syscall_handler) : "a4"
+        : : "r"(syscall_handler)
+        : "ra", "t0", "t1", "t2", "a0", "a1", "a2", "a3", "a4", "a5",
+#ifndef __riscv_32e
+          "t3", "t4", "t5", "t6", "a6", "a7",
+#endif
+          "memory"
         );
         sepc += 4;
     } else {
