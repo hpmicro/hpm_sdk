@@ -1052,9 +1052,9 @@ ATTR_ALWAYS_INLINE static inline void uninstall_s_isr(uint32_t irq)
  */
  #define COMPLETE_IRQ_HANDLING_M(irq_num) { \
     __asm volatile("csrci mstatus, 8"); \
-    __asm volatile("lui a4, 0xe4200"); \
-    __asm volatile("li a3, %0" : : "i" (irq_num) :); \
-    __asm volatile("sw a3, 4(a4)"); \
+    __asm volatile("lui a4, 0xe4200\n\t" \
+                   "li a3, %0\n\t" \
+                   "sw a3, 4(a4)" : : "i" (irq_num) : "a3", "a4", "memory"); \
 }
 #else
 /*
@@ -1087,9 +1087,9 @@ SAVE_MCCTL_CONTEXT(); \
  * @brief Complete IRQ Handling
  */
  #define COMPLETE_IRQ_HANDLING_M(irq_num) { \
-    __asm volatile("lui a4, 0xe4200"); \
-    __asm volatile("li a3, %0" : : "i" (irq_num) :); \
-    __asm volatile("sw a3, 4(a4)"); \
+    __asm volatile("lui a4, 0xe4200\n\t" \
+                   "li a3, %0\n\t" \
+                   "sw a3, 4(a4)" : : "i" (irq_num) : "a3", "a4", "memory"); \
 }
 #endif
 
@@ -1123,9 +1123,9 @@ SAVE_MCCTL_CONTEXT(); \
 }
 #define COMPLETE_IRQ_HANDLING_S(irq_num) {\
     __asm volatile("csrci sstatus, 2"); \
-    __asm volatile("lui a4, 0xe4201"); \
-    __asm volatile("li a3, %0" : : "i" (irq_num) :); \
-    __asm volatile("sw a3, 4(a4)"); \
+    __asm volatile("lui a4, 0xe4201\n\t" \
+                   "li a3, %0\n\t" \
+                   "sw a3, 4(a4)" : : "i" (irq_num) : "a3", "a4", "memory"); \
 }
 #else
 #define ENTER_NESTED_IRQ_HANDLING_S() {\
@@ -1136,9 +1136,9 @@ SAVE_MCCTL_CONTEXT(); \
    SAVE_DSP_CONTEXT(); \
 }
 #define COMPLETE_IRQ_HANDLING_S(irq_num) {\
-    __asm volatile("lui a4, 0xe4201"); \
-    __asm volatile("li a3, %0" : : "i" (irq_num) :); \
-    __asm volatile("sw a3, 4(a4)"); \
+    __asm volatile("lui a4, 0xe4201\n\t" \
+                   "li a3, %0\n\t" \
+                   "sw a3, 4(a4)" : : "i" (irq_num) : "a3", "a4", "memory"); \
 }
 #endif
 
@@ -1232,8 +1232,8 @@ HPM_ATTR_MACHINE_INTERRUPT void ISR_NAME_M(irq_num)(void) \
     SAVE_CALLER_CONTEXT(); \
     ENTER_NESTED_IRQ_HANDLING_M();\
     TRACE_EXT_ISR_ENTER(irq_num); \
-    __asm volatile("la t1, %0\n\t" : : "i" (isr) : );\
-    __asm volatile("jalr t1\n");\
+    __asm volatile("la t1, %0\n\t" \
+                   "jalr t1\n" : : "i" (isr) : "t1", "ra", "memory");\
     TRACE_EXT_ISR_EXIT(irq_num); \
     COMPLETE_IRQ_HANDLING_M(irq_num);\
     EXIT_NESTED_IRQ_HANDLING_M();\
@@ -1254,8 +1254,8 @@ HPM_EXTERN_C HPM_ATTR_SUPERVISOR_INTERRUPT void ISR_NAME_S(irq_num)(void);\
 HPM_ATTR_SUPERVISOR_INTERRUPT void ISR_NAME_S(irq_num)(void) {\
     SAVE_CALLER_CONTEXT(); \
     ENTER_NESTED_IRQ_HANDLING_S();\
-    __asm volatile("la t1, %0\n\t" : : "i" (isr) : );\
-    __asm volatile("jalr t1\n");\
+    __asm volatile("la t1, %0\n\t" \
+                   "jalr t1\n" : : "i" (isr) : "t1", "ra", "memory");\
     COMPLETE_IRQ_HANDLING_S(irq_num);\
     EXIT_NESTED_IRQ_HANDLING_S();\
     RESTORE_CALLER_CONTEXT();\
