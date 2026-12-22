@@ -594,7 +594,7 @@ loopatanpu2:
     PUBLIC hpm_tfa_cordic_f32
 
 hpm_tfa_cordic_f32:
-    addi sp, sp, -24
+    addi sp, sp, -32
     sw ra, 12(sp)
     sw a0, 8(sp)
     sw a1, 4(sp)
@@ -636,7 +636,7 @@ loopcordicf32:
     tfa_irq_nest_protect t0, loopcordicf32
     sw x0, 28(t0)
     lw ra, 12(sp)
-    addi sp, sp, 24
+    addi sp, sp, 32
     ret
 
 /**
