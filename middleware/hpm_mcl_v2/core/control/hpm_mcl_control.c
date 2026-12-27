@@ -333,7 +333,7 @@ void hpm_mcl_control_smc_process(mcl_control_smc_t *smc_cfg, float ualpha, float
     }
 
     if (fabs(beta_err) < smc_cfg->cfg.factor.zero) {
-        smc_cfg->zbeta_cal = 2 * alhpa_err * smc_cfg->cfg.factor.ksmc;
+        smc_cfg->zbeta_cal = 2 * beta_err * smc_cfg->cfg.factor.ksmc;
     } else if (beta_err >= smc_cfg->cfg.factor.zero) {
         smc_cfg->zbeta_cal = smc_cfg->cfg.factor.ksmc;
     } else if (beta_err <= -smc_cfg->cfg.factor.zero) {
