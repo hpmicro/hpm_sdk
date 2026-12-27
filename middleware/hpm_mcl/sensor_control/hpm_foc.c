@@ -272,9 +272,9 @@ void hpm_mcl_bldc_foc_svpwm(BLDC_CONTROL_PWM_PARA *par)
 
     if (tuon < 0)
         tuon = 0;
-    if (tuon < 0)
+    if (tvon < 0)
         tvon = 0;
-    if (tuon < 0)
+    if (twon < 0)
         twon = 0;
 
     par->pwmout.pwm_u = tuon;
