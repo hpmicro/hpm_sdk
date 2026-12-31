@@ -26,11 +26,7 @@ When the example runs successfully, the LED starts flashing and following messag
 .. code-block:: console
 
    Toggle the led pin level.
-   LED is off.
-   LED is off.
-   LED is off.
-   LED is off.
-   Toggle the led pin level.
+   LED is on.
    LED is on.
    LED is on.
    LED is on.
@@ -39,4 +35,8 @@ When the example runs successfully, the LED starts flashing and following messag
    LED is off.
    LED is off.
    LED is off.
-
+   Toggle the led pin level.
+   LED is on.
+   LED is on.
+   LED is on.
+   LED is on.

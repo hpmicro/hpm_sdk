@@ -10,13 +10,13 @@
 #define HPM_DAO_H
 
 typedef struct {
-    __RW uint32_t CTRL;                        /* 0x0: Control Register */
-    __R  uint8_t  RESERVED0[4];                /* 0x4 - 0x7: Reserved */
-    __RW uint32_t CMD;                         /* 0x8: Command Register */
-    __RW uint32_t RX_CFGR;                     /* 0xC: Configuration Register */
-    __RW uint32_t RXSLT;                       /* 0x10: RX Slot Control Register */
-    __RW uint32_t HPF_MA;                      /* 0x14: HPF A Coef Register */
-    __RW uint32_t HPF_B;                       /* 0x18: HPF B Coef Register */
+    HPM_REG_RW uint32_t CTRL;                        /* 0x0: Control Register */
+    HPM_REG_RO uint8_t  RESERVED0[4];                /* 0x4 - 0x7: Reserved */
+    HPM_REG_RW uint32_t CMD;                         /* 0x8: Command Register */
+    HPM_REG_RW uint32_t RX_CFGR;                     /* 0xC: Configuration Register */
+    HPM_REG_RW uint32_t RXSLT;                       /* 0x10: RX Slot Control Register */
+    HPM_REG_RW uint32_t HPF_MA;                      /* 0x14: HPF A Coef Register */
+    HPM_REG_RW uint32_t HPF_B;                       /* 0x18: HPF B Coef Register */
 } DAO_Type;
 
 

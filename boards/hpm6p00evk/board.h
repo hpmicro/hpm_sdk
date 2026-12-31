@@ -17,8 +17,11 @@
 #if !defined(CONFIG_NDEBUG_CONSOLE) || !CONFIG_NDEBUG_CONSOLE
 #include "hpm_debug_console.h"
 #endif
-#if defined(CONFIG_ENET_PHY) && CONFIG_ENET_PHY
-#include "hpm_enet_phy_port.h"
+#if defined(CONFIG_HPM_ENET_PHY) && CONFIG_HPM_ENET_PHY
+#include "hpm_enet_phy.h"
+#endif
+#if defined(CONFIG_LWIP_ENET_PORT) && CONFIG_LWIP_ENET_PORT
+#include "hpm_ethernetif.h"
 #endif
 
 #define BOARD_NAME          "hpm6p00evk"
@@ -79,6 +82,9 @@
 #define BOARD_MICROROS_UART_CLK_NAME BOARD_APP_UART_CLK_NAME
 
 /* enet section */
+#define BOARD_ENET_COUNT         (1U)
+#define BOARD_ENET_DEF_IDX       (0)
+
 #define BOARD_ENET_PPS           HPM_ENET0
 #define BOARD_ENET_PPS_IDX       enet_pps_0
 #define BOARD_ENET_PPS_PTP_CLOCK clock_ptp0
@@ -87,14 +93,11 @@
 #define BOARD_ENET_AUXI_SNAPSHOT_IDX       enet_ptp_auxi_snapshot_trigger_1
 #define BOARD_ENET_AUXI_SNAPSHOT_PTP_CLOCK clock_ptp0
 
-#define BOARD_ENET_RGMII_PHY_ITF        HPM_ENET_PHY_ITF_RGMII
-#define BOARD_ENET_RMII_PHY_ITF         HPM_ENET_PHY_ITF_RMII
-#define BOARD_ENET_RMII_INT_REF_CLK     enet_phy_rmii_refclk_dir_in
-#define BOARD_ENET_RGMII                HPM_ENET0
 #define BOARD_ENET_RGMII_RST_GPIO       HPM_GPIO0
 #define BOARD_ENET_RGMII_RST_GPIO_INDEX GPIO_DO_GPIOC
 #define BOARD_ENET_RGMII_RST_GPIO_PIN   (22U)
-#define BOARD_ENET_RGMII_RST_DELAY_MS   (30U)
+#define BOARD_ENET_RGMII_RST_HOLD_MS    (10U)
+#define BOARD_ENET_RGMII_RST_SETTLE_MS  (30U)
 #define BOARD_ENET_RGMII_TX_DLY         (0U)
 #define BOARD_ENET_RGMII_RX_DLY         (0U)
 #define BOARD_ENET_RGMII_PTP_CLOCK      (clock_ptp0)
@@ -482,6 +485,8 @@
 
 /* RDC */
 #define BOARD_RDC_BASE                      HPM_RDC0
+#define BOARD_RDC_DAC_MATRIX_TO_DAC0        trgm_dac_matrix_output_to_dac0_dac
+#define BOARD_RDC_DAC_MATRIX_FROM_RDC       trgm_dac_matrix_in_from_rdc0_dac0
 #define BOARD_RDC_TRGM                      HPM_TRGM0
 #define BOARD_RDC_TRG_IN                    HPM_TRGM0_INPUT_SRC_RDC0_TRGO_0
 #define BOARD_RDC_TRG_OUT                   TRGM_TRGOCFG_TRGM0_P00
@@ -548,6 +553,12 @@
 #define BOARD_PLB_FILTER_SIG_OUTUPT_SOURCE HPM_TRGM0_OUTPUT_SRC_TRGM0_P12
 #define BOARD_PLB_FILTER_IO_TRG_SHIFT      (12)
 
+/* CS/READY/WAIT on PWM.WH (PD12), PWM.VH (PD10), and PWM.UH (PD08). */
+#define BOARD_PLB_CS_INPUT_TRGMUX       HPM_TRGM0_INPUT_SRC_TRGM0_P12
+#define BOARD_PLB_READY_INPUT_TRGMUX    HPM_TRGM0_INPUT_SRC_TRGM0_P10
+#define BOARD_PLB_WAIT_OUTPUT_TRGMUX    HPM_TRGM0_OUTPUT_SRC_TRGM0_P08
+#define BOARD_PLB_WAIT_OUTPUT_IO_SHIFT  (8U)
+
 /* QEO */
 #define BOARD_QEO          HPM_QEO1
 #define BOARD_QEO_TRGM_POS trgm_pos_matrix_output_to_qeo1
@@ -561,7 +572,7 @@
 #define BOARD_SEI_CTRL            SEI_CTRL_1
 #define BOARD_SEI_IRQn            IRQn_SEI0_1
 #define BOARD_SEI_CLOCK_NAME      clock_sei0
-#define BOARD_TRGM_POS_SOURCE_SEI trgm_pos_matrix_in_from_sei_pos1
+#define BOARD_TRGM_POS_SOURCE_SEI trgm_pos_matrix_in_from_sei_ctrl1
 
 /* MTG */
 #define BOARD_TRGM_POS_DEST_MTG trgm_pos_matrix_output_to_mtg0
@@ -746,12 +757,17 @@ void board_init_dac_pins(DAC_Type *ptr);
 void board_init_usb(USB_Type *ptr);
 void board_init_enet_pps_pins(ENET_Type *ptr);
 void board_init_enet_pps_capture_pins(ENET_Type *ptr);
-uint8_t board_get_enet_dma_pbl(ENET_Type *ptr);
-hpm_stat_t board_reset_enet_phy(ENET_Type *ptr);
-#if defined(CONFIG_ENET_PHY) && CONFIG_ENET_PHY
-hpm_stat_t board_init_enet_phy(ENET_Type *ptr);
-void board_get_enet_phy_status(uint8_t idx, void *status);
+#if defined(CONFIG_HPM_ENET_PHY) && CONFIG_HPM_ENET_PHY
+hpm_stat_t board_enet_phy_get_bd_info(hpm_enet_phy_bd_info_t *bd_info);
+hpm_stat_t board_enet_phy_get_bd_info_by_idx(uint8_t idx, hpm_enet_phy_bd_info_t *bd_info);
 #endif
+#if defined(CONFIG_LWIP_ENET_PORT) && CONFIG_LWIP_ENET_PORT
+hpm_stat_t board_enet_get_bd_info(hpm_lwip_bd_info_t *bd_info);
+hpm_stat_t board_enet_get_bd_info_by_idx(uint8_t idx, hpm_lwip_bd_info_t *bd_info);
+#endif
+void board_enet_get_mac(uint8_t mac[6]);
+void board_enet_get_mac_by_idx(uint8_t idx, uint8_t mac[6]);
+uint8_t board_get_enet_dma_pbl(ENET_Type *ptr);
 hpm_stat_t board_init_enet_pins(ENET_Type *ptr);
 hpm_stat_t board_init_enet_rgmii_clock_delay(ENET_Type *ptr);
 hpm_stat_t board_init_enet_ptp_clock(ENET_Type *ptr);

@@ -61,8 +61,7 @@
 #define PLLCTL_SOC_PLL_MAX_COUNT (5U)
 /* PLL reference clock in hz */
 #define PLLCTL_SOC_PLL_REFCLK_FREQ (24U * 1000000UL)
-/* only PLL1 and PLL2 have DIV0, DIV1 */
-#define PLLCTL_SOC_PLL_HAS_DIV0(x) ((((x) == 1) || ((x) == 2)) ? 1 : 0)
+/* All PLLs have DIV0, while only PLL1 and PLL2 have DIV1 */
 #define PLLCTL_SOC_PLL_HAS_DIV1(x) ((((x) == 1) || ((x) == 2)) ? 1 : 0)
 
 
@@ -194,6 +193,7 @@
  */
 #define SPI_SOC_TRANSFER_COUNT_MAX  (512U)
 #define SPI_SOC_FIFO_DEPTH          (4U)
+#define SPI_SOC_SPI0_RX_DMA_REQUIRE_HDMA_CH0_WORKAROUND (1U)    /* Refer to E00036 in HPM6700/HPM6400 Errata */
 
 /*
  * SDXC Section

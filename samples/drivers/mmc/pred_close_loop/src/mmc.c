@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 HPMicro
+ * Copyright (c) 2023-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -51,7 +51,7 @@ void test_mmc_pred_close_loop(void)
 
 void mmc_to_qeo_test(void)
 {
-    trgm_pos_matrix_config(HPM_TRGM0, trgm_pos_matrix_output_to_mmc0, trgm_pos_matrix_in_from_sei_pos1, false);
+    trgm_pos_matrix_config(HPM_TRGM0, trgm_pos_matrix_output_to_mmc0, BOARD_TRGM_POS_SOURCE_SEI, false);
     trgm_pos_matrix_config(HPM_TRGM0, trgm_pos_matrix_output_to_qeo0, trgm_pos_matrix_in_from_mmc0_pos0, false);
 
     qeo_gen_pwm_output();

@@ -10,11 +10,11 @@
 #define HPM_BCFG_H
 
 typedef struct {
-    __RW uint32_t VBG_CFG;                     /* 0x0: Bandgap config */
-    __R  uint8_t  RESERVED0[4];                /* 0x4 - 0x7: Reserved */
-    __RW uint32_t IRC32K_CFG;                  /* 0x8: On-chip 32k oscillator config */
-    __RW uint32_t XTAL32K_CFG;                 /* 0xC: XTAL 32K config */
-    __RW uint32_t CLK_CFG;                     /* 0x10: Clock config */
+    HPM_REG_RW uint32_t VBG_CFG;                     /* 0x0: Bandgap config */
+    HPM_REG_RO uint8_t  RESERVED0[4];                /* 0x4 - 0x7: Reserved */
+    HPM_REG_RW uint32_t IRC32K_CFG;                  /* 0x8: On-chip 32k oscillator config */
+    HPM_REG_RW uint32_t XTAL32K_CFG;                 /* 0xC: XTAL 32K config */
+    HPM_REG_RW uint32_t CLK_CFG;                     /* 0x10: Clock config */
 } BCFG_Type;
 
 

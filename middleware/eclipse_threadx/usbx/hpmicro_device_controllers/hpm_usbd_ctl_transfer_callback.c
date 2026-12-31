@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 HPMicro
+ * Copyright (c) 2023,2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -66,10 +66,21 @@ UINT _hpm_usbd_transfer_complete_callback(usb_message_t *message, uint8_t ep_add
     HPM_USBD_CONTROLLER *hpm_usbd = _ux_system_slave->ux_system_slave_dcd.ux_slave_dcd_controller_hardware;
     UX_SLAVE_TRANSFER *ux_tx_req;
     UX_SLAVE_ENDPOINT *endpoint;
+    HPM_ENDPT_T *hpm_endpt;
+    UINT endpoint_index = ep_addr & ~UX_ENDPOINT_DIRECTION;
 
-    endpoint = (ep_addr & UX_ENDPOINT_DIRECTION) ? \
-               hpm_usbd->hpm_endpt_in[ep_addr & 0x7f].ux_endpt : \
-               hpm_usbd->hpm_endpt_out[ep_addr & 0x7f].ux_endpt;
+    if (endpoint_index >= USB_EP_NUM) {
+        return UX_INVALID_PARAMETER;
+    }
+
+    hpm_endpt = (ep_addr & UX_ENDPOINT_DIRECTION) ?
+                &hpm_usbd->hpm_endpt_in[endpoint_index] : &hpm_usbd->hpm_endpt_out[endpoint_index];
+    endpoint = hpm_endpt->ux_endpt;
+
+    /* Ignore late completion events for an endpoint that has been destroyed. */
+    if ((endpoint == UX_NULL) || ((hpm_endpt->endpt_status & HPM_DCI_ED_STATUS_USED) == 0)) {
+        return UX_SUCCESS;
+    }
 
     /* Get the pointer to the transfer request.  */
     ux_tx_req = &(endpoint->ux_slave_endpoint_transfer_request);

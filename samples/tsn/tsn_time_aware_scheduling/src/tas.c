@@ -10,7 +10,6 @@
  *---------------------------------------------------------------------*/
 #include "tas.h"
 
-static tsw_phy_status_t last_status = {.tsw_phy_link = tsw_phy_link_unknown};
 static uint32_t last_op_gs = 0xff;
 static uint32_t cur_op_gs = 0;
 uint8_t mac[] = {0x98, 0x2c, 0xbc, 0xb1, 0x9f, 0x17};
@@ -42,6 +41,9 @@ tsw_tas_controllist_entry_t entry[3];
 hpm_stat_t tsw_init(TSW_Type *ptr)
 {
     tsw_dma_config_t config;
+    hpm_enet_phy_bd_info_t bd_info;
+
+    board_tsw_phy_get_bd_info(&bd_info);
 
     /* Disable all MACs(TX/RX) */
     tsw_ep_disable_all_mac_ctrl(ptr, tsw_mac_type_emac);
@@ -50,10 +52,9 @@ hpm_stat_t tsw_init(TSW_Type *ptr)
     tsw_ep_set_mac_addr(ptr, BOARD_TSW_PORT, mac, true);
 
     /* Set MAC Mode: GMII, CLKSEL: refclk */
-    tsw_ep_set_mac_mode(ptr, BOARD_TSW_PORT, BOARD_TSW_PORT_ITF ==  tsw_port_phy_itf_rgmii ? tsw_mac_mode_gmii : tsw_mac_mode_mii);
-
-    /* Set port PHY interface */
-    tsw_set_port_interface(ptr, BOARD_TSW_PORT, BOARD_TSW_PORT_ITF);
+    tsw_ep_set_mac_mode(ptr, bd_info.port,
+                        bd_info.if_type == HPM_ENET_PHY_INTERFACE_RGMII ?
+                        tsw_mac_mode_gmii : tsw_mac_mode_mii);
 
     /* Enable all MACs(TX/RX) */
     tsw_ep_enable_all_mac_ctrl(ptr, tsw_mac_type_emac);
@@ -80,49 +81,14 @@ hpm_stat_t tsw_init(TSW_Type *ptr)
         tsw_commit_recv_desc(ptr, recv_buff[i], TSW_RECV_BUFF_LEN, i);
     }
 
-    /* Set MDC clock frequency to 2.5MHz */
-    tsw_ep_set_mdio_config(BOARD_TSW, BOARD_TSW_PORT, 19);
-
     /* Initialize PHY */
-    if (board_init_tsw_port_phy(ptr) == status_success) {
-        printf("TSW phy init passed !\n");
-        return status_success;
-    } else {
+    if (tsw_phy_init() == NULL) {
         printf("TSW phy init failed !\n");
         return status_fail;
     }
 
+    printf("TSW phy init passed !\n");
     return status_success;
-}
-
-void tsw_self_adaptive_port_speed(void)
-{
-    tsw_phy_status_t status = {0};
-    tsw_port_speed_t port_speed[] = {tsw_port_speed_10mbps, tsw_port_speed_100mbps, tsw_port_speed_1000mbps};
-    char *speed_str[] = {"10Mbps", "100Mbps", "1000Mbps"};
-    char *duplex_str[] = {"Half duplex", "Full duplex"};
-
-    board_get_tsw_port_phy_status(BOARD_TSW_PORT, &status);
-
-    if (status.tsw_phy_link || (status.tsw_phy_link != last_status.tsw_phy_link)) {
-        if (memcmp(&last_status, &status, sizeof(tsw_phy_status_t)) != 0) {
-            memcpy(&last_status, &status, sizeof(tsw_phy_status_t));
-            if (status.tsw_phy_link) {
-                printf("Link Status: Up\n");
-                printf("Link Speed:  %s\n", speed_str[status.tsw_phy_speed]);
-                printf("Link Duplex: %s\n", duplex_str[status.tsw_phy_duplex]);
-
-                tsw_set_port_speed(BOARD_TSW, BOARD_TSW_PORT, port_speed[status.tsw_phy_speed]);
-
-                if (!status.tsw_phy_duplex) {
-                    printf("Error: PHY is in half duplex now, but TSW MAC supports only full duplex mode!\n");
-                    return;
-                }
-            } else {
-                printf("Link Status: Down\n");
-            }
-        }
-    }
 }
 
 /*---------------------------------------------------------------------*
@@ -140,20 +106,13 @@ int main(void)
     /* Initialize GPIOs */
     board_init_tsw_pins(BOARD_TSW);
 
-    /* Reset an TSW PHY */
-    board_reset_tsw_phy(BOARD_TSW, BOARD_TSW_PORT);
-
     printf("This is a TSW demo: Time Aware Scheduing\n");
 
-    #if defined(HPM_TSW_RGMII) && HPM_TSW_RGMII
-    board_init_tsw_rgmii_clock_delay(BOARD_TSW, BOARD_TSW_PORT);
-    #endif
-
      /* Start a board timer */
-    board_timer_create(TSW_APP_TIMER_INTERVAL, tsw_self_adaptive_port_speed);
+    board_timer_create(TSW_APP_TIMER_INTERVAL, tsw_phy_timer_isr);
 
     /* Set RTC increment */
-    tsw_set_rtc_time_increment(BOARD_TSW, (10 << 24));
+    tsw_set_rtc_time_increment(BOARD_TSW, 10, 0);
 
     entry[TSW_SHACL_ENT0].interval = 100000000; /* 100ms */
     entry[TSW_SHACL_ENT0].op = tsw_shap_tas_aclist_op_set_gate_states;
@@ -188,6 +147,8 @@ int main(void)
         memcpy(send_buff[2], data_buff, sizeof(data_buff));
 
         while (1) {
+            tsw_phy_poll();
+
             tsw_shap_get_tas_crsr(BOARD_TSW, BOARD_TSW_PORT, &crsr);
             cur_op_gs = TSW_TSNPORT_TSN_SHAPER_TAS_CRSR_OPERGS_GET(crsr);
             if (last_op_gs != cur_op_gs) {

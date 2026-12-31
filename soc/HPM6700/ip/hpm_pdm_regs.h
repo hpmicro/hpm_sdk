@@ -10,19 +10,19 @@
 #define HPM_PDM_H
 
 typedef struct {
-    __RW uint32_t CTRL;                        /* 0x0: Control Register */
-    __RW uint32_t CH_CTRL;                     /* 0x4: Channel Control Register */
-    __W  uint32_t ST;                          /* 0x8: Status Register */
-    __RW uint32_t CH_CFG;                      /* 0xC: Channel Configuration Register */
-    __RW uint32_t CIC_CFG;                     /* 0x10: CIC configuration register */
-    __RW uint32_t CTRL_INBUF;                  /* 0x14: In Buf Control Register */
-    __RW uint32_t CTRL_FILT0;                  /* 0x18: Filter 0 Control Register */
-    __RW uint32_t CTRL_FILT1;                  /* 0x1C: Filter 1 Control Register */
-    __RW uint32_t RUN;                         /* 0x20: Run Register */
-    __RW uint32_t MEMADDR;                     /* 0x24: Memory Access Address */
-    __RW uint32_t MEMDATA;                     /* 0x28: Memory Access Data */
-    __RW uint32_t HPF_MA;                      /* 0x2C: HPF A Coef Register */
-    __RW uint32_t HPF_B;                       /* 0x30: HPF B Coef Register */
+    HPM_REG_RW uint32_t CTRL;                        /* 0x0: Control Register */
+    HPM_REG_RW uint32_t CH_CTRL;                     /* 0x4: Channel Control Register */
+    HPM_REG_WO uint32_t ST;                          /* 0x8: Status Register */
+    HPM_REG_RW uint32_t CH_CFG;                      /* 0xC: Channel Configuration Register */
+    HPM_REG_RW uint32_t CIC_CFG;                     /* 0x10: CIC configuration register */
+    HPM_REG_RW uint32_t CTRL_INBUF;                  /* 0x14: In Buf Control Register */
+    HPM_REG_RW uint32_t CTRL_FILT0;                  /* 0x18: Filter 0 Control Register */
+    HPM_REG_RW uint32_t CTRL_FILT1;                  /* 0x1C: Filter 1 Control Register */
+    HPM_REG_RW uint32_t RUN;                         /* 0x20: Run Register */
+    HPM_REG_RW uint32_t MEMADDR;                     /* 0x24: Memory Access Address */
+    HPM_REG_RW uint32_t MEMDATA;                     /* 0x28: Memory Access Data */
+    HPM_REG_RW uint32_t HPF_MA;                      /* 0x2C: HPF A Coef Register */
+    HPM_REG_RW uint32_t HPF_B;                       /* 0x30: HPF B Coef Register */
 } PDM_Type;
 
 

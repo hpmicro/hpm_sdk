@@ -35,12 +35,12 @@ Running the example
 
     - Download the program and run. The computer can automatically recognize and enumerate a MIDI device.
 
-    - Open MIDI-OX Software, click menu **"options-MIDI devices..."** , MIDI Inputs select "HPMicro MIDI DEMO"，MIDI Outputs select "Microsoft GS Wavetable Synth".
+    - Open MIDI-OX Software, click menu **"options-MIDI devices..."**, MIDI Inputs select "HPMicro MIDI DEMO", MIDI Outputs select "Microsoft GS Wavetable Synth".
 
     .. image:: doc/MIDI-OX_select_device.png
        :alt: MIDI-OX_select_device.png
 
-    - Uart console show log as follows, please select working mode: 1-auto play, 2-manual play。
+    - Uart console show log as follows, please select working mode: 1-auto play, 2-manual play.
 
 
 .. code-block:: console
@@ -62,8 +62,6 @@ Running the example
            2 - Manual Play
 
            Please Enter Play Number:
-
-
 
     - When select 1, this MIDI example send sequence of note (on/off) repeatedly, that realize automatic playing of piano keys, and users can listen to them through computer audio.
 

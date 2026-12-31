@@ -17,23 +17,23 @@ Running the example
 -------------------
 
 There are two tasks using TASK_SEM to realize the synchronization.
-The float task will pend until the led task post the float task's TASK_SEM.
+The task sem wait task blocks until the task sem post task posts its task semaphore.
 When the example runs successfully, following message is displayed in the terminal:
 
 
 .. code-block:: console
 
-   float task wait Task Sem .
-   led0 task task sem.
-   float task get Task Sem .
-   float task wait Task Sem .
-   led0 task task sem.
-   float task get Task Sem .
-   float task wait Task Sem .
-   led0 task task sem.
-   float task get Task Sem .
-   float task wait Task Sem .
-   led0 task task sem.
-   float task get Task Sem .
-   float task wait Task Sem .
+   task sem wait: waiting for task semaphore.
+   task sem post: posting task semaphore.
+   task sem wait: task semaphore received.
+   task sem wait: waiting for task semaphore.
+   task sem post: posting task semaphore.
+   task sem wait: task semaphore received.
+   task sem wait: waiting for task semaphore.
+   task sem post: posting task semaphore.
+   task sem wait: task semaphore received.
+   task sem wait: waiting for task semaphore.
+   task sem post: posting task semaphore.
+   task sem wait: task semaphore received.
+   task sem wait: waiting for task semaphore.
 

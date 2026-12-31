@@ -18,6 +18,9 @@
 #include "hpm_pwmv2_drv.h"
 #endif
 #include "hpm_trgm_drv.h"
+#if defined(HPMSOC_HAS_HPMSDK_PEI)
+#include "hpm_pei_drv.h"
+#endif
 #if defined(HPMSOC_HAS_HPMSDK_QEI)
 #include "hpm_qei_drv.h"
 #endif
@@ -37,12 +40,16 @@
 #include "hpm_mcl_abz.h"
 #include "hpm_mcl_detect.h"
 
-/* QEI/QEIV2 related macros */
-#if defined(HPMSOC_HAS_HPMSDK_QEI)
+/* QEI/QEIV2/PEI related macros */
+#if defined(HPMSOC_HAS_HPMSDK_PEI)
+#define STEP_MOTOR_QEI_BASE              BOARD_PEI
+#define STEP_MOTOR_QEI_INTERFACE         mcl_abz_interface_pei
+#elif defined(HPMSOC_HAS_HPMSDK_QEI)
 #define STEP_MOTOR_QEI_BASE              BOARD_BLDC_QEI_BASE
-#endif
-#if defined(HPMSOC_HAS_HPMSDK_QEIV2)
-#define STEP_MOTOR_QEI_BASE            BOARD_BLDC_QEIV2_BASE
+#define STEP_MOTOR_QEI_INTERFACE         mcl_abz_interface_qei
+#elif defined(HPMSOC_HAS_HPMSDK_QEIV2)
+#define STEP_MOTOR_QEI_BASE              BOARD_BLDC_QEIV2_BASE
+#define STEP_MOTOR_QEI_INTERFACE         mcl_abz_interface_qeiv2
 #endif
 #define STEP_MOTOR_QEI_TRGM              BOARD_BLDC_QEI_TRGM
 #define STEP_MOTOR_QEI_TRGM_QEI_A_SRC    BOARD_BLDC_QEI_TRGM_QEI_A_SRC
@@ -104,7 +111,7 @@ hpm_mcl_stat_t adc_init(void);                 /* Initialize ADC */
 hpm_mcl_stat_t adc_value_get(mcl_analog_chn_t chn, int32_t *value);  /* Get ADC value */
 hpm_mcl_stat_t encoder_get_theta(float *theta);  /* Get encoder theta value */
 hpm_mcl_stat_t encoder_get_abs_theta(float *theta);  /* Get absolute encoder theta value */
-hpm_mcl_stat_t qei_init(void);                 /* Initialize QEI */
+hpm_mcl_stat_t abz_init(void);                 /* Initialize ABZ encoder */
 
 /**
  * @brief Start encoder sampling
@@ -257,7 +264,7 @@ void motor_init(void)
 #if defined(HW_CURRENT_FOC_ENABLE)
     motor0.cfg.encoder.callback.init = NULL;
 #else
-    motor0.cfg.encoder.callback.init = qei_init;
+    motor0.cfg.encoder.callback.init = abz_init;
 #endif
     motor0.cfg.encoder.callback.start_sample = encoder_start_sample;
     motor0.cfg.encoder.callback.get_theta = encoder_get_theta;
@@ -289,11 +296,41 @@ void motor_init(void)
 }
 
 /**
- * @brief Initialize QEI (Quadrature Encoder Interface)
+ * @brief Initialize ABZ encoder
  * @return mcl_success if successful
  */
-#ifdef HPMSOC_HAS_HPMSDK_QEI
-hpm_mcl_stat_t qei_init(void)
+#ifdef HPMSOC_HAS_HPMSDK_PEI
+hpm_mcl_stat_t abz_init(void)
+{
+    pei_input_init_config_t config = {0};
+    pei_input_ab_edge_config_t ab_edge_config;
+    pei_input_z_config_t z_config;
+    pei_input_filter_config_t filter_config = {0};
+
+    clock_add_to_group(BOARD_PEI_CLOCK, 0);
+    init_pei_input_pins(BOARD_PEI);
+
+    filter_config.sync_enable = true;
+    filter_config.mode = pei_input_filter_mode_delay;
+    filter_config.filter_length = 100;
+    pei_input_config_filter(BOARD_PEI, pei_input_filter_signal_a, &filter_config);
+    pei_input_config_filter(BOARD_PEI, pei_input_filter_signal_b, &filter_config);
+    pei_input_config_filter(BOARD_PEI, pei_input_filter_signal_z, &filter_config);
+
+    pei_input_get_typical_abz_mode_ab_edge_config(&ab_edge_config);
+    pei_input_get_typical_z_config(&z_config);
+    config.phase_total = STEP_MOTOR_QEI_FOC_PHASE_COUNT_PER_REV;
+    config.phcnt_mode = pei_input_phcnt_mode_edge_count;
+    config.ab_edge_config = &ab_edge_config;
+    config.z_config = &z_config;
+    pei_input_init(BOARD_PEI, &config);
+
+    return mcl_success;
+}
+#endif
+
+#if !defined(HPMSOC_HAS_HPMSDK_PEI) && defined(HPMSOC_HAS_HPMSDK_QEI)
+hpm_mcl_stat_t abz_init(void)
 {
     trgm_output_t config = {0};
     qei_mode_config_t mode_config = {0};
@@ -317,8 +354,8 @@ hpm_mcl_stat_t qei_init(void)
 }
 #endif
 
-#ifdef HPMSOC_HAS_HPMSDK_QEIV2
-hpm_mcl_stat_t qei_init(void)
+#if !defined(HPMSOC_HAS_HPMSDK_PEI) && defined(HPMSOC_HAS_HPMSDK_QEIV2)
+hpm_mcl_stat_t abz_init(void)
 {
     qeiv2_mode_config_t mode_config = {0};
 
@@ -346,7 +383,7 @@ hpm_mcl_stat_t qei_init(void)
  */
 hpm_mcl_stat_t encoder_get_theta(float *theta)
 {
-    return hpm_mcl_abz_get_theta(STEP_MOTOR_QEI_BASE, BOARD_BLDC_QEI_FOC_PHASE_COUNT_PER_REV,\
+    return hpm_mcl_abz_get_theta(STEP_MOTOR_QEI_BASE, STEP_MOTOR_QEI_INTERFACE, BOARD_BLDC_QEI_FOC_PHASE_COUNT_PER_REV,\
         -((MCL_PI * 2) / BOARD_BLDC_QEI_FOC_PHASE_COUNT_PER_REV), theta);
 }
 
@@ -357,7 +394,7 @@ hpm_mcl_stat_t encoder_get_theta(float *theta)
  */
 hpm_mcl_stat_t encoder_get_abs_theta(float *theta)
 {
-    return hpm_mcl_abz_get_abs_theta(STEP_MOTOR_QEI_BASE, BOARD_BLDC_QEI_FOC_PHASE_COUNT_PER_REV,\
+    return hpm_mcl_abz_get_abs_theta(STEP_MOTOR_QEI_BASE, STEP_MOTOR_QEI_INTERFACE, BOARD_BLDC_QEI_FOC_PHASE_COUNT_PER_REV,\
         ((MCL_PI * 2) / BOARD_BLDC_QEI_FOC_PHASE_COUNT_PER_REV), -abs_position_theta, theta);
 }
 

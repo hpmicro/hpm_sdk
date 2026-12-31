@@ -17,7 +17,7 @@ Notes:
 Board Setting
 -------------
 
-Input voltage at the specified pin. （Please refer to   :ref:`Pin Description <board_resource>` ）
+Input voltage at the specified pin. (Please refer to   :ref:`Pin Description <board_resource>` )
 
 Note:  The input voltage range at ADC input pins: 0~VREFH
 
@@ -58,7 +58,7 @@ Running the example
     .. code-block:: console
 
      Please enter one of ADC conversion modes above (e.g. 1 or 2 ...): 2
-     ADC12 period: target=500000000 ns, actual=500695040 ns (prescale=17 prd=191)
+     ADC12 period: target=500000000 ns, actual=500695040 ns (prescale=19 prd=190)
      Period Mode - ADC0 [channel 11] - Result: 0x0ffb
      Period Mode - ADC0 [channel 11] - Result: 0x0fff
      Period Mode - ADC0 [channel 11] - Result: 0x0ffd
@@ -84,8 +84,6 @@ Running the example
      Preemption Mode - ADC0 - Trigger Channel: 11 - Cycle Bit: 01 - Sequence Number: 00 - ADC Channel: 11 - Result: 0x0ff9
      Preemption Mode - ADC0 - Trigger Channel: 11 - Cycle Bit: 01 - Sequence Number: 00 - ADC Channel: 11 - Result: 0x0ff9
      Preemption Mode - ADC0 - Trigger Channel: 11 - Cycle Bit: 01 - Sequence Number: 00 - ADC Channel: 11 - Result: 0x0ff9
-
-
 
 Note
 ----

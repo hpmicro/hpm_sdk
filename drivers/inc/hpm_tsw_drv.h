@@ -176,6 +176,37 @@ static inline bool tsw_mac_jumbo_required_for_ip_mtu(uint16_t ip_mtu)
  */
 #define TSW_FPE_MMS_MAX_VTIME_MAX (128U)
 
+/**
+ * @brief Maximum TAS cycle time in nanoseconds
+ */
+#define TSW_TAS_CYCLE_TIME_MAX \
+    (TSW_TSNPORT_TSN_SHAPER_TAS_ACYCLETM_CTIME_MASK >> TSW_TSNPORT_TSN_SHAPER_TAS_ACYCLETM_CTIME_SHIFT)
+
+/**
+ * @brief Number of QCH phase lines, one per TAS_GPIO bit
+ */
+#define TSW_QCH_PHASE_LINE_COUNT  (8U)
+
+/**
+ * @brief Number of QCH buffers per port
+ */
+#define TSW_QCH_BUFFER_COUNT      (8U)
+
+/**
+ * @brief Highest CQF_NUM. N uses TQ N and TQ N+1, so 7 has no pair
+ */
+#define TSW_QCH_BUFFER_NUM_MAX    (6U)
+
+/**
+ * @brief Number of PPS output channels
+ */
+#define TSW_PPS_CH_COUNT          (4U)
+
+/**
+ * @brief Number of TAS tag_gpio bits selectable as a PPS source
+ */
+#define TSW_PPS_TAS_GPIO_COUNT    (8U)
+
 /*---------------------------------------------------------------------
  *  Typedef Struct Declarations
  *-------------------------------------------------------------------*/
@@ -228,9 +259,13 @@ static inline void tsw_set_tx_hdr_route(tx_hdr_desc_t *hdr, uint8_t dest_port, u
 /**
  * @brief Fill TSW TX header stream identification fields (sid/seqno/valid)
  *
+ * Set valid=1 and write sid/seqno. Use this when Ingress STMID is off or
+ * on a miss. Omit this call or clear valid to send a non-stream frame.
+ * RX header Valid is a different bit.
+ *
  * @param[in] hdr   Pointer to TX header descriptor in send buffer
- * @param[in] sid   Stream ID
- * @param[in] seqno Sequence number, set 0 when hardware generates sequence number
+ * @param[in] sid   Stream ID when STMID is off or on a miss
+ * @param[in] seqno Sequence number when STMID is off or on a miss
  */
 static inline void tsw_set_tx_hdr_stream(tx_hdr_desc_t *hdr, uint8_t sid, uint16_t seqno)
 {
@@ -370,8 +405,18 @@ typedef struct {
 typedef struct  {
     uint8_t     state;      /**< gate state vector */
     uint8_t     op;         /**< gate operation code (set, set-and-hold, set-and-release) */
+    uint8_t     tas_gpio;   /**< phase line levels, bit k = phase line k. Set to 0 when QCH and PPS are not used */
     uint32_t    interval;   /**< interval time in nanoseconds */
 } tsw_tas_controllist_entry_t;
+
+/**
+ * @brief TSW QCH channel configuration structure
+ */
+typedef struct {
+    uint8_t queue_mask;     /**< AXIS_QCH_EN, bit i selects source TQi as QCH input */
+    uint8_t phase_line;     /**< TAS_GPIO_SEL, phase line index, range 0-7 */
+    uint8_t buffer_num;     /**< CQF_NUM, store queue pair index, range 0-6; N uses TQ N and TQ N+1 */
+} tsw_qch_config_t;
 
 typedef struct {
     tsw_tas_controllist_entry_t *entry; /**< pointer to the TAS control list entry */
@@ -435,7 +480,7 @@ typedef struct {
     uint32_t mach; /**< MAC address high */
     uint32_t macl; /**< MAC address low */
     uint8_t pcp;   /**< Priority code point */
-    uint8_t vid;   /**< VLAN ID */
+    uint16_t vid;  /**< VLAN ID */
 } tsw_cb_stmid_active_mac_t;
 
 /**
@@ -871,7 +916,8 @@ void tsw_init_recv(TSW_Type *ptr, tsw_dma_config_t *config);
  * @param[in] buffer Frame buffer pointer
  * @param[in] length Frame length
  * @param[in] id     Frame index
- * @return           Result of the transmission
+ * @retval status_success Command buffer accepted the frame. Success does not mean the frame has reached the wire
+ * @retval status_timeout Command buffer stayed full so the frame was not submitted
  */
 hpm_stat_t tsw_send_frame(TSW_Type *ptr, uint8_t *buffer, uint16_t length, uint8_t id);
 
@@ -882,7 +928,10 @@ hpm_stat_t tsw_send_frame(TSW_Type *ptr, uint8_t *buffer, uint16_t length, uint8
  * @param[in] buffer Frame buffer pointer
  * @param[in] length Frame length
  * @param[in] id     Frame index
- * @return           Result of the transmission and checking response
+ * @retval status_success Frame was submitted and the response matched this id without DECERR or SLVERR
+ * @retval status_timeout Command buffer stayed full so the frame was not submitted
+ * @retval status_timeout Frame was submitted but the response buffer stayed empty
+ * @retval status_fail    Frame was submitted but the response id mismatched or reported DECERR or SLVERR
  */
 hpm_stat_t tsw_send_frame_check_response(TSW_Type *ptr, uint8_t *buffer, uint16_t length, uint8_t id);
 
@@ -918,8 +967,33 @@ void tsw_mac_lookup_bypass(TSW_Type *ptr, uint8_t dst_port);
  * @brief CAM VLAN Port Setting
  *
  * @param[in] ptr      TSW peripheral base address
+ * @deprecated Use @ref tsw_set_cam_vlan_port_entry. This API only writes VID 1 and port vector 0x0f.
  */
 void tsw_set_cam_vlan_port(TSW_Type *ptr);
+
+/**
+ * @brief Set one CAM VLAN_PORT entry
+ *
+ * @param[in] ptr              TSW peripheral base address
+ * @param[in] vid              VLAN ID, only lower 12 bits are used
+ * @param[in] port_member_mask Port membership bitmask
+ */
+void tsw_set_cam_vlan_port_entry(TSW_Type *ptr, uint16_t vid, uint32_t port_member_mask);
+
+/**
+ * @brief Clear one CAM VLAN_PORT entry
+ *
+ * @param[in] ptr TSW peripheral base address
+ * @param[in] vid VLAN ID, only lower 12 bits are used
+ */
+void tsw_clear_cam_vlan_port_entry(TSW_Type *ptr, uint16_t vid);
+
+/**
+ * @brief Clear multiple CAM VLAN_PORT entries
+ *
+ * @param[in] ptr TSW peripheral base address
+ */
+void tsw_clear_cam_vlan_port_entries(TSW_Type *ptr);
 
 /**
  * @brief MDIO Interface Config
@@ -1083,6 +1157,89 @@ void tsw_set_port_interface(TSW_Type *ptr, uint8_t port, uint8_t itf);
 void tsw_set_port_clock_delay(TSW_Type *ptr, uint8_t port, uint8_t tx_dly, uint8_t rx_dly);
 
 /**
+ * @brief Set a TSW port as an access port
+ *
+ * @param[in] ptr    TSW peripheral base address
+ * @param[in] port   TSW port number
+ */
+void tsw_set_port_access(TSW_Type *ptr, uint8_t port);
+
+/**
+ * @brief Set the CPU port as an access port
+ *
+ * @param[in] ptr    TSW peripheral base address
+ */
+void tsw_set_cpu_port_access(TSW_Type *ptr);
+
+/**
+ * @brief Set a TSW port as a trunk port
+ *
+ * @param[in] ptr    TSW peripheral base address
+ * @param[in] port   TSW port number
+ */
+void tsw_set_port_trunk(TSW_Type *ptr, uint8_t port);
+
+/**
+ * @brief Set the CPU port as a trunk port
+ *
+ * @param[in] ptr    TSW peripheral base address
+ */
+void tsw_set_cpu_port_trunk(TSW_Type *ptr);
+
+/**
+ * @brief Set a TSN port PVID
+ *
+ * @param[in] ptr    TSW peripheral base address
+ * @param[in] port   TSW port number
+ * @param[in] vid    Port VLAN ID, lower 12 bits are used
+ */
+void tsw_set_port_pvid(TSW_Type *ptr, uint8_t port, uint16_t vid);
+
+/**
+ * @brief Set the CPU port PVID
+ *
+ * @param[in] ptr    TSW peripheral base address
+ * @param[in] vid    Port VLAN ID, lower 12 bits are used
+ */
+void tsw_set_cpu_port_pvid(TSW_Type *ptr, uint16_t vid);
+
+/**
+ * @brief Set a TSW port VLAN tag PCP and DEI
+ *
+ * @param[in] ptr    TSW peripheral base address
+ * @param[in] port   TSW port number
+ * @param[in] pcp    Priority code point, lower 3 bits are used
+ * @param[in] dei    Drop eligible indicator
+ */
+void tsw_set_port_tag_ctrl(TSW_Type *ptr, uint8_t port, uint8_t pcp, bool dei);
+
+/**
+ * @brief Set the CPU port VLAN tag PCP and DEI
+ *
+ * @param[in] ptr    TSW peripheral base address
+ * @param[in] pcp    Priority code point, lower 3 bits are used
+ * @param[in] dei    Drop eligible indicator
+ */
+void tsw_set_cpu_port_tag_ctrl(TSW_Type *ptr, uint8_t pcp, bool dei);
+
+/**
+ * @brief Set a TSW port FORCE
+ *
+ * @param[in] ptr     TSW peripheral base address
+ * @param[in] port    TSW port number
+ * @param[in] force   true: insert PVID as the first VLAN tag
+ */
+void tsw_set_port_force(TSW_Type *ptr, uint8_t port, bool force);
+
+/**
+ * @brief Set the CPU port FORCE
+ *
+ * @param[in] ptr     TSW peripheral base address
+ * @param[in] force   true: insert PVID as the first VLAN tag
+ */
+void tsw_set_cpu_port_force(TSW_Type *ptr, bool force);
+
+/**
  * @brief Get Default Frame Action Config
  *
  * @param[in] ptr       TSW peripheral base address
@@ -1155,8 +1312,42 @@ void tsw_clear_unknown_frame_action(TSW_Type *ptr, uint8_t dest_port);
  * @param[in] entry_num Entry number
  * @param[in] dest_port Destination port number
  * @param[in] dest_mac  Destination MAC address
+ * @retval status_success ALMEM, CAM DEST_MAC/VLAN_ID and VLAN_PORT VID 1 write completed
+ * @retval status_fail    ALMEM is not ready so none of these tables are written
+ * @deprecated Use @ref tsw_set_lookup_table_with_vid with VID 1 for ALMEM and CAM.
+ *             Use @ref tsw_set_cam_vlan_port_entry with VID 1 and port vector 0x0f.
  */
-void tsw_set_lookup_table(TSW_Type *ptr, uint16_t entry_num, uint8_t dest_port, uint64_t dest_mac);
+hpm_stat_t tsw_set_lookup_table(TSW_Type *ptr, uint16_t entry_num, uint8_t dest_port, uint64_t dest_mac);
+
+/**
+ * @brief Set lookup table with an explicit CAM VID
+ *
+ * @note This does not program VLAN_PORT. Call @ref tsw_set_cam_vlan_port_entry for that VID if needed.
+ *
+ * @param[in] ptr       TSW peripheral base address
+ * @param[in] entry_num Entry number
+ * @param[in] dest_port Destination port number
+ * @param[in] dest_mac  Destination MAC address
+ * @param[in] vid       VLAN ID for the CAM key, only lower 12 bits are used
+ * @retval status_success ALMEM and CAM DEST_MAC/VLAN_ID write completed
+ * @retval status_fail    ALMEM is not ready so neither table is written
+ */
+hpm_stat_t tsw_set_lookup_table_with_vid(TSW_Type *ptr, uint16_t entry_num, uint8_t dest_port, uint64_t dest_mac, uint16_t vid);
+
+/**
+ * @brief Clear one DEST_MAC/VLAN_ID entry
+ *
+ * @param[in] ptr       TSW peripheral base address
+ * @param[in] entry_num Entry number
+ */
+void tsw_clear_lookup_table_entry(TSW_Type *ptr, uint16_t entry_num);
+
+/**
+ * @brief Clear multiple DEST_MAC/VLAN_ID entries
+ *
+ * @param[in] ptr TSW peripheral base address
+ */
+void tsw_clear_lookup_table_entries(TSW_Type *ptr);
 
 /**
  * @brief Clear CAM
@@ -1194,10 +1385,11 @@ hpm_stat_t tsw_get_rtc_time_increment(TSW_Type *ptr, uint32_t *increment);
  * @brief Set RTC timer increment value.
  *
  * @param[in] ptr       TSW peripheral base address
- * @param[in] increment local time increment
-*  @return              Result of setting RTC timer increment value @ref hpm_stat_t
+ * @param[in] ns        nanoseconds
+ * @param[in] fns       fraction of nanoseconds
+ * @return              Result of setting RTC timer increment value @ref hpm_stat_t
  */
-hpm_stat_t tsw_set_rtc_time_increment(TSW_Type *ptr, uint32_t increment);
+hpm_stat_t tsw_set_rtc_time_increment(TSW_Type *ptr, uint8_t ns, uint32_t fns);
 
 /**
  * @brief Get RTC current time.
@@ -1414,6 +1606,7 @@ hpm_stat_t tsw_shap_get_tas_listlen(TSW_Type *ptr, uint8_t port, tsw_shap_tas_li
  * @param[in] port       TSW port
  * @param[in] cycle_time TAS cycle time
  * @return               Result of setting tas cycle @ref hpm_stat_t
+ * @retval status_invalid_argument cycle_time exceeds the hardware field
  */
 hpm_stat_t tsw_shap_set_tas_cycletime(TSW_Type *ptr, uint8_t port, uint32_t cycle_time);
 
@@ -1433,9 +1626,10 @@ hpm_stat_t tsw_shap_set_tas_controllist(TSW_Type *ptr, uint8_t port, uint32_t in
  *
  * @param[in] ptr       TSW peripheral base address
  * @param[in] port      TSW port
- * @param[in] index     Index of the traffic queue
+ * @param[in] index     Index of the controllist
  * @param[out] entry    Pointer to a structure of tsw_tas_controllist_entry_t @ref tsw_tas_controllist_entry_t
  * @return              Result of getting tas controllist @ref hpm_stat_t
+ * @retval status_invalid_argument index is out of range or entry is NULL
  */
 hpm_stat_t tsw_shap_get_tas_controllist(TSW_Type *ptr, uint8_t port, uint32_t index, tsw_tas_controllist_entry_t *entry);
 
@@ -1460,12 +1654,46 @@ hpm_stat_t tsw_shap_set_tas_max_sdu_ticks(TSW_Type *ptr, uint8_t port, uint8_t i
 hpm_stat_t tsw_shap_get_tas_max_sdu_ticks(TSW_Type *ptr, uint8_t port, uint8_t index, uint32_t *ticks);
 
 /**
- * @brief Set pps tod output
+ * @brief Get TAS transmission overrun counter of a traffic queue
  *
  * @param[in] ptr       TSW peripheral base address
- * @return              Result of setting pps tod output @ref hpm_stat_t
+ * @param[in] port      TSW port
+ * @param[in] index     Index of the traffic queue, 0 to TSW_SOC_SHAP_MAX_QUEUES - 1
+ * @param[out] txov     Transmission overrun counter value
+ * @return              Result of getting tas transmission overrun @ref hpm_stat_t
  */
-hpm_stat_t tsw_set_pps_tod_output(TSW_Type *ptr);
+hpm_stat_t tsw_shap_get_tas_txov(TSW_Type *ptr, uint8_t port, uint8_t index, uint32_t *txov);
+
+/**
+ * @brief Select pps_tod for one PPS channel
+ *
+ * @param[in] ptr       TSW peripheral base address
+ * @param[in] channel   PPS channel, 0 to TSW_PPS_CH_COUNT - 1
+ * @return              Result of selecting pps_tod @ref hpm_stat_t
+ * @retval status_invalid_argument channel is out of range
+ */
+hpm_stat_t tsw_set_pps_tod(TSW_Type *ptr, uint8_t channel);
+
+/**
+ * @brief Select PPS command for one PPS channel
+ *
+ * @param[in] ptr       TSW peripheral base address
+ * @param[in] channel   PPS channel, 0 to TSW_PPS_CH_COUNT - 1
+ * @return              Result of selecting PPS command @ref hpm_stat_t
+ * @retval status_invalid_argument channel is out of range
+ */
+hpm_stat_t tsw_set_pps_cmd(TSW_Type *ptr, uint8_t channel);
+
+/**
+ * @brief Select one TAS tag_gpio bit for one PPS channel
+ *
+ * @param[in] ptr       TSW peripheral base address
+ * @param[in] channel   PPS channel, 0 to TSW_PPS_CH_COUNT - 1
+ * @param[in] index     tag_gpio bit, 0 to TSW_PPS_TAS_GPIO_COUNT - 1
+ * @return              Result of selecting the TAS gpio bit @ref hpm_stat_t
+ * @retval status_invalid_argument channel or index is out of range
+ */
+hpm_stat_t tsw_set_pps_tas_gpio(TSW_Type *ptr, uint8_t channel, uint8_t index);
 
 /**
  * @brief Enable TAS
@@ -1509,6 +1737,9 @@ hpm_stat_t tsw_shap_set_tas_basetime(TSW_Type *ptr, uint8_t port, uint32_t baset
 /**
  * @brief Trigger to change TAS config
  *
+ * @note CFGERR stays set when RTC is already past ABASETM. The new config
+ *       still takes effect.
+ *
  * @param[in] ptr          TSW peripheral base address
  * @param[in] port         TSW port
  * @return hpm_stat_t      Result of triggering to change tas config @ref hpm_stat_t
@@ -1516,24 +1747,141 @@ hpm_stat_t tsw_shap_set_tas_basetime(TSW_Type *ptr, uint8_t port, uint32_t baset
 hpm_stat_t tsw_shap_tas_change_config(TSW_Type *ptr, uint8_t port);
 
 /**
- * @brief Get TAS cycle time
+ * @brief Get TAS control and status register (CRSR)
  *
  * @param[in] ptr          TSW peripheral base address
  * @param[in] port         TSW port
- * @param[out] crsr        TAS Status
+ * @param[out] crsr        TAS CRSR value
  * @return hpm_stat_t      Result of getting tas status @ref hpm_stat_t
  */
 hpm_stat_t tsw_shap_get_tas_crsr(TSW_Type *ptr, uint8_t port, uint32_t *crsr);
 
 /**
+ * @brief Check whether a TAS configuration change is still pending
+ *
+ * CFGPEND stays set after CFGCHG until the admin base time is reached.
+ * On first enable with a future base, OPERGS may stay at 0x60 while pending.
+ * This value is unrelated to the control list; do not use OPERGS == entry0.
+ * Prefer CFGPEND clear or RTC past base_time.
+ * With a future base while TAS is already running, the previous control list keeps
+ * cycling until CFGPEND clears; do not stop traffic only to wait for the
+ * new base. With a past base, CFGCHG restarts from entry0 immediately.
+ *
+ * @param[in] ptr   TSW peripheral base address
+ * @param[in] port  TSW port
+ * @retval true     CFGPEND is set
+ * @retval false    CFGPEND is clear
+ */
+static inline bool tsw_shap_tas_is_cfg_pending(TSW_Type *ptr, uint8_t port)
+{
+    return (TSW_TSNPORT_TSN_SHAPER_TAS_CRSR_CFGPEND_GET(ptr->TSNPORT[port].TSN_SHAPER_TAS_CRSR) != 0U);
+}
+
+/**
  * @brief  Set TAS config
+ *
+ * Writes the admin list, cycle time and base time, then requests the
+ * configuration change by setting CFGCHG. Reject a zero interval and
+ * intervals whose sum exceeds cycle_time.
  *
  * @param[in] ptr         TSW peripheral base address
  * @param[in] port        TSW port
  * @param[in] config      Pointer to TAS config @ref tsw_tas_config_t
  * @return hpm_stat_t     Result of setting TAS config @ref hpm_stat_t
+ * @retval status_invalid_argument
  */
-hpm_stat_t tsw_shap_set_tas(TSW_Type *ptr, uint8_t port, tsw_tas_config_t *config);
+hpm_stat_t tsw_shap_set_tas(TSW_Type *ptr, uint8_t port, const tsw_tas_config_t *config);
+
+/**
+ * @brief Get default QCH channel config
+ *
+ * @param[out] config Pointer to QCH channel config @ref tsw_qch_config_t
+ */
+void tsw_qch_get_default_config(tsw_qch_config_t *config);
+
+/**
+ * @brief Set QCH channel config
+ *
+ * @note Disable the channel with @ref tsw_qch_disable_channel before reconfiguring it.
+ *       The channel enable state and pending CQF_IN_ERR status are preserved.
+ *
+ * @param[in] ptr         TSW peripheral base address
+ * @param[in] port        TSW port
+ * @param[in] channel     QCH channel, 0 to TSW_SOC_QCH_MAX_CHANNELS - 1
+ * @param[in] config      Pointer to QCH channel config @ref tsw_qch_config_t
+ * @return hpm_stat_t     Result of setting QCH channel config @ref hpm_stat_t
+ * @retval status_invalid_argument channel, phase_line, or buffer_num is out of range. buffer_num must be 0-6
+ */
+hpm_stat_t tsw_qch_set_config(TSW_Type *ptr, uint8_t port, uint8_t channel, tsw_qch_config_t *config);
+
+/**
+ * @brief Set QCH channel ingress queue mask
+ *
+ * @note Disable the channel with @ref tsw_qch_disable_channel before changing the mask.
+ *       This API updates AXIS_QCH_EN without changing the phase line, buffer number,
+ *       channel enable state, or pending CQF_IN_ERR status.
+ *
+ * @param[in] ptr          TSW peripheral base address
+ * @param[in] port         TSW port
+ * @param[in] channel      QCH channel, 0 to TSW_SOC_QCH_MAX_CHANNELS - 1
+ * @param[in] queue_mask   Ingress queues handled by this channel, bit i = TQi
+ * @return hpm_stat_t      Result of setting QCH channel ingress queue mask @ref hpm_stat_t
+ * @retval status_invalid_argument channel is out of range
+ */
+hpm_stat_t tsw_qch_set_queue_mask(TSW_Type *ptr, uint8_t port, uint8_t channel, uint8_t queue_mask);
+
+/**
+ * @brief Get QCH channel config
+ *
+ * @param[in] ptr         TSW peripheral base address
+ * @param[in] port        TSW port
+ * @param[in] channel     QCH channel, 0 to TSW_SOC_QCH_MAX_CHANNELS - 1
+ * @param[out] config     Pointer to QCH channel config @ref tsw_qch_config_t
+ * @return hpm_stat_t     Result of getting QCH channel config @ref hpm_stat_t
+ */
+hpm_stat_t tsw_qch_get_config(TSW_Type *ptr, uint8_t port, uint8_t channel, tsw_qch_config_t *config);
+
+/**
+ * @brief Enable QCH channel
+ *
+ * @note Call it after @ref tsw_qch_set_config, @ref tsw_qch_apply_phase and
+ *       @ref tsw_shap_set_tas. When TAS is enabled, wait until its CFGPEND is
+ *       clear before enabling QCH. The pending CQF_IN_ERR status is preserved.
+ *
+ * @param[in] ptr         TSW peripheral base address
+ * @param[in] port        TSW port
+ * @param[in] channel     QCH channel, 0 to TSW_SOC_QCH_MAX_CHANNELS - 1
+ * @return hpm_stat_t     Result of enabling QCH channel @ref hpm_stat_t
+ */
+hpm_stat_t tsw_qch_enable_channel(TSW_Type *ptr, uint8_t port, uint8_t channel);
+
+/**
+ * @brief Disable QCH channel
+ *
+ * @note The pending CQF_IN_ERR status is preserved.
+ *
+ * @param[in] ptr         TSW peripheral base address
+ * @param[in] port        TSW port
+ * @param[in] channel     QCH channel, 0 to TSW_SOC_QCH_MAX_CHANNELS - 1
+ * @return hpm_stat_t     Result of disabling QCH channel @ref hpm_stat_t
+ */
+hpm_stat_t tsw_qch_disable_channel(TSW_Type *ptr, uint8_t port, uint8_t channel);
+
+/**
+ * @brief Build the QCH phase on a TAS control list from gate states
+ *
+ * For each entry, the selected tas_gpio bit is set from state and config:
+ * the first store queue open and the second closed -> 1;
+ * the second store queue open and the first closed -> 0.
+ * Both open or both closed returns status_invalid_argument. The other tas_gpio bits are kept.
+ * No register is accessed, pass the entries to @ref tsw_shap_set_tas afterwards.
+ *
+ * @param[in,out] entry   Pointer to TAS control list entries @ref tsw_tas_controllist_entry_t
+ * @param[in] entry_count Entry count
+ * @param[in] config      Pointer to QCH channel config @ref tsw_qch_config_t
+ * @return hpm_stat_t     Result of building the QCH phase @ref hpm_stat_t
+ */
+hpm_stat_t tsw_qch_apply_phase(tsw_tas_controllist_entry_t *entry, uint32_t entry_count, const tsw_qch_config_t *config);
 
 /**
  * @brief Set CBS config
@@ -1740,6 +2088,111 @@ hpm_stat_t tsw_psfp_set_gate_dynamic_mode(TSW_Type *ptr, tsw_psfp_gate_dynamic_m
  */
 hpm_stat_t tsw_psfp_set_flow_meter(TSW_Type *ptr, tsw_psfp_flow_meter_config_t *config);
 
+/**
+ * @brief TSW port monitor counters (CPU port and TSN ports share the same layout)
+ *
+ * Values are hardware free-running 32-bit accumulators, not interval deltas.
+ * Registers are read sequentially; the snapshot is not atomic across fields.
+ */
+typedef struct {
+    uint32_t tx_fgood;
+    uint32_t tx_ferror;
+    uint32_t tx_drop_ovfl;
+    uint32_t rx_fgood;
+    uint32_t rx_ferror;
+    uint32_t rx_known;
+    uint32_t rx_unknown;
+    uint32_t rx_uc;
+    uint32_t rx_intern;
+    uint32_t rx_bc;
+    uint32_t rx_multi;
+    uint32_t rx_vlan;
+    uint32_t rx_drop_ovfl;
+    uint32_t rx_drop_lu;
+    uint32_t rx_drop_err;
+    uint32_t rx_drop_vlan;
+    uint32_t rx_fpe_fgood;
+} tsw_monitor_counters_t;
+
+/**
+ * @brief Enable CPU port monitor
+ *
+ * Does not reset counters.
+ *
+ * @param[in] ptr TSW base
+ */
+void tsw_enable_cpu_port_monitor(TSW_Type *ptr);
+
+/**
+ * @brief Disable CPU port monitor
+ *
+ * @param[in] ptr TSW base
+ */
+void tsw_disable_cpu_port_monitor(TSW_Type *ptr);
+
+/**
+ * @brief Reset CPU port monitor counters (write RSALL)
+ *
+ * @param[in] ptr TSW base
+ */
+void tsw_reset_cpu_port_monitor(TSW_Type *ptr);
+
+/**
+ * @brief Enable TSN port monitor
+ *
+ * Does not reset counters. @p port is @ref TSW_TSNPORT_PORT1 .. @ref TSW_TSNPORT_PORT3.
+ *
+ * @param[in] ptr  TSW base
+ * @param[in] port TSN port index (0 .. TSW_SOC_TSNPORT_NUM-1)
+ * @retval status_success
+ * @retval status_invalid_argument
+ */
+hpm_stat_t tsw_enable_port_monitor(TSW_Type *ptr, uint8_t port);
+
+/**
+ * @brief Disable TSN port monitor
+ *
+ * @param[in] ptr  TSW base
+ * @param[in] port TSN port index
+ * @retval status_success
+ * @retval status_invalid_argument
+ */
+hpm_stat_t tsw_disable_port_monitor(TSW_Type *ptr, uint8_t port);
+
+/**
+ * @brief Reset TSN port monitor counters (write RSALL)
+ *
+ * @param[in] ptr  TSW base
+ * @param[in] port TSN port index
+ * @retval status_success
+ * @retval status_invalid_argument
+ */
+hpm_stat_t tsw_reset_port_monitor(TSW_Type *ptr, uint8_t port);
+
+/**
+ * @brief Read CPU port monitor counters (cumulative)
+ *
+ * Returns current free-running totals, not interval deltas. Fields are read
+ * sequentially and are not an atomic multi-register snapshot.
+ *
+ * @param[in]  ptr       TSW base
+ * @param[out] counters  Result; must not be NULL
+ */
+void tsw_get_cpu_port_monitor_counters(TSW_Type *ptr, tsw_monitor_counters_t *counters);
+
+/**
+ * @brief Read TSN port monitor counters (cumulative)
+ *
+ * Returns current free-running totals, not interval deltas. Fields are read
+ * sequentially and are not an atomic multi-register snapshot.
+ *
+ * @param[in]  ptr       TSW base
+ * @param[in]  port      TSN port index
+ * @param[out] counters  Result; must not be NULL
+ * @retval status_success
+ * @retval status_invalid_argument
+ */
+hpm_stat_t tsw_get_port_monitor_counters(TSW_Type *ptr, uint8_t port, tsw_monitor_counters_t *counters);
 
 #if defined __cplusplus
 }

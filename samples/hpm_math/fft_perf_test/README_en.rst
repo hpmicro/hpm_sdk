@@ -94,7 +94,7 @@ Performance Optimization
 
   .. code-block:: shell
 
-     cmake -GNinja -DBOARD=hpm6750evkmini -DHPM_BUILD_TYPE=ram ..
+     cmake -GNinja -DBOARD=hpm6750evk2 -DHPM_BUILD_TYPE=ram ..
 
 Running the example
 -------------------

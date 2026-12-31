@@ -21,8 +21,11 @@
 #if !defined(CONFIG_NDEBUG_CONSOLE) || !CONFIG_NDEBUG_CONSOLE
 #include "hpm_debug_console.h"
 #endif
-#if defined(CONFIG_ENET_PHY) && CONFIG_ENET_PHY
-#include "hpm_enet_phy_port.h"
+#if defined(CONFIG_HPM_ENET_PHY) && CONFIG_HPM_ENET_PHY
+#include "hpm_enet_phy.h"
+#endif
+#if defined(CONFIG_LWIP_ENET_PORT) && CONFIG_LWIP_ENET_PORT
+#include "hpm_ethernetif.h"
 #endif
 #if defined(CONFIG_EEPROM_DEVICE_I2C)
 #include "eeprom_device.h"
@@ -318,6 +321,7 @@
 
 /* enet section */
 #define BOARD_ENET_COUNT         (2U)
+#define BOARD_ENET_DEF_IDX       (0)
 #define BOARD_ENET_PPS           HPM_ENET0
 #define BOARD_ENET_PPS_IDX       enet_pps_0
 #define BOARD_ENET_PPS_PTP_CLOCK clock_ptp0
@@ -326,23 +330,21 @@
 #define BOARD_ENET_AUXI_SNAPSHOT_IDX       enet_ptp_auxi_snapshot_trigger_1
 #define BOARD_ENET_AUXI_SNAPSHOT_PTP_CLOCK clock_ptp0
 
-#define BOARD_ENET_RGMII_PHY_ITF        HPM_ENET_PHY_ITF_RGMII
 #define BOARD_ENET_RGMII_RST_GPIO       HPM_GPIO0
 #define BOARD_ENET_RGMII_RST_GPIO_INDEX GPIO_DO_GPIOF
 #define BOARD_ENET_RGMII_RST_GPIO_PIN   (0U)
-#define BOARD_ENET_RGMII_RST_DELAY_MS   (30U)
-#define BOARD_ENET_RGMII                HPM_ENET0
+#define BOARD_ENET_RGMII_RST_HOLD_MS    (10U)
+#define BOARD_ENET_RGMII_RST_SETTLE_MS  (30U)
 #define BOARD_ENET_RGMII_TX_DLY         (0U)
 #define BOARD_ENET_RGMII_RX_DLY         (7U)
 #define BOARD_ENET_RGMII_PTP_CLOCK      (clock_ptp0)
 #define BOARD_ENET_RGMII_PPS0_PINOUT    (1)
 
-#define BOARD_ENET_RMII_PHY_ITF        HPM_ENET_PHY_ITF_RMII
 #define BOARD_ENET_RMII_RST_GPIO       HPM_GPIO0
 #define BOARD_ENET_RMII_RST_GPIO_INDEX GPIO_DO_GPIOE
 #define BOARD_ENET_RMII_RST_GPIO_PIN   (26U)
-#define BOARD_ENET_RMII                HPM_ENET1
-#define BOARD_ENET_RMII_INT_REF_CLK    enet_phy_rmii_refclk_dir_in
+#define BOARD_ENET_RMII_RST_HOLD_MS    (10U)
+#define BOARD_ENET_RMII_RST_SETTLE_MS  (150U)
 #define BOARD_ENET_RMII_PTP_CLOCK      (clock_ptp1)
 #define BOARD_ENET_RMII_PPS0_PINOUT    (0)
 
@@ -452,7 +454,6 @@
 #define BOARD_APP_SDIO_WIFI_WL_REG_ON_PORT (HPM_GPIO0)
 #define BOARD_APP_SDIO_WIFI_WL_REG_ON_PIN  (IOC_PAD_PD19)
 #define BOARD_APP_SDIO_WIFI_SDXC_PORT      BOARD_APP_SDIO_SDXC_BASE
-
 
 /*BLDC pwm*/
 
@@ -758,7 +759,6 @@ void board_init_usb(USB_Type *ptr);
 void board_init_enet_pps_pins(ENET_Type *ptr);
 void board_init_enet_pps_capture_pins(ENET_Type *ptr);
 uint8_t board_get_enet_dma_pbl(ENET_Type *ptr);
-hpm_stat_t board_reset_enet_phy(ENET_Type *ptr);
 hpm_stat_t board_init_enet_pins(ENET_Type *ptr);
 hpm_stat_t board_init_enet_rmii_reference_clock(ENET_Type *ptr, bool internal);
 hpm_stat_t board_init_enet_rgmii_clock_delay(ENET_Type *ptr);
@@ -766,19 +766,22 @@ hpm_stat_t board_init_enet_ptp_clock(ENET_Type *ptr);
 hpm_stat_t board_enable_enet_irq(ENET_Type *ptr);
 hpm_stat_t board_disable_enet_irq(ENET_Type *ptr);
 
-#if defined(CONFIG_ENET_PHY) && CONFIG_ENET_PHY
-hpm_stat_t board_init_enet_phy(ENET_Type *ptr);
-void board_get_enet_phy_status(uint8_t idx, void *status);
+#if defined(ENET_MULTIPLE_PORT) && ENET_MULTIPLE_PORT
+ENET_Type *board_get_enet_base(uint8_t idx);
 #endif
 
-#if defined(ENET_MULTIPLE_PORT) && ENET_MULTIPLE_PORT
-hpm_stat_t board_init_multiple_enet_pins(void);
-hpm_stat_t board_init_multiple_enet_clock(void);
-hpm_stat_t board_reset_multiple_enet_phy(void);
-ENET_Type *board_get_enet_base(uint8_t idx);
-uint8_t board_get_enet_phy_itf(uint8_t idx);
-void board_get_enet_phy_status(uint8_t idx, void *status);
+#if defined(CONFIG_HPM_ENET_PHY) && CONFIG_HPM_ENET_PHY
+hpm_stat_t board_enet_phy_get_bd_info(hpm_enet_phy_bd_info_t *bd_info);
+hpm_stat_t board_enet_phy_get_bd_info_by_idx(uint8_t idx, hpm_enet_phy_bd_info_t *bd_info);
 #endif
+
+#if defined(CONFIG_LWIP_ENET_PORT) && CONFIG_LWIP_ENET_PORT
+hpm_stat_t board_enet_get_bd_info(hpm_lwip_bd_info_t *bd_info);
+hpm_stat_t board_enet_get_bd_info_by_idx(uint8_t idx, hpm_lwip_bd_info_t *bd_info);
+#endif
+
+void board_enet_get_mac(uint8_t mac[6]);
+void board_enet_get_mac_by_idx(uint8_t idx, uint8_t mac[6]);
 
 /*
  * @brief Initialize PMP and PMA for but not limited to the following purposes:

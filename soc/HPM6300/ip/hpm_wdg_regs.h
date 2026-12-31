@@ -10,11 +10,11 @@
 #define HPM_WDG_H
 
 typedef struct {
-    __R  uint8_t  RESERVED0[16];               /* 0x0 - 0xF: Reserved */
-    __RW uint32_t CTRL;                        /* 0x10: Control Register */
-    __W  uint32_t RESTART;                     /* 0x14: Restart Register */
-    __W  uint32_t WREN;                        /* 0x18: Write Protection Register */
-    __W  uint32_t ST;                          /* 0x1C: Status Register */
+    HPM_REG_RO uint8_t  RESERVED0[16];               /* 0x0 - 0xF: Reserved */
+    HPM_REG_RW uint32_t CTRL;                        /* 0x10: Control Register */
+    HPM_REG_WO uint32_t RESTART;                     /* 0x14: Restart Register */
+    HPM_REG_WO uint32_t WREN;                        /* 0x18: Write Protection Register */
+    HPM_REG_WO uint32_t ST;                          /* 0x1C: Status Register */
 } WDG_Type;
 
 

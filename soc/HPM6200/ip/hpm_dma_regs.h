@@ -10,26 +10,26 @@
 #define HPM_DMA_H
 
 typedef struct {
-    __R  uint8_t  RESERVED0[4];                /* 0x0 - 0x3: Reserved */
-    __R  uint32_t IDMISC;                      /* 0x4: ID Misc */
-    __R  uint8_t  RESERVED1[8];                /* 0x8 - 0xF: Reserved */
-    __R  uint32_t DMACFG;                      /* 0x10: DMAC Configuration Register */
-    __R  uint8_t  RESERVED2[12];               /* 0x14 - 0x1F: Reserved */
-    __W  uint32_t DMACTRL;                     /* 0x20: DMAC Control Register */
-    __W  uint32_t CHABORT;                     /* 0x24: Channel Abort Register */
-    __R  uint8_t  RESERVED3[8];                /* 0x28 - 0x2F: Reserved */
-    __W  uint32_t INTSTATUS;                   /* 0x30: Interrupt Status Register */
-    __R  uint32_t CHEN;                        /* 0x34: Channel Enable Register */
-    __R  uint8_t  RESERVED4[8];                /* 0x38 - 0x3F: Reserved */
+    HPM_REG_RO uint8_t  RESERVED0[4];                /* 0x0 - 0x3: Reserved */
+    HPM_REG_RO uint32_t IDMISC;                      /* 0x4: ID Misc */
+    HPM_REG_RO uint8_t  RESERVED1[8];                /* 0x8 - 0xF: Reserved */
+    HPM_REG_RO uint32_t DMACFG;                      /* 0x10: DMAC Configuration Register */
+    HPM_REG_RO uint8_t  RESERVED2[12];               /* 0x14 - 0x1F: Reserved */
+    HPM_REG_WO uint32_t DMACTRL;                     /* 0x20: DMAC Control Register */
+    HPM_REG_WO uint32_t CHABORT;                     /* 0x24: Channel Abort Register */
+    HPM_REG_RO uint8_t  RESERVED3[8];                /* 0x28 - 0x2F: Reserved */
+    HPM_REG_WO uint32_t INTSTATUS;                   /* 0x30: Interrupt Status Register */
+    HPM_REG_RO uint32_t CHEN;                        /* 0x34: Channel Enable Register */
+    HPM_REG_RO uint8_t  RESERVED4[8];                /* 0x38 - 0x3F: Reserved */
     struct {
-        __RW uint32_t CTRL;                    /* 0x40: Channel n Control Register */
-        __RW uint32_t TRANSIZE;                /* 0x44: Channel n Transfer Size Register */
-        __RW uint32_t SRCADDR;                 /* 0x48: Channel n Source Address Low Part Register */
-        __RW uint32_t SRCADDRH;                /* 0x4C: Channel n Source Address High Part Register */
-        __RW uint32_t DSTADDR;                 /* 0x50: Channel n Destination Address Low Part Register */
-        __RW uint32_t DSTADDRH;                /* 0x54: Channel n Destination Address High Part Register */
-        __RW uint32_t LLPOINTER;               /* 0x58: Channel n Linked List Pointer Low Part Register */
-        __RW uint32_t LLPOINTERH;              /* 0x5C: Channel n Linked List Pointer High Part Register */
+        HPM_REG_RW uint32_t CTRL;                    /* 0x40: Channel n Control Register */
+        HPM_REG_RW uint32_t TRANSIZE;                /* 0x44: Channel n Transfer Size Register */
+        HPM_REG_RW uint32_t SRCADDR;                 /* 0x48: Channel n Source Address Low Part Register */
+        HPM_REG_RW uint32_t SRCADDRH;                /* 0x4C: Channel n Source Address High Part Register */
+        HPM_REG_RW uint32_t DSTADDR;                 /* 0x50: Channel n Destination Address Low Part Register */
+        HPM_REG_RW uint32_t DSTADDRH;                /* 0x54: Channel n Destination Address High Part Register */
+        HPM_REG_RW uint32_t LLPOINTER;               /* 0x58: Channel n Linked List Pointer Low Part Register */
+        HPM_REG_RW uint32_t LLPOINTERH;              /* 0x5C: Channel n Linked List Pointer High Part Register */
     } CHCTRL[8];
 } DMA_Type;
 

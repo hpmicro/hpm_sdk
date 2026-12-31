@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 HPMicro
+ * Copyright (c) 2021-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -18,6 +18,7 @@
 #endif
 
 #define FEMC_PRESCALER_MAX (256UL)
+#define FEMC_PRESCALE_CLOCKS (16U)
 
 static void femc_config_delay_cell(FEMC_Type *ptr, bool delay_cell_en, uint32_t delay_cell_value)
 {
@@ -46,7 +47,7 @@ static hpm_stat_t femc_ip_cmd_done(FEMC_Type *ptr)
         return status_timeout;
     }
 
-    ptr->INTR |= FEMC_INTR_IPCMDDONE_MASK | FEMC_INTR_IPCMDERR_MASK;
+    ptr->INTR = FEMC_INTR_IPCMDDONE_MASK | FEMC_INTR_IPCMDERR_MASK;
     if (intr_status & FEMC_INTR_IPCMDERR_MASK) {
         return status_femc_cmd_err;
     }
@@ -212,11 +213,12 @@ static uint8_t femc_convert_burst_len(uint8_t burst_len_in_byte)
 
 static uint32_t ns2cycle(uint32_t freq_in_hz, uint32_t ns, uint32_t max_cycle)
 {
-    uint32_t ns_per_cycle;
-    uint32_t cycle;
+    uint32_t cycle = HPM_DIV_ROUND_UP((uint64_t)freq_in_hz * ns, 1000000000ULL);
 
-    ns_per_cycle = 1000000000 / freq_in_hz;
-    cycle = ns / ns_per_cycle;
+    /* Timing fields encode the minimum number of clock cycles minus one. */
+    if (cycle > 0U) {
+        cycle--;
+    }
     if (cycle > max_cycle) {
         cycle = max_cycle;
     }
@@ -228,17 +230,30 @@ hpm_stat_t femc_config_sdram(FEMC_Type *ptr, uint32_t clk_in_hz, femc_sdram_conf
     hpm_stat_t err;
     uint32_t prescaler;
     uint32_t refresh_cycle;
+    uint64_t idle_cycles;
+    uint32_t idle_timeout;
     uint32_t clk_in_khz = clk_in_hz / 1000;
     femc_cmd_t cmd = {0};
     uint8_t size = femc_convert_actual_size_to_memory_size(config->size_in_byte >> 10);
     uint8_t burst_len = femc_convert_burst_len(config->burst_len_in_byte);
 
-    prescaler = ((config->prescaler == 0) ? FEMC_PRESCALER_MAX : config->prescaler);
-    refresh_cycle = clk_in_khz * config->refresh_in_ms / config->refresh_count / (prescaler << 4);
-
-    if ((prescaler == 0) || (prescaler > FEMC_PRESCALER_MAX)
-            || (refresh_cycle == 0) || (refresh_cycle > FEMC_PRESCALER_MAX)) {
+    if ((clk_in_hz == 0U) || (config->refresh_count == 0U) || (config->refresh_in_ms == 0U)
+        || (config->cs > FEMC_SDRAM_CS1) || (burst_len > FEMC_SDRAM_MAX_BURST_LENGTH_IN_BYTE)) {
         return status_invalid_argument;
+    }
+
+    prescaler = (config->prescaler == 0U) ? FEMC_PRESCALER_MAX : config->prescaler;
+    refresh_cycle = clk_in_khz * config->refresh_in_ms / config->refresh_count / (prescaler * FEMC_PRESCALE_CLOCKS);
+
+    if ((refresh_cycle == 0U) || (refresh_cycle > FEMC_PRESCALER_MAX)) {
+        return status_invalid_argument;
+    }
+
+    /* ITO counts prescaled periods directly. Zero encodes the maximum of 256 periods. */
+    idle_cycles = HPM_DIV_ROUND_UP((uint64_t)clk_in_hz * config->idle_timeout_in_ns, 1000000000ULL);
+    idle_timeout = HPM_DIV_ROUND_UP(idle_cycles, prescaler * FEMC_PRESCALE_CLOCKS);
+    if (idle_timeout > (FEMC_SDRCTRL2_ITO_MASK >> FEMC_SDRCTRL2_ITO_SHIFT)) {
+        idle_timeout = 0U;
     }
 
     if (prescaler == FEMC_PRESCALER_MAX) {
@@ -270,7 +285,7 @@ hpm_stat_t femc_config_sdram(FEMC_Type *ptr, uint32_t clk_in_hz, femc_sdram_conf
     ptr->SDRCTRL2 = FEMC_SDRCTRL2_SRRC_SET(ns2cycle(clk_in_hz, config->self_refresh_recover_in_ns, FEMC_SDRCTRL2_SRRC_MASK >> FEMC_SDRCTRL2_SRRC_SHIFT))
                   | FEMC_SDRCTRL2_REF2REF_SET(ns2cycle(clk_in_hz, config->refresh_to_refresh_in_ns, FEMC_SDRCTRL2_REF2REF_MASK >> FEMC_SDRCTRL2_REF2REF_SHIFT))
                   | FEMC_SDRCTRL2_ACT2ACT_SET(ns2cycle(clk_in_hz, config->act_to_act_in_ns, FEMC_SDRCTRL2_ACT2ACT_MASK >> FEMC_SDRCTRL2_ACT2ACT_SHIFT))
-                  | FEMC_SDRCTRL2_ITO_SET(ns2cycle(clk_in_hz, config->idle_timeout_in_ns, FEMC_SDRCTRL2_ITO_MASK >> FEMC_SDRCTRL2_ITO_SHIFT));
+                  | FEMC_SDRCTRL2_ITO_SET(idle_timeout);
 
     ptr->SDRCTRL3 = FEMC_SDRCTRL3_PRESCALE_SET(prescaler)
                   | FEMC_SDRCTRL3_RT_SET(refresh_cycle)
@@ -332,6 +347,8 @@ void femc_get_typical_sram_config(FEMC_Type *ptr, femc_sram_config_t *config)
     config->port_size = FEMC_SRAM_PORT_SIZE_8_BITS;
     config->adv_hold_state = FEMC_SRAM_ADV_HOLD_LOW;
     config->adv_polarity = FEMC_SRAM_ADV_ACTIVE_HIGH;
+    config->wait_enable = false;
+    config->wait_polarity = FEMC_SRAM_WAIT_BUSY_LOW;
     config->oeh_in_ns = 0;
     config->oel_in_ns = 50;
     config->weh_in_ns = 0;
@@ -340,15 +357,30 @@ void femc_get_typical_sram_config(FEMC_Type *ptr, femc_sram_config_t *config)
     config->as_in_ns = 25;
     config->ceh_in_ns = 0;
     config->ces_in_ns = 0;
+    config->ce_interval_in_ns = 0;
 }
 
 hpm_stat_t femc_config_sram(FEMC_Type *ptr, uint32_t clk_in_hz, femc_sram_config_t *config)
 {
     uint8_t size = femc_convert_actual_size_to_memory_size(config->size_in_byte >> 10);
-    uint32_t srctrl0, srctrl1, br;
+    uint32_t srctrl0, srctrl1, srctrl4, br;
+
+    if (clk_in_hz == 0U) {
+        return status_invalid_argument;
+    }
+
+#if defined(HPM_IP_FEATURE_FEMC_SRAM_CS1_CS2) && HPM_IP_FEATURE_FEMC_SRAM_CS1_CS2
+    if (config->cs_index > 2U) {
+#else
+    if (config->cs_index != 0U) {
+#endif
+        return status_invalid_argument;
+    }
 
     srctrl0 = FEMC_SRCTRL0_ADVH_SET(config->adv_hold_state)
             | FEMC_SRCTRL0_ADVP_SET(config->adv_polarity)
+            | FEMC_SRCTRL0_WAITEN_SET(config->wait_enable)
+            | FEMC_SRCTRL0_WAITSP_SET(config->wait_enable)
             | FEMC_SRCTRL0_ADM_SET(config->address_mode)
             | FEMC_SRCTRL0_PORTSZ_SET(config->port_size);
 
@@ -361,31 +393,34 @@ hpm_stat_t femc_config_sram(FEMC_Type *ptr, uint32_t clk_in_hz, femc_sram_config
             | FEMC_SRCTRL1_CEH_SET(ns2cycle(clk_in_hz, config->ceh_in_ns, FEMC_SRCTRL1_CEH_MASK >> FEMC_SRCTRL1_CEH_SHIFT))
             | FEMC_SRCTRL1_CES_SET(ns2cycle(clk_in_hz, config->ces_in_ns, FEMC_SRCTRL1_CES_MASK >> FEMC_SRCTRL1_CES_SHIFT));
 
+    srctrl4 = FEMC_SRCTRL4_CEITV_SET(ns2cycle(clk_in_hz, config->ce_interval_in_ns, FEMC_SRCTRL4_CEITV_MASK >> FEMC_SRCTRL4_CEITV_SHIFT));
+
     br = FEMC_BR_BASE_SET(config->base_address >> FEMC_BR_BASE_SHIFT) | FEMC_BR_SIZE_SET(size) | FEMC_BR_VLD_MASK;
 
-#if defined (HPM_IP_FEATURE_FEMC_SRAM_CS1_CS2) && HPM_IP_FEATURE_FEMC_SRAM_CS1_CS2
-    if (config->cs_index == 1) {
-        ptr->IOCTRL = (ptr->IOCTRL & ~FEMC_IOCTRL_IO_SCS_0_MASK) | FEMC_IOCTRL_IO_SCS_0_SET(8u);
-        ptr->SRCTRL2 = srctrl0;
-        ptr->SRCTRL3 = srctrl1;
-        ptr->BR2[FEMC_BR2_BASE0] = br;
-    } else if (config->cs_index == 2) {
-        ptr->IOCTRL = (ptr->IOCTRL & ~FEMC_IOCTRL_IO_SCS_1_MASK) | FEMC_IOCTRL_IO_SCS_1_SET(9u);
-        ptr->SRCTRL2 = srctrl0;
-        ptr->SRCTRL3 = srctrl1;
-        ptr->BR2[FEMC_BR2_BASE1] = br;
-    } else {
-        ptr->IOCTRL = (ptr->IOCTRL & ~FEMC_IOCTRL_IO_CSX_MASK) | FEMC_IOCTRL_IO_CSX_SET(FEMC_IO_CSX_SRAM_CE);
+    ptr->CTRL = (ptr->CTRL & ~FEMC_CTRL_WAIT_POL_MASK) | FEMC_CTRL_WAIT_POL_SET(config->wait_polarity);
+
+    if (config->cs_index == 0) {
         ptr->SRCTRL0 = srctrl0;
         ptr->SRCTRL1 = srctrl1;
+        ptr->SRCTRL4 = srctrl4;
+        ptr->IOCTRL = (ptr->IOCTRL & ~FEMC_IOCTRL_IO_CSX_MASK) | FEMC_IOCTRL_IO_CSX_SET(FEMC_IO_CSX_SRAM_CE);
         ptr->BR[FEMC_BR_BASE6] = br;
-    }
-#else
-    ptr->IOCTRL = (ptr->IOCTRL & ~FEMC_IOCTRL_IO_CSX_MASK) | FEMC_IOCTRL_IO_CSX_SET(FEMC_IO_CSX_SRAM_CE);
-    ptr->SRCTRL0 = srctrl0;
-    ptr->SRCTRL1 = srctrl1;
-    ptr->BR[FEMC_BR_BASE6] = br;
+    } else {
+#if defined(HPM_IP_FEATURE_FEMC_SRAM_CS1_CS2) && HPM_IP_FEATURE_FEMC_SRAM_CS1_CS2
+        ptr->SRCTRL2 = srctrl0;
+        ptr->SRCTRL3 = srctrl1;
+        ptr->SRCTRL5 = srctrl4;
+        if (config->cs_index == 1) {
+            ptr->IOCTRL = (ptr->IOCTRL & ~FEMC_IOCTRL_IO_SCS_0_MASK) | FEMC_IOCTRL_IO_SCS_0_SET(8u);
+            ptr->BR2[FEMC_BR2_BASE0] = br;
+        } else if (config->cs_index == 2) {
+            ptr->IOCTRL = (ptr->IOCTRL & ~FEMC_IOCTRL_IO_SCS_1_MASK) | FEMC_IOCTRL_IO_SCS_1_SET(9u);
+            ptr->BR2[FEMC_BR2_BASE1] = br;
+        } else {
+            ;
+        }
 #endif
+    }
 
     return status_success;
 }

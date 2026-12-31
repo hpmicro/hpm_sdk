@@ -188,19 +188,24 @@ static inline hpm_stat_t pllctl_set_frac(PLLCTL_Type *ptr, uint8_t pll, uint32_t
  * @param [in] ptr Base address of the PLLCTL peripheral
  * @param [in] pll Index of the PLL to query
  * @param [in] div_index Divider index (0: DIV0, 1: DIV1)
- * @return Current divider value (1-based) or error status
+ * @param [out] div Pointer to store the current divider value (1-based)
+ * @return status_success if the divider value is retrieved successfully
+ * @return status_invalid_argument if any parameter is invalid
  */
-static inline hpm_stat_t pllctl_get_div(PLLCTL_Type *ptr, uint8_t pll, uint8_t div_index)
+static inline hpm_stat_t pllctl_get_div(PLLCTL_Type *ptr, uint8_t pll, uint8_t div_index, uint16_t *div)
 {
-    if ((pll > (PLLCTL_SOC_PLL_MAX_COUNT - 1))
-            || !(PLLCTL_SOC_PLL_HAS_DIV0(pll))) {
+    if ((ptr == NULL) || (div == NULL) || (pll > (PLLCTL_SOC_PLL_MAX_COUNT - 1))) {
         return status_invalid_argument;
     }
-    if (div_index) {
-        return PLLCTL_PLL_DIV0_DIV_GET(ptr->PLL[pll].DIV1) + 1;
-    } else {
-        return PLLCTL_PLL_DIV0_DIV_GET(ptr->PLL[pll].DIV0) + 1;
+    if ((div_index > 1U) || ((div_index == 1U) && !(PLLCTL_SOC_PLL_HAS_DIV1(pll)))) {
+        return status_invalid_argument;
     }
+    if (div_index == 1U) {
+        *div = (uint16_t) (PLLCTL_PLL_DIV1_DIV_GET(ptr->PLL[pll].DIV1) + 1U);
+    } else {
+        *div = (uint16_t) (PLLCTL_PLL_DIV0_DIV_GET(ptr->PLL[pll].DIV0) + 1U);
+    }
+    return status_success;
 }
 
 /**
@@ -213,7 +218,8 @@ static inline hpm_stat_t pllctl_get_div(PLLCTL_Type *ptr, uint8_t pll, uint8_t d
 static inline bool pllctl_div_is_stable(PLLCTL_Type *ptr, uint8_t pll, uint8_t div_index)
 {
     uint32_t status;
-    if ((pll > (PLLCTL_SOC_PLL_MAX_COUNT - 1)) || !(PLLCTL_SOC_PLL_HAS_DIV0(pll))) {
+    if ((ptr == NULL) || (pll > (PLLCTL_SOC_PLL_MAX_COUNT - 1))
+            || (div_index > 1U) || ((div_index == 1U) && !(PLLCTL_SOC_PLL_HAS_DIV1(pll)))) {
         return false;
     }
     if (div_index) {
@@ -237,8 +243,10 @@ static inline bool pllctl_div_is_stable(PLLCTL_Type *ptr, uint8_t pll, uint8_t d
  */
 static inline hpm_stat_t pllctl_set_div(PLLCTL_Type *ptr, uint8_t pll, uint8_t div_index, uint16_t div)
 {
-    if ((pll > (PLLCTL_SOC_PLL_MAX_COUNT - 1))
-            || !(PLLCTL_SOC_PLL_HAS_DIV0(pll))
+    if ((ptr == NULL)
+            || (pll > (PLLCTL_SOC_PLL_MAX_COUNT - 1))
+            || (div_index > 1U)
+            || ((div_index == 1U) && !(PLLCTL_SOC_PLL_HAS_DIV1(pll)))
             || ((div - 1) > (uint16_t) (PLLCTL_PLL_DIV0_DIV_MASK >> PLLCTL_PLL_DIV0_DIV_SHIFT))) {
         return status_invalid_argument;
     }
@@ -370,6 +378,16 @@ hpm_stat_t pllctl_init_frac_pll_with_freq(PLLCTL_Type *ptr, uint8_t pll, uint32_
  * @return Current PLL frequency in Hertz, 0 if PLL is powered down
  */
 uint32_t pllctl_get_pll_freq_in_hz(PLLCTL_Type *ptr, uint8_t pll);
+
+/**
+ * @brief Gets the frequency of a specified PLL post-divider output
+ * @param [in] ptr Base address of the PLLCTL peripheral
+ * @param [in] pll Index of the PLL to query
+ * @param [in] div_index Divider index (0: DIV0, 1: DIV1)
+ * @return Output frequency of the specified divider in Hertz,
+ *         0 if any parameter is invalid or the PLL is powered down
+ */
+uint32_t pllctl_get_pll_postdiv_freq_in_hz(PLLCTL_Type *ptr, uint8_t pll, uint8_t div_index);
 
 /**
  * @brief Enables spread spectrum mode for a specified PLL

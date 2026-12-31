@@ -26,11 +26,6 @@
 #include "rtthread.h"
 #endif
 
-/* Public variables ---------------------------------------------------------*/
-#if defined(NO_SYS) && !NO_SYS
-sys_mbox_t netif_status_mbox;
-#endif
-
 #if defined(LWIP_DHCP) && LWIP_DHCP
 /**
 * @brief  LwIP_DHCP_Process_Handle
@@ -100,23 +95,3 @@ void netif_user_notification(struct netif *netif)
         printf("IPv4 Gateway: %s\n", ipaddr_ntoa(&netif->gw));
     }
 }
-
-#if defined(NO_SYS) && !NO_SYS
-void netif_update_link_status(void *pvParameters)
-{
-    struct netif *netif = (struct netif *)pvParameters;
-    uint32_t *msg;
-
-    sys_mbox_new(&netif_status_mbox, 4);
-
-    for (;;) {
-        sys_arch_mbox_fetch(&netif_status_mbox, (void **)&msg, -1);
-
-        if (*msg == enet_phy_link_up) {
-            netif_set_link_up(netif);
-        } else {
-            netif_set_link_down(netif);
-        }
-    }
-}
-#endif

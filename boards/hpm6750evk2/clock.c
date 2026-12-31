@@ -114,6 +114,11 @@ void init_uart14_clock(void)
     clock_add_to_group(clock_uart14, 0);
 }
 
+void init_puart_clock(void)
+{
+    clock_add_to_group(clock_puart, 0);
+}
+
 void init_i2c0_clock(void)
 {
     clock_add_to_group(clock_i2c0, 0);

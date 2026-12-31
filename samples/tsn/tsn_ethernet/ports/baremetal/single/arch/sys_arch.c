@@ -31,7 +31,7 @@
  */
 
 /*
- * Copyright (c) 2024 HPMicro
+ * Copyright (c) 2024-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -637,10 +637,6 @@ static uint32_t sys_tick = 0;
 void sys_timer_callback(void)
 {
     sys_tick++;
-
-    if (sys_tick % (2000 * LWIP_APP_TIMER_INTERVAL) == 0) {
-        tsw_self_adaptive_port_speed();
-    }
 }
 
 u32_t sys_now(void)

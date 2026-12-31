@@ -10,14 +10,14 @@
 #define HPM_PPOR_H
 
 typedef struct {
-    __W  uint32_t RESET_FLAG;                  /* 0x0: flag indicate reset source */
-    __RW uint32_t RESET_STATUS;                /* 0x4: reset source status */
-    __RW uint32_t RESET_HOLD;                  /* 0x8: reset hold attribute */
-    __RW uint32_t RESET_ENABLE;                /* 0xC: reset source enable */
-    __RW uint32_t RESET_HOT;                   /* 0x10: reset type triggered by reset */
-    __RW uint32_t RESET_COLD;                  /* 0x14: reset type attribute */
-    __R  uint8_t  RESERVED0[4];                /* 0x18 - 0x1B: Reserved */
-    __RW uint32_t SOFTWARE_RESET;              /* 0x1C: Software reset counter */
+    HPM_REG_WO uint32_t RESET_FLAG;                  /* 0x0: flag indicate reset source */
+    HPM_REG_RW uint32_t RESET_STATUS;                /* 0x4: reset source status */
+    HPM_REG_RW uint32_t RESET_HOLD;                  /* 0x8: reset hold attribute */
+    HPM_REG_RW uint32_t RESET_ENABLE;                /* 0xC: reset source enable */
+    HPM_REG_RW uint32_t RESET_HOT;                   /* 0x10: reset type triggered by reset */
+    HPM_REG_RW uint32_t RESET_COLD;                  /* 0x14: reset type attribute */
+    HPM_REG_RO uint8_t  RESERVED0[4];                /* 0x18 - 0x1B: Reserved */
+    HPM_REG_RW uint32_t SOFTWARE_RESET;              /* 0x1C: Software reset counter */
 } PPOR_Type;
 
 

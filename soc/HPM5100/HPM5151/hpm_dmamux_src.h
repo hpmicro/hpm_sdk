@@ -68,6 +68,8 @@
 #define HPM_DMA_SRC_ACMP1_1                                (0x37UL)  /*  */
 #define HPM_DMA_SRC_XPI0_RX                                (0x38UL)  /*  */
 #define HPM_DMA_SRC_XPI0_TX                                (0x39UL)  /*  */
+#define HPM_DMA_SRC_DHC_RX                                 (0x3BUL)  /*  */
+#define HPM_DMA_SRC_DHC_TX                                 (0x3CUL)  /*  */
 
 
 

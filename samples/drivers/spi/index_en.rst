@@ -67,7 +67,7 @@ SPI SCLK Clock Configuration
             uint32_t clk_src_freq_in_hz; /*!< SPI clock source frequency */
             uint32_t sclk_freq_in_hz;    /*!< SPI SCLK clock frequency */
             uint8_t cs2sclk;             /*!< Minimum time from CS active to SCLK edge. SCLK_cycle * (CS2SCLK + 1) / 2 */
-            uint8_t csht;                /*!< Minimum time from CS active to SCLK high. SCLK_cycle * (CSHT + 1) / 2 */
+            uint8_t csht;                /*!< Minimum CS high time. SCLK_cycle * (CSHT + 1) / 2 */
         } spi_master_timing_config_t;
 
         typedef struct {
@@ -77,20 +77,20 @@ SPI SCLK Clock Configuration
     - `clk_src_freq_in_hz`: SPI clock source frequency in Hz. The SPI clock source frequency can be obtained via the `clock_get_frequency` API in `hpm_clock_drv.h`. The default SPI clock source is 80 MHz.
     - `sclk_freq_in_hz`: SPI SCLK clock frequency in Hz. Set according to actual requirements. Configuration conditions:
 
-      - The clock source frequency `sclk_freq_in_hz` must be divisible by the target SCLK frequency `clk_src_freq_in_hz`.
+      - When the target SCLK frequency is below the clock source frequency, `clk_src_freq_in_hz` must be divisible by `sclk_freq_in_hz`.
       - The divider coefficient must be even, i.e., `clk_src_freq_in_hz / sclk_freq_in_hz` must be even. The maximum divider coefficient is 510.
       - If the target SCLK frequency is greater than or equal to the clock source frequency, the target SCLK frequency is forced to match the clock source.
 
       - Successful configuration examples:
 
         - Clock source 80 MHz, target SCLK 10 MHz → Divider = 8 (80 / 10 = 8).
-        - Clock source 60 MHz, target SCLK 16 MHz → Divider = 6 (60 / 10 = 6).
+        - Clock source 60 MHz, target SCLK 10 MHz → Divider = 6 (60 / 10 = 6).
 
       - Failed configuration examples:
 
         - Clock source 80 MHz, target 33 MHz → Not divisible.
         - Clock source 80 MHz, target 16 MHz → Divider = 5 (not even).
-        - Clock source 80 MHz, target 1 kHz → Divider = 800 (exceeds 510 limit).
+        - Clock source 80 MHz, target 1 kHz → Divider = 80000 (exceeds 510 limit).
 
     - If `spi_master_timing_init` fails to meet the target SCLK frequency, adjust the SPI clock source frequency to satisfy the conditions.
 
@@ -110,7 +110,7 @@ SPI SCLK Clock Configuration
 
     .. code-block:: c
 
-        void spi_master_get_default_timing_config(spi_master_timing_config_t *config);
+        void spi_master_get_default_timing_config(spi_timing_config_t *config);
 
     - Parameter Description:
 
@@ -121,7 +121,7 @@ SPI SCLK Clock Configuration
            - Type
            - Description
          * - config
-           - spi_master_timing_config_t*
+           - spi_timing_config_t*
            - Pointer to the SPI master mode SCLK clock configuration structure, containing SCLK frequency and configuration details.
 
     - Return Value:
@@ -134,7 +134,7 @@ SPI SCLK Clock Configuration
 
     .. code-block:: c
 
-        hpm_stat_t spi_master_timing_init(SPI_Type *ptr, spi_master_timing_config_t *config);
+        hpm_stat_t spi_master_timing_init(SPI_Type *ptr, spi_timing_config_t *config);
 
     - Parameter Description:
 
@@ -148,7 +148,7 @@ SPI SCLK Clock Configuration
            - SPI_Type*
            - Pointer to the SPI controller base address, specifying the SPI controller to configure.
          * - config
-           - spi_master_timing_config_t*
+           - spi_timing_config_t*
            - Pointer to the SPI master mode SCLK clock configuration structure, containing SCLK frequency and configuration details.
 
     - Return Value:
@@ -169,7 +169,7 @@ SPI SCLK Clock Configuration
 
         void spi_master_timing_init_example(void)
         {
-            spi_master_timing_config_t config;
+            spi_timing_config_t config;
             uint32_t clock_freq_in_hz;
             /* Initialize SPI controller pins (not shown) */
 
@@ -183,10 +183,10 @@ SPI SCLK Clock Configuration
             spi_master_get_default_timing_config(&config);
 
             /* Set SCLK clock frequency for SPI master mode */
-            config.clk_src_freq_in_hz = clock_freq_in_hz;
-            config.sclk_freq_in_hz = 10000000; /* Set SCLK to 10 MHz */
-            config.cs2sclk = 1;               /* Set CS2SCLK to 1 */
-            config.csht = 1;                  /* Set CSHT to 1 */
+            config.master_config.clk_src_freq_in_hz = clock_freq_in_hz;
+            config.master_config.sclk_freq_in_hz = 10000000; /* Set SCLK to 10 MHz */
+            config.master_config.cs2sclk = 1; /* Set CS2SCLK to 1 */
+            config.master_config.csht = 1; /* Set CSHT to 1 */
             if (spi_master_timing_init(HPM_SPI1, &config) != status_success) {
                 /* Configuration failed */
                 printf("spi_master_timing_init failed\n");
@@ -477,12 +477,14 @@ SPI Data Transmission
 
     - Dummy phase:
 
-      - `dummy_cnt` : Sets the dummy count. The unit is `data_len_in_bits` in `spi_format_init`. For example, if `data_len_in_bits` is set to 8 bits and `dummy_cnt` is set to 2, the dummy phase length is 16 bits.
+      - `dummy_cnt`: Select the dummy data-unit count using `spi_dummy_count_t`. The enumeration encodes the actual count minus one. For example, `spi_dummy_count_2` selects two data units; with `data_len_in_bits = 8`, the dummy phase is 16 bits long.
       - Only effective when `trans_mode` is set to `spi_trans_write_dummy_read`, `spi_trans_read_dummy_write`, `spi_trans_dummy_write`, or `spi_trans_dummy_read`.
 
     - Data phase:
 
-      - `data_phase_fmt` : Sets the data phase format. Ten data transmission formats are supported. Refer to the `spi_trans_mode_t` enumeration type.
+      - `data_phase_fmt`: Select the data-phase IO width using `spi_data_phase_format_t`: `spi_single_io_mode`, `spi_dual_io_mode` or `spi_quad_io_mode`.
+
+      - `trans_mode`: Select one of the following ten data transfer sequences using `spi_trans_mode_t`.
 
         - `spi_trans_write_read_together`: Simultaneous read/write transmission. Only supports SPI mode. For example, in SPI mode, the SPI controller sends and receives data simultaneously.
         - `spi_trans_write_only`: Sends data only.
@@ -491,7 +493,7 @@ SPI Data Transmission
         - `spi_trans_read_write`: Receives data first, then sends data.
         - `spi_trans_write_dummy_read`: Sends data → sends dummy → receives data.
         - `spi_trans_read_dummy_write`: Receives data → receives dummy → sends data.
-        - `spi_trans_no_data`: No data transmission. Only command and address phases are transmitted. Requires enabling command and address phases.
+        - `spi_trans_no_data`: No data phase. In master mode, enable at least the command phase or the address phase; both may be enabled.
         - `spi_trans_dummy_write`: Sends dummy first, then sends data.
         - `spi_trans_dummy_read`: Sends dummy first, then receives data.
 
@@ -500,7 +502,7 @@ SPI Data Transmission
     - Data-only mode:
 
       - Slave data-only mode: Set `slave_data_only` to true for data-only mode.
-      - In data-only mode, the slave transmits and receives data phases only. Only supports `spi_trans_write_read_together` transmission mode.
+      - In slave data-only mode, set `trans_mode = spi_trans_write_read_together`, `data_phase_fmt = spi_single_io_mode` and `mosi_bidir = false` in the format configuration.
 
     - Non-data-only mode:
 
@@ -534,7 +536,7 @@ SPI Data Transmission
               - Pointer to SPI control configuration structure, containing SPI control configuration information.
             * - cmd
               - uint8_t*
-              - Pointer to command value, used to specify the command value.
+              - Command-byte pointer. Used as input for the enabled master command phase; the polling API uses it as output in slave non-data-only mode.
             * - addr
               - uint32_t*
               - Pointer to address value, used to specify the address value.
@@ -543,26 +545,28 @@ SPI Data Transmission
               - Pointer to transmit buffer, used to specify the transmit buffer.
             * - wcount
               - uint32_t
-              - Number of bytes to transmit.
+              - Number of data units to transmit, up to `SPI_SOC_TRANSFER_COUNT_MAX`. Each unit has the width selected by `data_len_in_bits` in `spi_format_init()`.
             * - rbuff
               - uint8_t*
               - Pointer to receive buffer, used to specify the receive buffer.
             * - rcount
               - uint32_t
-              - Number of bytes to receive.
+              - Number of data units to receive, up to `SPI_SOC_TRANSFER_COUNT_MAX`. Each unit has the width selected by `data_len_in_bits` in `spi_format_init()`.
 
       - Return values:
 
-        - `status_success`：Transfer successful.
-        - `status_invalid_argument`：Invalid parameter.
-        - `status_timeout`：Transfer timeout.
-        - `status_fail`：Transfer error.
+        - `status_success`: Transfer successful.
+        - `status_invalid_argument`: Invalid parameter.
+        - `status_timeout`: Transfer timeout.
+        - `status_spi_master_busy`: The master controller is already transferring.
 
      - Notes:
 
-        - If `cmd_enable` is set to false, `cmd` can be set to NULL.
-        - If `addr_enable` is set to false, `addr` can be set to NULL.
-        - If `data_phase_fmt` is set to `spi_trans_no_data`, `wcount` and `rcount` can be set to 0.
+        - In master mode, `cmd` may be `NULL` when `cmd_enable = false`. For slave polling transfers, omit `cmd` only when `slave_data_only = true`; non-data-only mode requires command output storage.
+        - In master mode, `addr` may be `NULL` when `addr_enable = false`. Slave mode does not use `addr`.
+        - With `trans_mode = spi_trans_no_data`, both counts may be zero and both buffers may be `NULL`. For one-way transfers, the unused count may be zero and its buffer may be `NULL`; the used direction requires a valid buffer and a nonzero count.
+        - Counts are data units. With data merging disabled, each polling data unit occupies `(data_len_in_bits + 7) / 8` bytes; five 16-bit units need ten buffer bytes. Simultaneous full-duplex transfers require equal transmit and receive counts.
+        - The polling snippets omit pin, clock and `spi_format_init()` initialization. First select the matching master/slave role, `data_len_in_bits = 8`, `data_merge = false` and `mosi_bidir = false`; configure the address length when the master address phase is enabled.
 
       Examples:
 
@@ -574,7 +578,7 @@ SPI Data Transmission
                 #include "hpm_spi_drv.h"
                 void spi_transfer_example(void)
                 {
-                    spi_control_config_t control_config;
+                    spi_control_config_t control_config = {0};
                     uint8_t cmd = 0x01;
                     uint32_t addr = 0x02;
                     uint8_t wbuff[5] = {0x01, 0x02, 0x03, 0x04, 0x05};
@@ -583,7 +587,7 @@ SPI Data Transmission
                     /* Enable SPI clock source, not shown here */
                     /* Set SPI master mode SCLK frequency, not shown here */
                     /* Set SPI master mode SPI format configuration, not shown here */
-                    spi_master_get_default_format_config(&control_config);
+                    spi_master_get_default_control_config(&control_config);
                     control_config.common_config.trans_mode = spi_trans_write_read_together; /* Set transmission mode to simultaneous read/write */
                     control_config.common_config.data_phase_fmt = spi_single_io_mode; /* Set data phase format to single-line mode */
                     control_config.master_config.cmd_enable = true; /* Enable command phase */
@@ -601,15 +605,15 @@ SPI Data Transmission
 
                 void spi_transfer_example(void)
                 {
-                    spi_control_config_t control_config;
+                    spi_control_config_t control_config = {0};
                     uint8_t wbuff[5] = {0x01, 0x02, 0x03, 0x04, 0x05};
                     uint8_t rbuff[10] = {0};
                     /* Initialize SPI controller pins, not shown here */
                     /* Enable SPI clock source, not shown here */
                     /* Set SPI master mode SCLK frequency, not shown here */
                     /* Set SPI master mode SPI format configuration, not shown here */
-                    spi_master_get_default_format_config(&control_config);
-                    control_config.common_config.trans_mode = spi_trans_write_dummy_read; /* Set transmission mode to send dummy then receive data */
+                    spi_master_get_default_control_config(&control_config);
+                    control_config.common_config.trans_mode = spi_trans_write_dummy_read; /* Send data, then dummy, then receive data */
                     control_config.common_config.data_phase_fmt = spi_quad_io_mode; /* Set data phase format to quad-line mode */
                     control_config.master_config.cmd_enable = false; /* Disable command phase */
                     control_config.master_config.addr_enable = false; /* Disable address phase */
@@ -620,21 +624,21 @@ SPI Data Transmission
                     }
                 }
 
-        - Slave mode, four-line QSPI, slave data-only mode, transmission mode `spi_trans_write_read_together`, data transmit/receive length 5 bytes.
+        - Slave mode, single-line SPI, slave data-only mode, transmission mode `spi_trans_write_read_together`, data transmit/receive length 5 bytes.
 
         .. code-block:: c
 
                 void spi_transfer_example(void)
                 {
-                    spi_control_config_t control_config;
+                    spi_control_config_t control_config = {0};
                     uint8_t wbuff[5] = {0x01, 0x02, 0x03, 0x04, 0x05};
                     uint8_t rbuff[5] = {0};
                     /* Initialize SPI controller pins, not shown here */
                     /* Enable SPI clock source, not shown here */
                     /* Set SPI slave mode SPI format configuration, not shown here */
-                    spi_slave_get_default_format_config(&control_config);
+                    spi_slave_get_default_control_config(&control_config);
                     control_config.common_config.trans_mode = spi_trans_write_read_together; /* Set transmission mode to simultaneous read/write */
-                    control_config.common_config.data_phase_fmt = spi_quad_io_mode; /* Set data phase format to quad-line mode */
+                    control_config.common_config.data_phase_fmt = spi_single_io_mode; /* Slave data-only mode uses single IO */
                     control_config.slave_config.slave_data_only = true; /* Enable slave data-only mode */
                     if (spi_transfer(HPM_SPI1, &control_config, NULL, NULL, wbuff, 5, rbuff, 5)!= status_success) {
                         /* Transfer failed */
@@ -645,10 +649,12 @@ SPI Data Transmission
     - DMA transfer initialization setup API
 
         - Used to set up SPI DMA transfer initialization, including enabling transmit/receive DMA, setting SPI controller transfer length, etc.
-        - If the transfer length remains unchanged for each transmission, initialization is only required once. In master mode, subsequent transmissions can use the `spi_write_command` API interface.
+        - SPI control configuration may be reused when the format and counts remain unchanged. Prepare DMA channels, buffers and required cache maintenance for each transaction, and wait for the previous transaction to finish before starting the next master transfer with `spi_write_command`.
         - DMA transmission is triggered when TXFIFO valid data is less than or equal to the set threshold. Threshold setting can be done via the `spi_set_tx_fifo_threshold` API interface.
         - DMA transmission is triggered when RXFIFO valid data is greater than or equal to the set threshold. Threshold setting can be done via the `spi_set_rx_fifo_threshold` API interface.
-        - Use DMA for sending and receiving with the SPI component :ref:`spi_component <spi_component>`  API reference
+        - `wcount` and `rcount` count SPI data units, not DMA bytes or DMA accesses. Match DMA size and access width to the SPI data width and merge setting.
+        - Disable the SPI TX DMA request, configure and enable DMA channels, then call `spi_setup_dma_transfer()`. This API configures SPI DMA requests and starts the master transfer; it does not configure the DMA controller or wait for completion.
+        - The DMA snippets omit channel setup, address conversion, cache maintenance and completion waits. Static buffers retain their lifetime. First configure 8-bit data, disable data merging and select the matching role. See the SPI component :ref:`spi_component <spi_component>` for the complete flow.
 
         .. code-block:: c
 
@@ -671,22 +677,23 @@ SPI Data Transmission
                   - Pointer to SPI control configuration structure, containing SPI control configuration information.
                 * - cmd
                   - uint8_t*
-                  - Pointer to command value, used to specify the command value.
+                  - Input command-byte pointer for the enabled master command phase. May be `NULL` when that phase is disabled or in slave mode. This API does not read the received slave command.
                 * - addr
                   - uint32_t*
                   - Pointer to address value, used to specify the address value.
                 * - wcount
                   - uint32_t
-                  - Number of bytes to transmit.
+                  - Number of data units to transmit, up to `SPI_SOC_TRANSFER_COUNT_MAX`. Each unit has the width selected by `data_len_in_bits` in `spi_format_init()`.
                 * - rcount
                   - uint32_t
-                  - Number of bytes to receive.
+                  - Number of data units to receive, up to `SPI_SOC_TRANSFER_COUNT_MAX`. Each unit has the width selected by `data_len_in_bits` in `spi_format_init()`.
 
         - Return values:
 
-            - `status_success`：DMA transfer initialization setup successful.
-            - `status_invalid_argument`：Invalid parameter.
-            - `status_fail`：DMA transfer initialization setup failed.
+            - `status_success`: DMA transfer initialization setup successful.
+            - `status_invalid_argument`: Invalid parameter.
+            - `status_timeout`: Waiting for controller reset completion timed out.
+            - `status_spi_master_busy`: The master controller is already transferring.
 
         Examples:
 
@@ -698,27 +705,31 @@ SPI Data Transmission
                     #include "hpm_spi_drv.h"
                     void spi_setup_dma_transfer_example(void)
                     {
-                        spi_control_config_t control_config;
+                        spi_control_config_t control_config = {0};
                         uint8_t cmd = 0x01;
                         uint32_t addr = 0x02;
-                        uint8_t wbuff[100] = {0};
-                        uint8_t rbuff[100] = {0};
+                        static uint8_t wbuff[100] = {0};
+                        static uint8_t rbuff[100] = {0};
                         /* Initialize SPI controller pins, not shown here */
                         /* Enable SPI clock source, not shown here */
                         /* Set SPI master mode SCLK frequency, not shown here */
                         /* Set SPI master mode SPI format configuration, not shown here */
-                        spi_master_get_default_format_config(&control_config);
+                        spi_master_get_default_control_config(&control_config);
                         control_config.common_config.trans_mode = spi_trans_write_read; /* Set transmission mode to send data first then receive data */
                         control_config.common_config.data_phase_fmt = spi_dual_io_mode; /* Set data phase format to dual-line mode */
                         control_config.master_config.cmd_enable = true; /* Enable command phase */
                         control_config.master_config.addr_enable = true; /* Enable address phase */
                         control_config.master_config.addr_phase_fmt = spi_address_phase_format_dualquad_io_mode; /* Set address phase format to DSPI */
+                        control_config.common_config.tx_dma_enable = true;
+                        control_config.common_config.rx_dma_enable = true;
+                        spi_disable_tx_dma(HPM_SPI1);
+                        /* Configure and enable the wbuff/rbuff DMA channels here. */
                         if (spi_setup_dma_transfer(HPM_SPI1, &control_config, &cmd, &addr, 100, 100)!= status_success) {
                             /* DMA transfer initialization setup failed */
                             printf("spi_setup_dma_transfer failed\n");
                             return;
                         }
-                        /* Configure DMA channel, source address, device address, etc., start DMA transfer, not shown here, refer to `SPI example` DMA related sections */
+                        /* Wait for SPI/DMA completion before reusing buffers; see the DMA sample. */
                     }
 
             - Master mode, four-line QSPI, command and address phases disabled, transmission mode `spi_trans_write_only`, data transmit length 100 bytes.
@@ -727,47 +738,55 @@ SPI Data Transmission
 
                     void spi_setup_dma_transfer_example(void)
                     {
-                        spi_control_config_t control_config;
-                        uint8_t wbuff[100] = {0};
+                        spi_control_config_t control_config = {0};
+                        static uint8_t wbuff[100] = {0};
                         /* Initialize SPI controller pins, not shown here */
                         /* Enable SPI clock source, not shown here */
                         /* Set SPI master mode SCLK frequency, not shown here */
                         /* Set SPI master mode SPI format configuration, not shown here */
-                        spi_master_get_default_format_config(&control_config);
+                        spi_master_get_default_control_config(&control_config);
                         control_config.common_config.trans_mode = spi_trans_write_only; /* Set transmission mode to send data only */
                         control_config.common_config.data_phase_fmt = spi_quad_io_mode; /* Set data phase format to quad-line mode */
                         control_config.master_config.cmd_enable = false; /* Disable command phase */
                         control_config.master_config.addr_enable = false; /* Disable address phase */
+                        control_config.common_config.tx_dma_enable = true;
+                        control_config.common_config.rx_dma_enable = false;
+                        spi_disable_tx_dma(HPM_SPI1);
+                        /* Configure and enable the wbuff TX DMA channel here. */
                         if (spi_setup_dma_transfer(HPM_SPI1, &control_config, NULL, NULL, 100, 0)!= status_success) {
                             /* DMA transfer initialization setup failed */
                             printf("spi_setup_dma_transfer failed\n");
                             return;
                         }
-                        /* Configure DMA channel, source address, device address, etc., start DMA transfer, not shown here, refer to `SPI example` DMA related sections */
+                        /* Wait for SPI/DMA completion before reusing buffers; see the DMA sample. */
                     }
 
-            - Slave mode, four-line QSPI, slave data-only mode, transmission mode `spi_trans_write_read_together`, data transmit/receive length 100 bytes.
+            - Slave mode, single-line SPI, slave data-only mode, transmission mode `spi_trans_write_read_together`, data transmit/receive length 100 bytes.
 
              .. code-block:: c
 
                     void spi_setup_dma_transfer_example(void)
                     {
-                        spi_control_config_t control_config;
-                        uint8_t wbuff[100] = {0};
-                        uint8_t rbuff[100] = {0};
+                        spi_control_config_t control_config = {0};
+                        static uint8_t wbuff[100] = {0};
+                        static uint8_t rbuff[100] = {0};
                         /* Initialize SPI controller pins, not shown here */
                         /* Enable SPI clock source, not shown here */
                         /* Set SPI slave mode SPI format configuration, not shown here */
-                        spi_slave_get_default_format_config(&control_config);
+                        spi_slave_get_default_control_config(&control_config);
                         control_config.common_config.trans_mode = spi_trans_write_read_together; /* Set transmission mode to simultaneous read/write */
-                        control_config.common_config.data_phase_fmt = spi_quad_io_mode; /* Set data phase format to quad-line mode */
+                        control_config.common_config.data_phase_fmt = spi_single_io_mode; /* Slave data-only mode uses single IO */
                         control_config.slave_config.slave_data_only = true; /* Enable slave data-only mode */
+                        control_config.common_config.tx_dma_enable = true;
+                        control_config.common_config.rx_dma_enable = true;
+                        spi_disable_tx_dma(HPM_SPI1);
+                        /* Configure and enable the wbuff/rbuff DMA channels here. */
                         if (spi_setup_dma_transfer(HPM_SPI1, &control_config, NULL, NULL, 100, 100)!= status_success) {
                             /* DMA transfer initialization setup failed */
                             printf("spi_setup_dma_transfer failed\n");
                             return;
                         }
-                        /* Configure DMA channel, source address, device address, etc., start DMA transfer, not shown here, refer to `SPI example` DMA related sections */
+                        /* Wait for SPI/DMA completion before reusing buffers; see the DMA sample. */
                     }
 
 Interrupt

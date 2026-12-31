@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 HPMicro
+ * Copyright (c) 2021-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -16,6 +16,12 @@ _start:
     .option push
     .option norelax
     la gp, __global_pointer$
+    /* Preserve tp with older custom scripts that lack a TLS base. */
+    .weak __thread_pointer$
+    la t0, __thread_pointer$
+    beqz t0, 1f
+    mv tp, t0
+1:
     .option pop
 
     /* reset mstatus to 0*/

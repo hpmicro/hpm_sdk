@@ -10,38 +10,38 @@
 #define HPM_PWM_H
 
 typedef struct {
-    __RW uint32_t UNLK;                        /* 0x0: Shadow registers unlock register */
+    HPM_REG_RW uint32_t UNLK;                        /* 0x0: Shadow registers unlock register */
     union {
-        __RW uint32_t STA;                     /* 0x4: Counter start register */
+        HPM_REG_RW uint32_t STA;                     /* 0x4: Counter start register */
     };
     union {
-        __RW uint32_t RLD;                     /* 0x8: Counter reload register */
+        HPM_REG_RW uint32_t RLD;                     /* 0x8: Counter reload register */
     };
     union {
-        __RW uint32_t CMP[24];                 /* 0xC - 0x68: Comparator register */
+        HPM_REG_RW uint32_t CMP[24];                 /* 0xC - 0x68: Comparator register */
     };
-    __R  uint8_t  RESERVED0[12];               /* 0x6C - 0x77: Reserved */
-    __RW uint32_t FRCMD;                       /* 0x78: Force output mode register */
-    __RW uint32_t SHLK;                        /* 0x7C: Shadow registers lock register */
-    __RW uint32_t CHCFG[24];                   /* 0x80 - 0xDC: Output channel configure register */
-    __R  uint8_t  RESERVED1[16];               /* 0xE0 - 0xEF: Reserved */
-    __RW uint32_t GCR;                         /* 0xF0: Global control register */
-    __RW uint32_t SHCR;                        /* 0xF4: Shadow register control register */
-    __R  uint8_t  RESERVED2[8];                /* 0xF8 - 0xFF: Reserved */
-    __R  uint32_t CAPPOS[24];                  /* 0x100 - 0x15C: Capture rising edge register */
-    __R  uint8_t  RESERVED3[16];               /* 0x160 - 0x16F: Reserved */
-    __R  uint32_t CNT;                         /* 0x170: Counter */
-    __R  uint8_t  RESERVED4[12];               /* 0x174 - 0x17F: Reserved */
-    __R  uint32_t CAPNEG[24];                  /* 0x180 - 0x1DC: Capture falling edge register */
-    __R  uint8_t  RESERVED5[16];               /* 0x1E0 - 0x1EF: Reserved */
-    __R  uint32_t CNTCOPY;                     /* 0x1F0: Counter copy */
-    __R  uint8_t  RESERVED6[12];               /* 0x1F4 - 0x1FF: Reserved */
-    __RW uint32_t PWMCFG[8];                   /* 0x200 - 0x21C: PWM channel configure register */
-    __W  uint32_t SR;                          /* 0x220: Status register */
-    __RW uint32_t IRQEN;                       /* 0x224: Interrupt request enable register */
-    __RW uint32_t CAP_EN_NEG;                  /* 0x228: Capture irq mode */
-    __RW uint32_t DMAEN;                       /* 0x22C: DMA request enable register */
-    __RW uint32_t CMPCFG[24];                  /* 0x230 - 0x28C: Comparator configure register */
+    HPM_REG_RO uint8_t  RESERVED0[12];               /* 0x6C - 0x77: Reserved */
+    HPM_REG_RW uint32_t FRCMD;                       /* 0x78: Force output mode register */
+    HPM_REG_RW uint32_t SHLK;                        /* 0x7C: Shadow registers lock register */
+    HPM_REG_RW uint32_t CHCFG[24];                   /* 0x80 - 0xDC: Output channel configure register */
+    HPM_REG_RO uint8_t  RESERVED1[16];               /* 0xE0 - 0xEF: Reserved */
+    HPM_REG_RW uint32_t GCR;                         /* 0xF0: Global control register */
+    HPM_REG_RW uint32_t SHCR;                        /* 0xF4: Shadow register control register */
+    HPM_REG_RO uint8_t  RESERVED2[8];                /* 0xF8 - 0xFF: Reserved */
+    HPM_REG_RO uint32_t CAPPOS[24];                  /* 0x100 - 0x15C: Capture rising edge register */
+    HPM_REG_RO uint8_t  RESERVED3[16];               /* 0x160 - 0x16F: Reserved */
+    HPM_REG_RO uint32_t CNT;                         /* 0x170: Counter */
+    HPM_REG_RO uint8_t  RESERVED4[12];               /* 0x174 - 0x17F: Reserved */
+    HPM_REG_RO uint32_t CAPNEG[24];                  /* 0x180 - 0x1DC: Capture falling edge register */
+    HPM_REG_RO uint8_t  RESERVED5[16];               /* 0x1E0 - 0x1EF: Reserved */
+    HPM_REG_RO uint32_t CNTCOPY;                     /* 0x1F0: Counter copy */
+    HPM_REG_RO uint8_t  RESERVED6[12];               /* 0x1F4 - 0x1FF: Reserved */
+    HPM_REG_RW uint32_t PWMCFG[8];                   /* 0x200 - 0x21C: PWM channel configure register */
+    HPM_REG_WO uint32_t SR;                          /* 0x220: Status register */
+    HPM_REG_RW uint32_t IRQEN;                       /* 0x224: Interrupt request enable register */
+    HPM_REG_RW uint32_t CAP_EN_NEG;                  /* 0x228: Capture irq mode */
+    HPM_REG_RW uint32_t DMAEN;                       /* 0x22C: DMA request enable register */
+    HPM_REG_RW uint32_t CMPCFG[24];                  /* 0x230 - 0x28C: Comparator configure register */
 } PWM_Type;
 
 

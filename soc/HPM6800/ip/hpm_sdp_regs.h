@@ -10,20 +10,20 @@
 #define HPM_SDP_H
 
 typedef struct {
-    __RW uint32_t SDPCR;                       /* 0x0: SDP control register */
-    __RW uint32_t MODCTRL;                     /* 0x4: Mod control register. */
-    __RW uint32_t PKTCNT;                      /* 0x8: packet counter registers. */
-    __RW uint32_t STA;                         /* 0xC: Status Registers */
-    __RW uint32_t KEYADDR;                     /* 0x10: Key Address */
-    __RW uint32_t KEYDAT;                      /* 0x14: Key Data */
-    __RW uint32_t CIPHIV[4];                   /* 0x18 - 0x24: Cipher Initializtion Vector 0 */
-    __RW uint32_t HASWRD[8];                   /* 0x28 - 0x44: Hash Data Word 0 */
-    __RW uint32_t CMDPTR;                      /* 0x48: Command Pointer */
-    __RW uint32_t NPKTPTR;                     /* 0x4C: Next Packet Address Pointer */
-    __RW uint32_t PKTCTL;                      /* 0x50: Packet Control Registers */
-    __RW uint32_t PKTSRC;                      /* 0x54: Packet Memory Source Address */
-    __RW uint32_t PKTDST;                      /* 0x58: Packet Memory Destination Address */
-    __RW uint32_t PKTBUF;                      /* 0x5C: Packet buffer size. */
+    HPM_REG_RW uint32_t SDPCR;                       /* 0x0: SDP control register */
+    HPM_REG_RW uint32_t MODCTRL;                     /* 0x4: Mod control register. */
+    HPM_REG_RW uint32_t PKTCNT;                      /* 0x8: packet counter registers. */
+    HPM_REG_RW uint32_t STA;                         /* 0xC: Status Registers */
+    HPM_REG_RW uint32_t KEYADDR;                     /* 0x10: Key Address */
+    HPM_REG_RW uint32_t KEYDAT;                      /* 0x14: Key Data */
+    HPM_REG_RW uint32_t CIPHIV[4];                   /* 0x18 - 0x24: Cipher Initializtion Vector 0 */
+    HPM_REG_RW uint32_t HASWRD[8];                   /* 0x28 - 0x44: Hash Data Word 0 */
+    HPM_REG_RW uint32_t CMDPTR;                      /* 0x48: Command Pointer */
+    HPM_REG_RW uint32_t NPKTPTR;                     /* 0x4C: Next Packet Address Pointer */
+    HPM_REG_RW uint32_t PKTCTL;                      /* 0x50: Packet Control Registers */
+    HPM_REG_RW uint32_t PKTSRC;                      /* 0x54: Packet Memory Source Address */
+    HPM_REG_RW uint32_t PKTDST;                      /* 0x58: Packet Memory Destination Address */
+    HPM_REG_RW uint32_t PKTBUF;                      /* 0x5C: Packet buffer size. */
 } SDP_Type;
 
 

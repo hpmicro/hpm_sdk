@@ -10,9 +10,9 @@
 #define HPM_BUTN_H
 
 typedef struct {
-    __RW uint32_t BTN_STATUS;                  /* 0x0: Button status */
-    __RW uint32_t BTN_IRQ_MASK;                /* 0x4: Button interrupt mask */
-    __RW uint32_t LED_INTENSE;                 /* 0x8: Debounce setting */
+    HPM_REG_RW uint32_t BTN_STATUS;                  /* 0x0: Button status */
+    HPM_REG_RW uint32_t BTN_IRQ_MASK;                /* 0x4: Button interrupt mask */
+    HPM_REG_RW uint32_t LED_INTENSE;                 /* 0x8: Debounce setting */
 } BUTN_Type;
 
 

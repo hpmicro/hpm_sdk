@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2025 HPMicro
+ * Copyright (c) 2023-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -210,7 +210,19 @@ static hpm_stat_t init(void *ops)
         chg_config.dst_width = DMA_MGR_TRANSFER_WIDTH_BYTE;
         /* spi rx dma config */
         resource = &host->host_param.param.dma_control.rxdma_resource;
-        if ((resource->base == NULL) && (dma_mgr_request_resource(resource) == status_success)) {
+        if (resource->base != NULL) {
+            return status_fail;
+        }
+#if defined(SPI_SOC_SPI0_RX_DMA_REQUIRE_HDMA_CH0_WORKAROUND) && \
+    (SPI_SOC_SPI0_RX_DMA_REQUIRE_HDMA_CH0_WORKAROUND == 1)
+        if (host->host_param.param.host_base == HPM_SPI0) {
+            stat = dma_mgr_request_specified_resource_with_channel(resource, HPM_HDMA, 0);
+        } else
+#endif
+        {
+            stat = dma_mgr_request_resource(resource);
+        }
+        if (stat == status_success) {
             spi_base = (SPI_Type *)host->host_param.param.host_base;
             chg_config.src_mode = DMA_MGR_HANDSHAKE_MODE_HANDSHAKE;
             chg_config.src_addr_ctrl = DMA_MGR_ADDRESS_CONTROL_FIXED;
@@ -222,7 +234,7 @@ static hpm_stat_t init(void *ops)
             HPM_CHECK_RET(dma_mgr_setup_channel(resource, &chg_config));
             HPM_CHECK_RET(dma_mgr_disable_chn_irq(resource, DMA_MGR_INTERRUPT_MASK_TC));
         } else {
-            return status_fail;
+            return stat;
         }
         /* spi tx dma config */
         resource = &host->host_param.param.dma_control.txdma_resource;
@@ -238,6 +250,8 @@ static hpm_stat_t init(void *ops)
             HPM_CHECK_RET(dma_mgr_setup_channel(resource, &chg_config));
             HPM_CHECK_RET(dma_mgr_disable_chn_irq(resource, DMA_MGR_INTERRUPT_MASK_TC));
         } else {
+            dma_mgr_release_resource(&host->host_param.param.dma_control.rxdma_resource);
+            host->host_param.param.dma_control.rxdma_resource = (dma_resource_t){0};
             stat = status_fail;
         }
 #endif

@@ -204,6 +204,13 @@
 /* USB0 base pointer */
 #define HPM_USB0 ((USB_Type *) HPM_USB0_BASE)
 
+#include "hpm_dhc_regs.h"
+/* Address of DHC instances */
+/* DHC base address */
+#define HPM_DHC_BASE (0xF00F8000UL)
+/* DHC base pointer */
+#define HPM_DHC ((DHC_Type *) HPM_DHC_BASE)
+
 #include "hpm_adc16_regs.h"
 /* Address of ADC16 instances */
 /* ADC0 base address */

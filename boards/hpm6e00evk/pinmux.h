@@ -84,6 +84,7 @@ void init_sdram_card_detect_pin(void);
 void init_brownout_indicate_pin(void);
 void board_init_i2c_eeprom_pin(void);
 void init_trgm_gptmr4_cap2_invert_pins(void);
+void init_plb_cs_ready_wait_pins(void);
 
 #ifdef __cplusplus
 }

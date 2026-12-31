@@ -18,7 +18,7 @@ Erpc的使用参考 `middleware/samples/multicore/erpc/erpc_matrix_multiply_rpms
 
   - 带Ethernet的开发板，请参考具体开发板  :ref:`引脚描述 <board_resource>`  查看Ethernet硬件
 
-    - **根据开发板的硬件配置，在CMakeLists.txt中选择相应的RMII/RGMII，和phy芯片。**
+    - **ENET 接口（RMII/RGMII）和 PHY 芯片由 board 配置自动选择，无需修改 CMakeLists.txt。**
 
   - 带网口的PC
 
@@ -174,26 +174,15 @@ Erpc的使用参考 `middleware/samples/multicore/erpc/erpc_matrix_multiply_rpms
 
    This is an Ethernet/IP demo.
    LwIP Version: 2.1.2
-   Enet phy init passed !
+   IPv4 Address: 192.168.100.10
 
    Primary core started
 
    Copying secondary core image to destination memory: 0x80003178
    Starting secondary core...
 
-   Link Status: Down
-
    Secondary core started...
-   Link Status: Down
-   Link Status: Down
-   Link Status: Down
-   Link Status: Down
-   Link Status: Up
-   Link Speed:  100Mbps
-   Link Duplex: Full duplex
-   IPv4 Address: 192.168.100.10
-   IPv4 Netmask: 255.255.255.0
-   IPv4 Gateway: 192.168.100.1
+   [lwip_enet] [I: hpm_lwip_enet_phy_adjust_link:1739]: en0(RTL8211F@2): link up speed=1000M duplex=full
 
    target speed change to 0.000000
 

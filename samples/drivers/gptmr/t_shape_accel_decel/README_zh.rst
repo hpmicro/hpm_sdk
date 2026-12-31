@@ -36,7 +36,7 @@ GPTMR生成T型加减速脉冲
 
   - 对于 `DMA_SOC_MAX_COUNT == 1` 的SOC，使用32bit的HDMA，仅能传输一个32bit寄存器值（RELOAD），因此只能改变脉冲频率，无法调整占空比。
   - 对于 `DMA_SOC_MAX_COUNT > 1` 的SOC，使用64bit的XDMA，可传输两个连续的32bit寄存器值（CMP1和RELOAD），从而同时调整脉冲频率和占空比。
-  - 脉冲采用中心对齐PWM模式，要求 `0 < CMP0 < CMP1 < RELOAD`，其中占空比为 `CMP1 - CMP0`，周期为 `RELOAD`。
+  - 脉冲采用中心对齐PWM模式，要求 `0 < CMP0 < CMP1 < RELOAD`，其中脉宽计数为 `CMP1 - CMP0`，周期计数为 `RELOAD`，占空比为 `(CMP1 - CMP0) / RELOAD`。
   - 输出指定脉冲数量后需停止定时器计数器以避免持续产生脉冲。示例通过DMA链式传输实现：在最后一个脉冲时，自动指向停止计数器的DMA链式配置。
   - CMP0值默认为100（对应 `APP_OFFSET_CMP0_TICK` 宏定义），建议不要设置过低以确保DMA链式传输有足够时间。
   - 可通过调整 `APP_MAX_CYCLE_US` 和 `APP_MIN_CYCLE_US` 宏定义设置脉冲的最大和最小周期（单位：微秒），默认最大周期为100us，最小周期为10us。

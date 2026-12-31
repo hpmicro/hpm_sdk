@@ -10,21 +10,21 @@
 #define HPM_PLLCTLV2_H
 
 typedef struct {
-    __RW uint32_t XTAL;                        /* 0x0: OSC configuration */
-    __R  uint8_t  RESERVED0[124];              /* 0x4 - 0x7F: Reserved */
+    HPM_REG_RW uint32_t XTAL;                        /* 0x0: OSC configuration */
+    HPM_REG_RO uint8_t  RESERVED0[124];              /* 0x4 - 0x7F: Reserved */
     struct {
-        __RW uint32_t MFI;                     /* 0x80: PLL0 multiple register */
-        __RW uint32_t MFN;                     /* 0x84: PLL0 fraction numerator register */
-        __RW uint32_t MFD;                     /* 0x88: PLL0 fraction demoninator register */
-        __RW uint32_t SS_STEP;                 /* 0x8C: PLL0 spread spectrum step register */
-        __RW uint32_t SS_STOP;                 /* 0x90: PLL0 spread spectrum stop register */
-        __RW uint32_t CONFIG;                  /* 0x94: PLL0 confguration register */
-        __RW uint32_t LOCKTIME;                /* 0x98: PLL0 lock time register */
-        __RW uint32_t STEPTIME;                /* 0x9C: PLL0 step time register */
-        __RW uint32_t ADVANCED;                /* 0xA0: PLL0 advance configuration register */
-        __R  uint8_t  RESERVED0[28];           /* 0xA4 - 0xBF: Reserved */
-        __RW uint32_t DIV[3];                  /* 0xC0 - 0xC8: PLL0 divider output 0 configuration register */
-        __R  uint8_t  RESERVED1[52];           /* 0xCC - 0xFF: Reserved */
+        HPM_REG_RW uint32_t MFI;                     /* 0x80: PLL0 multiple register */
+        HPM_REG_RW uint32_t MFN;                     /* 0x84: PLL0 fraction numerator register */
+        HPM_REG_RW uint32_t MFD;                     /* 0x88: PLL0 fraction demoninator register */
+        HPM_REG_RW uint32_t SS_STEP;                 /* 0x8C: PLL0 spread spectrum step register */
+        HPM_REG_RW uint32_t SS_STOP;                 /* 0x90: PLL0 spread spectrum stop register */
+        HPM_REG_RW uint32_t CONFIG;                  /* 0x94: PLL0 confguration register */
+        HPM_REG_RW uint32_t LOCKTIME;                /* 0x98: PLL0 lock time register */
+        HPM_REG_RW uint32_t STEPTIME;                /* 0x9C: PLL0 step time register */
+        HPM_REG_RW uint32_t ADVANCED;                /* 0xA0: PLL0 advance configuration register */
+        HPM_REG_RO uint8_t  RESERVED0[28];           /* 0xA4 - 0xBF: Reserved */
+        HPM_REG_RW uint32_t DIV[3];                  /* 0xC0 - 0xC8: PLL0 divider output 0 configuration register */
+        HPM_REG_RO uint8_t  RESERVED1[52];           /* 0xCC - 0xFF: Reserved */
     } PLL[5];
 } PLLCTLV2_Type;
 

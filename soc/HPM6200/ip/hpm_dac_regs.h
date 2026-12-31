@@ -10,21 +10,21 @@
 #define HPM_DAC_H
 
 typedef struct {
-    __W  uint32_t CFG0;                        /* 0x0:  */
-    __RW uint32_t CFG1;                        /* 0x4:  */
-    __RW uint32_t CFG2;                        /* 0x8:  */
-    __R  uint8_t  RESERVED0[4];                /* 0xC - 0xF: Reserved */
-    __RW uint32_t STEP_CFG[4];                 /* 0x10 - 0x1C:  */
-    __RW uint32_t BUF_ADDR[2];                 /* 0x20 - 0x24:  */
-    __RW uint32_t BUF_LENGTH;                  /* 0x28:  */
-    __R  uint8_t  RESERVED1[4];                /* 0x2C - 0x2F: Reserved */
-    __W  uint32_t IRQ_STS;                     /* 0x30:  */
-    __RW uint32_t IRQ_EN;                      /* 0x34:  */
-    __RW uint32_t DMA_EN;                      /* 0x38:  */
-    __R  uint8_t  RESERVED2[4];                /* 0x3C - 0x3F: Reserved */
-    __RW uint32_t ANA_CFG0;                    /* 0x40:  */
-    __RW uint32_t CFG0_BAK;                    /* 0x44:  */
-    __RW uint32_t STATUS0;                     /* 0x48:  */
+    HPM_REG_WO uint32_t CFG0;                        /* 0x0:  */
+    HPM_REG_RW uint32_t CFG1;                        /* 0x4:  */
+    HPM_REG_RW uint32_t CFG2;                        /* 0x8:  */
+    HPM_REG_RO uint8_t  RESERVED0[4];                /* 0xC - 0xF: Reserved */
+    HPM_REG_RW uint32_t STEP_CFG[4];                 /* 0x10 - 0x1C:  */
+    HPM_REG_RW uint32_t BUF_ADDR[2];                 /* 0x20 - 0x24:  */
+    HPM_REG_RW uint32_t BUF_LENGTH;                  /* 0x28:  */
+    HPM_REG_RO uint8_t  RESERVED1[4];                /* 0x2C - 0x2F: Reserved */
+    HPM_REG_WO uint32_t IRQ_STS;                     /* 0x30:  */
+    HPM_REG_RW uint32_t IRQ_EN;                      /* 0x34:  */
+    HPM_REG_RW uint32_t DMA_EN;                      /* 0x38:  */
+    HPM_REG_RO uint8_t  RESERVED2[4];                /* 0x3C - 0x3F: Reserved */
+    HPM_REG_RW uint32_t ANA_CFG0;                    /* 0x40:  */
+    HPM_REG_RW uint32_t CFG0_BAK;                    /* 0x44:  */
+    HPM_REG_RW uint32_t STATUS0;                     /* 0x48:  */
 } DAC_Type;
 
 

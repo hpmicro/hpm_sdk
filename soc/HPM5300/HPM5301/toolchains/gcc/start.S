@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 HPMicro
+ * Copyright (c) 2021-2022,2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -29,12 +29,6 @@ _start:
 
     /* Initialize FCSR */
     fscsr zero
-#endif
-
-#ifdef INIT_EXT_RAM_FOR_DATA
-    la t0, _stack_safe
-    mv sp, t0
-    call _init_ext_ram
 #endif
 
     /* Initialize stack pointer */

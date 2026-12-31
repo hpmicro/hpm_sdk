@@ -421,7 +421,8 @@ static inline void dma_set_destination_address_ctrl(DMA_Type *ptr, uint32_t ch_i
  */
 static inline void dma_abort_channel(DMA_Type *ptr, uint32_t ch_index_mask)
 {
-    ptr->CHABORT |= DMA_CHABORT_CHABORT_SET(ch_index_mask);
+    /* CHABORT is write-only; do not read-modify-write it. */
+    ptr->CHABORT = DMA_CHABORT_CHABORT_SET(ch_index_mask);
 }
 
 /**

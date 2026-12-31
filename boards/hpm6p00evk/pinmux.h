@@ -75,6 +75,7 @@ void init_gptmr3_channel0_pin_as_output(void);
 void init_gptmr3_channel2_pin_as_output(void);
 void init_brownout_indicate_pin(void);
 void init_trgm_gptmr3_cap2_invert_pins(void);
+void init_plb_cs_ready_wait_pins(void);
 
 #ifdef __cplusplus
 }

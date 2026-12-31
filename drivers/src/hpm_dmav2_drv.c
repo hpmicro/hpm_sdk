@@ -248,3 +248,22 @@ hpm_stat_t dma_setup_handshake(DMAV2_Type *ptr,  dma_handshake_config_t *pconfig
     }
     return stat;
 }
+
+#if defined(HPM_IP_FEATURE_DMAV2_TRGO) && (HPM_IP_FEATURE_DMAV2_TRGO == 1)
+hpm_stat_t dma_config_trigger_output(DMAV2_Type *ptr, const dma_trigger_output_config_t *config)
+{
+    uint32_t channel_mask = config->trg0_full_done_mask | config->trg1_full_done_mask | config->trg0_half_done_mask | config->trg1_half_done_mask;
+
+    if ((channel_mask & ~DMAV2_TRIG_CFG_TRG0_TERMCNT_EN_GET(DMAV2_TRIG_CFG_TRG0_TERMCNT_EN_MASK)) != 0U) {
+        return status_invalid_argument;
+    }
+
+    ptr->TRIG_CFG = (ptr->TRIG_CFG & ~(DMAV2_TRIG_CFG_TRGO_LEN_MASK | DMAV2_TRIG_CFG_TRG0_TERMCNT_EN_MASK | DMAV2_TRIG_CFG_TRG1_TERMCNT_EN_MASK |
+                                       DMAV2_TRIG_CFG_TRG0_HALFCNT_EN_MASK | DMAV2_TRIG_CFG_TRG1_HALFCNT_EN_MASK)) |
+                    DMAV2_TRIG_CFG_TRGO_LEN_SET(config->length) | DMAV2_TRIG_CFG_TRG0_TERMCNT_EN_SET(config->trg0_full_done_mask) |
+                    DMAV2_TRIG_CFG_TRG1_TERMCNT_EN_SET(config->trg1_full_done_mask) | DMAV2_TRIG_CFG_TRG0_HALFCNT_EN_SET(config->trg0_half_done_mask) |
+                    DMAV2_TRIG_CFG_TRG1_HALFCNT_EN_SET(config->trg1_half_done_mask);
+
+    return status_success;
+}
+#endif

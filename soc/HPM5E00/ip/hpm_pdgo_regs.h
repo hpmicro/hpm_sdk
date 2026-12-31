@@ -10,47 +10,47 @@
 #define HPM_PDGO_H
 
 typedef struct {
-    __W  uint32_t DGO_TURNOFF;                 /* 0x0: Trunoff Control Register */
-    __RW uint32_t DGO_RC32K_CFG;               /* 0x4: RC32K CLOCK TRIM Register */
-    __RW uint32_t DGO_CTRL;                    /* 0x8: Control Register */
-    __R  uint8_t  RESERVED0[4];                /* 0xC - 0xF: Reserved */
-    __RW uint32_t PIN_CTRL;                    /* 0x10: IO Control Register */
-    __RW uint32_t PIN_STS;                     /* 0x14: IO Status Register */
-    __RW uint32_t WAKEUP;                      /* 0x18: Wakeup Register */
-    __RW uint32_t WKUP_CYC;                    /* 0x1C: Wakeup Cycle Register */
-    __RW uint32_t WKUP_EN;                     /* 0x20: Wakeup Enable Register */
-    __RW uint32_t WKUP_STS;                    /* 0x24: Wakeup Status Register */
-    __R  uint8_t  RESERVED1[56];               /* 0x28 - 0x5F: Reserved */
-    __RW uint32_t IRQ0_EN;                     /* 0x60: Interrupt 0 Enable Register */
-    __RW uint32_t IRQ0_STS;                    /* 0x64: Interrupt 0 Status Register */
-    __RW uint32_t IRQ1_EN;                     /* 0x68: Interrupt 1 Enable Register */
-    __RW uint32_t IRQ1_STS;                    /* 0x6C: Interrupt 1 Status Register */
-    __R  uint8_t  RESERVED2[16];               /* 0x70 - 0x7F: Reserved */
-    __RW uint32_t GPR[8];                      /* 0x80 - 0x9C: General Purpose Register */
-    __R  uint8_t  RESERVED3[96];               /* 0xA0 - 0xFF: Reserved */
-    __RW uint32_t IOFILTER[4];                 /* 0x100 - 0x10C: WUIO Filter Register */
-    __R  uint8_t  RESERVED4[240];              /* 0x110 - 0x1FF: Reserved */
+    HPM_REG_WO uint32_t DGO_TURNOFF;                 /* 0x0: Trunoff Control Register */
+    HPM_REG_RW uint32_t DGO_RC32K_CFG;               /* 0x4: RC32K CLOCK TRIM Register */
+    HPM_REG_RW uint32_t DGO_CTRL;                    /* 0x8: Control Register */
+    HPM_REG_RO uint8_t  RESERVED0[4];                /* 0xC - 0xF: Reserved */
+    HPM_REG_RW uint32_t PIN_CTRL;                    /* 0x10: IO Control Register */
+    HPM_REG_RW uint32_t PIN_STS;                     /* 0x14: IO Status Register */
+    HPM_REG_RW uint32_t WAKEUP;                      /* 0x18: Wakeup Register */
+    HPM_REG_RW uint32_t WKUP_CYC;                    /* 0x1C: Wakeup Cycle Register */
+    HPM_REG_RW uint32_t WKUP_EN;                     /* 0x20: Wakeup Enable Register */
+    HPM_REG_RW uint32_t WKUP_STS;                    /* 0x24: Wakeup Status Register */
+    HPM_REG_RO uint8_t  RESERVED1[56];               /* 0x28 - 0x5F: Reserved */
+    HPM_REG_RW uint32_t IRQ0_EN;                     /* 0x60: Interrupt 0 Enable Register */
+    HPM_REG_RW uint32_t IRQ0_STS;                    /* 0x64: Interrupt 0 Status Register */
+    HPM_REG_RW uint32_t IRQ1_EN;                     /* 0x68: Interrupt 1 Enable Register */
+    HPM_REG_RW uint32_t IRQ1_STS;                    /* 0x6C: Interrupt 1 Status Register */
+    HPM_REG_RO uint8_t  RESERVED2[16];               /* 0x70 - 0x7F: Reserved */
+    HPM_REG_RW uint32_t GPR[8];                      /* 0x80 - 0x9C: General Purpose Register */
+    HPM_REG_RO uint8_t  RESERVED3[96];               /* 0xA0 - 0xFF: Reserved */
+    HPM_REG_RW uint32_t IOFILTER[4];                 /* 0x100 - 0x10C: WUIO Filter Register */
+    HPM_REG_RO uint8_t  RESERVED4[240];              /* 0x110 - 0x1FF: Reserved */
     struct {
-        __RW uint32_t CTRL;                    /* 0x200: Pulse Capture Control Register */
-        __RW uint32_t CP_CFG;                  /* 0x204: Compare and  Period Configuration Register */
-        __R  uint8_t  RESERVED0[8];            /* 0x208 - 0x20F: Reserved */
-        __RW uint32_t COUNTER;                 /* 0x210: Counter Register */
-        __RW uint32_t DUMP;                    /* 0x214: DUMP Register */
+        HPM_REG_RW uint32_t CTRL;                    /* 0x200: Pulse Capture Control Register */
+        HPM_REG_RW uint32_t CP_CFG;                  /* 0x204: Compare and  Period Configuration Register */
+        HPM_REG_RO uint8_t  RESERVED0[8];            /* 0x208 - 0x20F: Reserved */
+        HPM_REG_RW uint32_t COUNTER;                 /* 0x210: Counter Register */
+        HPM_REG_RW uint32_t DUMP;                    /* 0x214: DUMP Register */
     } PCAP[1];
-    __R  uint8_t  RESERVED5[104];              /* 0x218 - 0x27F: Reserved */
+    HPM_REG_RO uint8_t  RESERVED5[104];              /* 0x218 - 0x27F: Reserved */
     struct {
-        __RW uint32_t CNT_CFG;                 /* 0x280: Pulse Count Configuration Register */
-        __RW uint32_t CALIB_CFG;               /* 0x284: Calibration Configuration Register */
-        __RW uint32_t RESOLUTION;              /* 0x288: Resolution Configuration Register */
-        __RW uint32_t HOMING_CFG;              /* 0x28C: Homing Configuration Register */
-        __RW uint32_t ANALYSE_CFG;             /* 0x290: Analyse Configuration Register */
-        __RW uint32_t DIRECTION;               /* 0x294: Direction Configuration Register */
-        __RW uint32_t CMP0;                    /* 0x298: Compare0 Configuration Register */
-        __RW uint32_t CMP1;                    /* 0x29C: Compare1 Configuration Register */
-        __RW uint32_t CNT;                     /* 0x2A0: Counter Register */
-        __RW uint32_t TACHO;                   /* 0x2A4: Tacho Register */
-        __R  uint32_t DUMP;                    /* 0x2A8: DUMP Register */
-        __RW uint32_t STS;                     /* 0x2AC: Status Register */
+        HPM_REG_RW uint32_t CNT_CFG;                 /* 0x280: Pulse Count Configuration Register */
+        HPM_REG_RW uint32_t CALIB_CFG;               /* 0x284: Calibration Configuration Register */
+        HPM_REG_RW uint32_t RESOLUTION;              /* 0x288: Resolution Configuration Register */
+        HPM_REG_RW uint32_t HOMING_CFG;              /* 0x28C: Homing Configuration Register */
+        HPM_REG_RW uint32_t ANALYSE_CFG;             /* 0x290: Analyse Configuration Register */
+        HPM_REG_RW uint32_t DIRECTION;               /* 0x294: Direction Configuration Register */
+        HPM_REG_RW uint32_t CMP0;                    /* 0x298: Compare0 Configuration Register */
+        HPM_REG_RW uint32_t CMP1;                    /* 0x29C: Compare1 Configuration Register */
+        HPM_REG_RW uint32_t CNT;                     /* 0x2A0: Counter Register */
+        HPM_REG_RW uint32_t TACHO;                   /* 0x2A4: Tacho Register */
+        HPM_REG_RO uint32_t DUMP;                    /* 0x2A8: DUMP Register */
+        HPM_REG_RW uint32_t STS;                     /* 0x2AC: Status Register */
     } PCNT[1];
 } PDGO_Type;
 
@@ -992,7 +992,7 @@ typedef struct {
  * 0: Count up
  * 1: Count down
  * - when Bit[1]:
- * 0: Oneshot mode
+ * 0: Oneshot mode, counter stops upon reaching the PERIOD value (up-count) or 0 (down-count).
  * 1: Period Mode
  * - when Bit[3:2]:
  * 00: Count by internal 32KHz clock
@@ -1232,20 +1232,20 @@ typedef struct {
  * RESOLUTION (RW)
  *
  * Resolution Value
- * Note：The Field in this register is the same as COUNTER register, so if target resolution value is TARGET_LINES , it should be shifted according to the current DECODE_MODE, and then decrease 1 because it counts from 0, it means when:
- * MODE_AB_4X: RESOLUTION = (TARGET_LINES << 2) - 1;
- * MODE_AB_2X: RESOLUTION = (TARGET_LINES << 1) - 1;
- * MODE_AB_1X: RESOLUTION = (TARGET_LINES << 0) - 1;
- * MODE_PD_1X: RESOLUTION = (TARGET_LINES << 0) - 1;
- * MODE_PDF1X: RESOLUTION = (TARGET_LINES << 0) - 1;
- * MODE_PD_2X: RESOLUTION = (TARGET_LINES << 1) - 1;
- * MODE_PDF2X: RESOLUTION = (TARGET_LINES << 1) - 1;
- * MODE_UD_1X: RESOLUTION = (TARGET_LINES << 0) - 1;
- * MODE_UDF1X: RESOLUTION = (TARGET_LINES << 0) - 1;
- * MODE_UD_2X: RESOLUTION = (TARGET_LINES << 1) - 1;
- * MODE_UDF2X: RESOLUTION = (TARGET_LINES << 1) - 1;
- * MODE_UVW6X: RESOLUTION = (TARGET_LINES << 3) - 1;
- * MODE_UVW6Y: RESOLUTION = (TARGET_LINES << 3) - 1;
+ * Note：The Field in this register is the same as COUNTER register, so if total line number of one turn is TOTAL_LINES, it should be shifted according to the current DECODE_MODE, and then decrease 1 because it counts from 0, it means when:
+ * MODE_AB_4X: RESOLUTION = (TOTAL_LINES - 1) << 2;
+ * MODE_AB_2X: RESOLUTION = (TOTAL_LINES - 1) << 1;
+ * MODE_AB_1X: RESOLUTION = (TOTAL_LINES - 1) << 0;
+ * MODE_PD_1X: RESOLUTION = (TOTAL_LINES - 1) << 0;
+ * MODE_PDF1X: RESOLUTION = (TOTAL_LINES - 1) << 0;
+ * MODE_PD_2X: RESOLUTION = (TOTAL_LINES - 1) << 1;
+ * MODE_PDF2X: RESOLUTION = (TOTAL_LINES - 1) << 1;
+ * MODE_UD_1X: RESOLUTION = (TOTAL_LINES - 1) << 0;
+ * MODE_UDF1X: RESOLUTION = (TOTAL_LINES - 1) << 0;
+ * MODE_UD_2X: RESOLUTION = (TOTAL_LINES - 1) << 1;
+ * MODE_UDF2X: RESOLUTION = (TOTAL_LINES - 1) << 1;
+ * MODE_UVW6X: RESOLUTION = (TOTAL_LINES - 1) << 3;
+ * MODE_UVW6Y: RESOLUTION = (TOTAL_LINES - 1) << 3;
  */
 #define PDGO_PCNT_RESOLUTION_RESOLUTION_MASK (0xFFFFFFFFUL)
 #define PDGO_PCNT_RESOLUTION_RESOLUTION_SHIFT (0U)

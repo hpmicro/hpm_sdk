@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 HPMicro
+ * Copyright (c) 2021-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -44,23 +44,31 @@ typedef enum {
 } trgm_dac_matrix_in_t;
 
 typedef enum  {
-    trgm_pos_matrix_output_to_sei_pos0 = 0,
-    trgm_pos_matrix_output_to_sei_pos1 = 1,
+    trgm_pos_matrix_output_to_sei_ctrl0 = 0,
+    trgm_pos_matrix_output_to_sei_ctrl1 = 1,
     trgm_pos_matrix_output_to_mmc0 = 2,
     trgm_pos_matrix_output_to_mmc1 = 3,
     trgm_pos_matrix_output_to_qeo0 = 4,
     trgm_pos_matrix_output_to_qeo1 = 5,
+
+    /* Retained for backward compatibility. */
+    trgm_pos_matrix_output_to_sei_pos0 = trgm_pos_matrix_output_to_sei_ctrl0,
+    trgm_pos_matrix_output_to_sei_pos1 = trgm_pos_matrix_output_to_sei_ctrl1,
 } trgm_pos_matrix_out_t;
 
 typedef enum {
-    trgm_pos_matrix_in_from_sei_pos0 = 0,
-    trgm_pos_matrix_in_from_sei_pos1 = 1,
+    trgm_pos_matrix_in_from_sei_ctrl0 = 0,
+    trgm_pos_matrix_in_from_sei_ctrl1 = 1,
     trgm_pos_matrix_in_from_qei0 = 2,
     trgm_pos_matrix_in_from_qei1 = 3,
     trgm_pos_matrix_in_from_mmc0_pos0 = 4,
     trgm_pos_matrix_in_from_mmc0_pos1 = 5,
     trgm_pos_matrix_in_from_mmc1_pos0 = 6,
     trgm_pos_matrix_in_from_mmc1_pos1 = 7,
+
+    /* Retained for backward compatibility. */
+    trgm_pos_matrix_in_from_sei_pos0 = trgm_pos_matrix_in_from_sei_ctrl0,
+    trgm_pos_matrix_in_from_sei_pos1 = trgm_pos_matrix_in_from_sei_ctrl1,
 } trgm_pos_matrix_in_t;
 
 #if defined(__cplusplus)

@@ -1,10 +1,10 @@
 /*
- * Copyright (c) 2023 HPMicro
+ * Copyright (c) 2023-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
  */
-#include "netconf.h"
+#include "network.h"
 #include "lwip/tcp.h"
 #include "hpm_common.h"
 

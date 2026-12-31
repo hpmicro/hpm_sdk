@@ -18,10 +18,7 @@ RFFT 示例
 硬件要求
 --------
 
-- HPM6750EVKMINI 开发板
 - HPM6200EVK 开发板
-- HPM5300-FPGA 开发板
-- HPM6800-VALIDATION 开发板
 
 软件要求
 --------

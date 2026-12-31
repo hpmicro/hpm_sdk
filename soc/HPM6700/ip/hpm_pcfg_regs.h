@@ -10,31 +10,31 @@
 #define HPM_PCFG_H
 
 typedef struct {
-    __RW uint32_t BANDGAP;                     /* 0x0: BANGGAP control */
-    __RW uint32_t LDO1P1;                      /* 0x4: 1V LDO config */
-    __RW uint32_t LDO2P5;                      /* 0x8: 2.5V LDO config */
-    __R  uint8_t  RESERVED0[4];                /* 0xC - 0xF: Reserved */
-    __RW uint32_t DCDC_MODE;                   /* 0x10: DCDC mode select */
-    __RW uint32_t DCDC_LPMODE;                 /* 0x14: DCDC low power mode */
-    __RW uint32_t DCDC_PROT;                   /* 0x18: DCDC protection */
-    __RW uint32_t DCDC_CURRENT;                /* 0x1C: DCDC current estimation */
-    __RW uint32_t DCDC_ADVMODE;                /* 0x20: DCDC advance setting */
-    __RW uint32_t DCDC_ADVPARAM;               /* 0x24: DCDC advance parameter */
-    __RW uint32_t DCDC_MISC;                   /* 0x28: DCDC misc parameter */
-    __RW uint32_t DCDC_DEBUG;                  /* 0x2C: DCDC Debug */
-    __RW uint32_t DCDC_START_TIME;             /* 0x30: DCDC ramp time */
-    __RW uint32_t DCDC_RESUME_TIME;            /* 0x34: DCDC resume time */
-    __R  uint8_t  RESERVED1[8];                /* 0x38 - 0x3F: Reserved */
-    __RW uint32_t POWER_TRAP;                  /* 0x40: SOC power trap */
-    __RW uint32_t WAKE_CAUSE;                  /* 0x44: Wake up source */
-    __RW uint32_t WAKE_MASK;                   /* 0x48: Wake up mask */
-    __RW uint32_t SCG_CTRL;                    /* 0x4C: Clock gate control in PMIC */
-    __RW uint32_t DEBUG_STOP;                  /* 0x50: Debug stop config */
-    __R  uint8_t  RESERVED2[12];               /* 0x54 - 0x5F: Reserved */
-    __RW uint32_t RC24M;                       /* 0x60: RC 24M config */
-    __RW uint32_t RC24M_TRACK;                 /* 0x64: RC 24M track mode */
-    __RW uint32_t TRACK_TARGET;                /* 0x68: RC 24M track target */
-    __R  uint32_t STATUS;                      /* 0x6C: RC 24M track status */
+    HPM_REG_RW uint32_t BANDGAP;                     /* 0x0: BANGGAP control */
+    HPM_REG_RW uint32_t LDO1P1;                      /* 0x4: 1V LDO config */
+    HPM_REG_RW uint32_t LDO2P5;                      /* 0x8: 2.5V LDO config */
+    HPM_REG_RO uint8_t  RESERVED0[4];                /* 0xC - 0xF: Reserved */
+    HPM_REG_RW uint32_t DCDC_MODE;                   /* 0x10: DCDC mode select */
+    HPM_REG_RW uint32_t DCDC_LPMODE;                 /* 0x14: DCDC low power mode */
+    HPM_REG_RW uint32_t DCDC_PROT;                   /* 0x18: DCDC protection */
+    HPM_REG_RW uint32_t DCDC_CURRENT;                /* 0x1C: DCDC current estimation */
+    HPM_REG_RW uint32_t DCDC_ADVMODE;                /* 0x20: DCDC advance setting */
+    HPM_REG_RW uint32_t DCDC_ADVPARAM;               /* 0x24: DCDC advance parameter */
+    HPM_REG_RW uint32_t DCDC_MISC;                   /* 0x28: DCDC misc parameter */
+    HPM_REG_RW uint32_t DCDC_DEBUG;                  /* 0x2C: DCDC Debug */
+    HPM_REG_RW uint32_t DCDC_START_TIME;             /* 0x30: DCDC ramp time */
+    HPM_REG_RW uint32_t DCDC_RESUME_TIME;            /* 0x34: DCDC resume time */
+    HPM_REG_RO uint8_t  RESERVED1[8];                /* 0x38 - 0x3F: Reserved */
+    HPM_REG_RW uint32_t POWER_TRAP;                  /* 0x40: SOC power trap */
+    HPM_REG_RW uint32_t WAKE_CAUSE;                  /* 0x44: Wake up source */
+    HPM_REG_RW uint32_t WAKE_MASK;                   /* 0x48: Wake up mask */
+    HPM_REG_RW uint32_t SCG_CTRL;                    /* 0x4C: Clock gate control in PMIC */
+    HPM_REG_RW uint32_t DEBUG_STOP;                  /* 0x50: Debug stop config */
+    HPM_REG_RO uint8_t  RESERVED2[12];               /* 0x54 - 0x5F: Reserved */
+    HPM_REG_RW uint32_t RC24M;                       /* 0x60: RC 24M config */
+    HPM_REG_RW uint32_t RC24M_TRACK;                 /* 0x64: RC 24M track mode */
+    HPM_REG_RW uint32_t TRACK_TARGET;                /* 0x68: RC 24M track target */
+    HPM_REG_RO uint32_t STATUS;                      /* 0x6C: RC 24M track status */
 } PCFG_Type;
 
 

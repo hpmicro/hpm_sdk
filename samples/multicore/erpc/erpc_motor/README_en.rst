@@ -3,22 +3,22 @@
 OpENer Erpc Motor
 ==================================
 
-1.Overview
-----------
+1. Overview
+-----------
 
 The OpENer Erpc Motor dual core example is used to demonstrate the function of realizing remote motor speed control through the Ethernet/IP (EIP) protocol using OpENer. Core0 runs FreeRTOS, Lwip and OpENer, core1 runs motor controlling mothod, while erpc is used between two cores.
 
 For how to use erpc, see `middleware/samples/multicore/erpc/erpc_matrix_multiply_rpmsg_bm/README_en.md`
 
-2.Preparation
--------------
+2. Preparation
+--------------
 
 2.1 Hardware
 ~~~~~~~~~~~~
 
   - A development board with Ethernet. Refer to the {ref}pin description <board_resource> of the specific development board to view the Ethernet hardware.
 
-    - **According to your development board, select RMII/RGMII and ethernet phy in the CMakeLists.txt**
+    - **The ENET interface (RMII/RGMII) and PHY are selected by the board configuration; no CMakeLists.txt change is needed.**
 
   - A PC with a network port.
 
@@ -67,7 +67,7 @@ For how to use erpc, see `middleware/samples/multicore/erpc/erpc_matrix_multiply
     When the software is running, the following error may be encountered: It is necessary to run C:\TwinCAT\3.1\System\win8settick.bat with administrator privileges.
       - - -
 
-      *Init4\RTime：Start Interrupt：Ticker started >> AdsWarning4115 （0x1013,RTIME：system clock setup failed）*
+      *Init4\RTime: Start Interrupt: Ticker started >> AdsWarning4115 (0x1013, RTIME: system clock setup failed)*
       - - -
 
       .. image:: doc/Twincat_set_tick.png
@@ -172,26 +172,15 @@ After the project runs correctly, the serial terminal will output the following 
 
    This is an Ethernet/IP demo.
    LwIP Version: 2.1.2
-   Enet phy init passed !
+   IPv4 Address: 192.168.100.10
 
    Primary core started
 
    Copying secondary core image to destination memory: 0x80003178
    Starting secondary core...
 
-   Link Status: Down
-
    Secondary core started...
-   Link Status: Down
-   Link Status: Down
-   Link Status: Down
-   Link Status: Down
-   Link Status: Up
-   Link Speed:  100Mbps
-   Link Duplex: Full duplex
-   IPv4 Address: 192.168.100.10
-   IPv4 Netmask: 255.255.255.0
-   IPv4 Gateway: 192.168.100.1
+   [lwip_enet] [I: hpm_lwip_enet_phy_adjust_link:1739]: en0(RTL8211F@2): link up speed=1000M duplex=full
 
    target speed change to 0.000000
 

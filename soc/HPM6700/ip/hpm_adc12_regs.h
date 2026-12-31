@@ -10,39 +10,39 @@
 #define HPM_ADC12_H
 
 typedef struct {
-    __RW uint32_t CONFIG[12];                  /* 0x0 - 0x2C:  */
-    __RW uint32_t TRG_DMA_ADDR;                /* 0x30:  */
-    __RW uint32_t TRG_SW_STA;                  /* 0x34:  */
-    __R  uint8_t  RESERVED0[968];              /* 0x38 - 0x3FF: Reserved */
-    __R  uint32_t BUS_RESULT[19];              /* 0x400 - 0x448:  */
-    __R  uint8_t  RESERVED1[180];              /* 0x44C - 0x4FF: Reserved */
-    __RW uint32_t BUF_CFG0;                    /* 0x500:  */
-    __R  uint8_t  RESERVED2[764];              /* 0x504 - 0x7FF: Reserved */
-    __RW uint32_t SEQ_CFG0;                    /* 0x800:  */
-    __RW uint32_t SEQ_DMA_ADDR;                /* 0x804:  */
-    __R  uint32_t SEQ_WR_ADDR;                 /* 0x808:  */
-    __RW uint32_t SEQ_DMA_CFG;                 /* 0x80C:  */
-    __RW uint32_t SEQ_QUE[16];                 /* 0x810 - 0x84C:  */
-    __R  uint8_t  RESERVED3[944];              /* 0x850 - 0xBFF: Reserved */
+    HPM_REG_RW uint32_t CONFIG[12];                  /* 0x0 - 0x2C:  */
+    HPM_REG_RW uint32_t TRG_DMA_ADDR;                /* 0x30:  */
+    HPM_REG_RW uint32_t TRG_SW_STA;                  /* 0x34:  */
+    HPM_REG_RO uint8_t  RESERVED0[968];              /* 0x38 - 0x3FF: Reserved */
+    HPM_REG_RO uint32_t BUS_RESULT[19];              /* 0x400 - 0x448:  */
+    HPM_REG_RO uint8_t  RESERVED1[180];              /* 0x44C - 0x4FF: Reserved */
+    HPM_REG_RW uint32_t BUF_CFG0;                    /* 0x500:  */
+    HPM_REG_RO uint8_t  RESERVED2[764];              /* 0x504 - 0x7FF: Reserved */
+    HPM_REG_RW uint32_t SEQ_CFG0;                    /* 0x800:  */
+    HPM_REG_RW uint32_t SEQ_DMA_ADDR;                /* 0x804:  */
+    HPM_REG_RO uint32_t SEQ_WR_ADDR;                 /* 0x808:  */
+    HPM_REG_RW uint32_t SEQ_DMA_CFG;                 /* 0x80C:  */
+    HPM_REG_RW uint32_t SEQ_QUE[16];                 /* 0x810 - 0x84C:  */
+    HPM_REG_RO uint8_t  RESERVED3[944];              /* 0x850 - 0xBFF: Reserved */
     struct {
-        __RW uint32_t PRD_CFG;                 /* 0xC00:  */
-        __RW uint32_t PRD_THSHD_CFG;           /* 0xC04:  */
-        __R  uint32_t PRD_RESULT;              /* 0xC08:  */
-        __R  uint8_t  RESERVED0[4];            /* 0xC0C - 0xC0F: Reserved */
+        HPM_REG_RW uint32_t PRD_CFG;                 /* 0xC00:  */
+        HPM_REG_RW uint32_t PRD_THSHD_CFG;           /* 0xC04:  */
+        HPM_REG_RO uint32_t PRD_RESULT;              /* 0xC08:  */
+        HPM_REG_RO uint8_t  RESERVED0[4];            /* 0xC0C - 0xC0F: Reserved */
     } PRD_CFG[19];
-    __R  uint8_t  RESERVED4[720];              /* 0xD30 - 0xFFF: Reserved */
-    __RW uint32_t SAMPLE_CFG[19];              /* 0x1000 - 0x1048:  */
-    __R  uint8_t  RESERVED5[184];              /* 0x104C - 0x1103: Reserved */
-    __RW uint32_t CONV_CFG1;                   /* 0x1104:  */
-    __RW uint32_t ADC_CFG0;                    /* 0x1108:  */
-    __R  uint8_t  RESERVED6[4];                /* 0x110C - 0x110F: Reserved */
-    __RW uint32_t INT_STS;                     /* 0x1110:  */
-    __RW uint32_t INT_EN;                      /* 0x1114:  */
-    __R  uint8_t  RESERVED7[232];              /* 0x1118 - 0x11FF: Reserved */
-    __RW uint32_t ANA_CTRL0;                   /* 0x1200:  */
-    __RW uint32_t ANA_CTRL1;                   /* 0x1204:  */
-    __R  uint8_t  RESERVED8[8];                /* 0x1208 - 0x120F: Reserved */
-    __RW uint32_t ANA_STATUS;                  /* 0x1210:  */
+    HPM_REG_RO uint8_t  RESERVED4[720];              /* 0xD30 - 0xFFF: Reserved */
+    HPM_REG_RW uint32_t SAMPLE_CFG[19];              /* 0x1000 - 0x1048:  */
+    HPM_REG_RO uint8_t  RESERVED5[184];              /* 0x104C - 0x1103: Reserved */
+    HPM_REG_RW uint32_t CONV_CFG1;                   /* 0x1104:  */
+    HPM_REG_RW uint32_t ADC_CFG0;                    /* 0x1108:  */
+    HPM_REG_RO uint8_t  RESERVED6[4];                /* 0x110C - 0x110F: Reserved */
+    HPM_REG_RW uint32_t INT_STS;                     /* 0x1110:  */
+    HPM_REG_RW uint32_t INT_EN;                      /* 0x1114:  */
+    HPM_REG_RO uint8_t  RESERVED7[232];              /* 0x1118 - 0x11FF: Reserved */
+    HPM_REG_RW uint32_t ANA_CTRL0;                   /* 0x1200:  */
+    HPM_REG_RW uint32_t ANA_CTRL1;                   /* 0x1204:  */
+    HPM_REG_RO uint8_t  RESERVED8[8];                /* 0x1208 - 0x120F: Reserved */
+    HPM_REG_RW uint32_t ANA_STATUS;                  /* 0x1210:  */
 } ADC12_Type;
 
 

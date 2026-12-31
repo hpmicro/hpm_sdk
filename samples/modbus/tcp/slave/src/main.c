@@ -1,13 +1,11 @@
 /*
- * Copyright (c) 2023 HPMicro
+ * Copyright (c) 2023-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
  */
 
 #include "board.h"
-#include "common_lwip.h"
-#include "netconf.h"
 #include "timer.h"
 #include "network.h"
 #include "tcp_server.h"
@@ -78,13 +76,14 @@ int main(void)
     agile_modbus_set_slave(ctx, 1);
 
     while (1) {
+        hpm_lwip_enet_event_handle_loop();
+
         if (time_flag == true) {
             time_flag = false;
             if (modbus_slave_process((uint8_t *)&seria_status) < 0) {
                 seria_status = recv_wait;
             }
         }
-        enet_common_handler(&gnetif);
     }
 }
 

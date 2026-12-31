@@ -30,10 +30,10 @@ Configuration
 Supported picture formats
 -------------------------
 
-- Supports standard JPEG images：
+- Supports standard JPEG images:
 
-  JPEG picture format components：SOI（File header）+APP0（Image identification information）+ DQT（Define quantification table）+ SOF0（Basic image information）+ DHT（Define Huffman table） + DRI（Define restart interval）+ SOS（Scan line start）+ EOI（End of document），the SOI is composed of two hexadecimal bytes (ffd8)。
-- The sampling factor supported by the JPEG picture is：YUV420、YUV422H、YUV422V、YUV444、YUV400，Such as a JPG image in 800 * 400 YUV420 format，Through the worm EXIF viewer`Graphic insect EXIF viewer official website <https://exif.tuchong.com//>`_available：
+  JPEG picture format components: SOI (File header)+APP0 (Image identification information)+ DQT (Define quantification table)+ SOF0 (Basic image information)+ DHT (Define Huffman table) + DRI (Define restart interval)+ SOS (Scan line start)+ EOI (End of document), the SOI is composed of two hexadecimal bytes (ffd8).
+- The sampling factor supported by the JPEG picture is: YUV420, YUV422H, YUV422V, YUV444, YUV400, Such as a JPG image in 800 * 400 YUV420 format, Through the worm EXIF viewer`Graphic insect EXIF viewer official website <https://exif.tuchong.com//>`_available:
 
     FileType	        JPEG
     FileTypeExtension	jpg

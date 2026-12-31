@@ -805,7 +805,7 @@ Note: combinational interrupt is sensitive to environment noise</description>
 1: Edge-triggered interrupt</description>
               <bitOffset>0</bitOffset>
               <bitWidth>32</bitWidth>
-              <access>read-only</access>
+              <access>read-write</access>
             </field>
           </fields>
         </register>
@@ -1025,12 +1025,12 @@ Note: combinational interrupt is sensitive to environment noise</description>
           <addressOffset>0x2000</addressOffset>
           <size>32</size>
           <resetValue>0x00000000</resetValue>
-          <resetMask>0x00000001</resetMask>
+          <resetMask>0x00000002</resetMask>
           <fields>
             <field>
               <name>INTERRUPT</name>
               <description>enable software interrupt</description>
-              <bitOffset>0</bitOffset>
+              <bitOffset>1</bitOffset>
               <bitWidth>1</bitWidth>
               <access>read-write</access>
             </field>
@@ -8720,6 +8720,448 @@ this bit set to 1 means usbphy detect high speed device disconection.</descripti
       </registers>
     </peripheral>
     <peripheral>
+      <name>DHC</name>
+      <description>DHC</description>
+      <groupName>DHC</groupName>
+      <baseAddress>0xf00f8000</baseAddress>
+      <addressBlock>
+        <offset>0x0</offset>
+        <size>0x58</size>
+        <usage>registers</usage>
+      </addressBlock>
+      <registers>
+        <register>
+          <name>glb_cfg0</name>
+          <description>glb_cfg0</description>
+          <addressOffset>0x0</addressOffset>
+          <size>32</size>
+          <resetValue>0x00000000</resetValue>
+          <resetMask>0x80000031</resetMask>
+          <fields>
+            <field>
+              <name>TRANS_RESET</name>
+              <description>set to reset the transfer, clear dma_req/internal fifo/counter, auto clear</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+              <access>write-only</access>
+            </field>
+            <field>
+              <name>TX_DMA_EN</name>
+              <description>No description available</description>
+              <bitOffset>5</bitOffset>
+              <bitWidth>1</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>RX_DMA_EN</name>
+              <description>No description available</description>
+              <bitOffset>4</bitOffset>
+              <bitWidth>1</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>MODE_CFG</name>
+              <description>0: level encoding mode
+1: pulse width encoding mode</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+              <access>read-write</access>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>data_cfg</name>
+          <description>data_cfg</description>
+          <addressOffset>0x8</addressOffset>
+          <size>32</size>
+          <resetValue>0x00000404</resetValue>
+          <resetMask>0x00000707</resetMask>
+          <fields>
+            <field>
+              <name>TXBIGENDIAN</name>
+              <description>default big endian(bit7 first); clr to use little endian(bit 0 first)</description>
+              <bitOffset>10</bitOffset>
+              <bitWidth>1</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>TXD_FORMAT</name>
+              <description>define the byte number in each 32bit txdata, 0 for 1byte; 1 for 2byte; 3 for 4byte;  2 is reserved</description>
+              <bitOffset>8</bitOffset>
+              <bitWidth>2</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>RXBIGENDIAN</name>
+              <description>default big endian(bit7 first); clr to use little endian(bit 0 first)</description>
+              <bitOffset>2</bitOffset>
+              <bitWidth>1</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>RXD_FORMAT</name>
+              <description>define the byte number in each 32bit rxdata, 0 for 1byte; 1 for 2byte; 3 for 4byte;  2 is reserved</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>2</bitWidth>
+              <access>read-write</access>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>data_en</name>
+          <description>data_en</description>
+          <addressOffset>0xc</addressOffset>
+          <size>32</size>
+          <resetValue>0x00000000</resetValue>
+          <resetMask>0xFFFFFFFF</resetMask>
+          <fields>
+            <field>
+              <name>DATA_EN</name>
+              <description>set to enable related pad as input or output</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>32</bitWidth>
+              <access>read-write</access>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>data_oe</name>
+          <description>data_oe</description>
+          <addressOffset>0x10</addressOffset>
+          <size>32</size>
+          <resetValue>0x00000000</resetValue>
+          <resetMask>0xFFFFFFFF</resetMask>
+          <fields>
+            <field>
+              <name>DATA_OE</name>
+              <description>set to enable related pad output</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>32</bitWidth>
+              <access>read-write</access>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>data_pol</name>
+          <description>data_pol</description>
+          <addressOffset>0x14</addressOffset>
+          <size>32</size>
+          <resetValue>0x00000000</resetValue>
+          <resetMask>0xFFFFFFFF</resetMask>
+          <fields>
+            <field>
+              <name>DATA_POL</name>
+              <description>set to invert input or output data</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>32</bitWidth>
+              <access>read-write</access>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>time_cfg</name>
+          <description>time_cfg</description>
+          <addressOffset>0x18</addressOffset>
+          <size>32</size>
+          <resetValue>0x00008000</resetValue>
+          <resetMask>0xFFFFFFFF</resetMask>
+          <fields>
+            <field>
+              <name>CS2CK</name>
+              <description>initial value of clk_cnt, in unit of prediv, can control negedge of cs to posedge of clock, which delay time is (255 - cs2ck + clk_low ) clk_cnt.
+Note: cs2ck shoud greater than (clk_low + clk_high), default 0 for clk_low time.</description>
+              <bitOffset>24</bitOffset>
+              <bitWidth>8</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>CK2CS</name>
+              <description>posedge of cs to end of last clock negedge, in unit of prediv</description>
+              <bitOffset>16</bitOffset>
+              <bitWidth>8</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>D0EDGE</name>
+              <description>0 for negedge, 1 for posedge
+level encoding mode:
+  data output (tx) edge base point.
+pulse width encoding mode:
+  data 0 edge base point.</description>
+              <bitOffset>15</bitOffset>
+              <bitWidth>1</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>CK2D0</name>
+              <description>level encoding mode:
+  edge of clock to data output, in unit of prediv
+pulse width encoding mode:
+  edge of clock to data 0 negedge point
+NOTE, this value should less than the next half clock cycle(clk_low or clk_high)</description>
+              <bitOffset>8</bitOffset>
+              <bitWidth>7</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>D1EDGE</name>
+              <description>0 for negedge, 1 for posedge
+level encoding mode:
+  data input (rx) edge base point.
+pulse width encoding mode
+  data 1 edge base point.</description>
+              <bitOffset>7</bitOffset>
+              <bitWidth>1</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>CK2D1</name>
+              <description>level encoding mode:
+  edge of clock to data input latch point
+pulse width encoding mode:
+  edge of clock to data 1 negedge point
+NOTE, this value should less than the next half clock cycle(clk_low or clk_high)</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>7</bitWidth>
+              <access>read-write</access>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>clk_cfg</name>
+          <description>clk_cfg</description>
+          <addressOffset>0x1c</addressOffset>
+          <size>32</size>
+          <resetValue>0x00000000</resetValue>
+          <resetMask>0x72FFFFFF</resetMask>
+          <fields>
+            <field>
+              <name>PAD_OE_CLK</name>
+              <description>No description available</description>
+              <bitOffset>30</bitOffset>
+              <bitWidth>1</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>CLK_VALUE</name>
+              <description>No description available</description>
+              <bitOffset>29</bitOffset>
+              <bitWidth>1</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>FORCE_CLK</name>
+              <description>set to force clk to clk_value</description>
+              <bitOffset>28</bitOffset>
+              <bitWidth>1</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>CLKO_POL</name>
+              <description>set to invert clock output</description>
+              <bitOffset>25</bitOffset>
+              <bitWidth>1</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>PREDIV</name>
+              <description>0 to use bus clock; 1 for div2;</description>
+              <bitOffset>16</bitOffset>
+              <bitWidth>8</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>CLK_LOW</name>
+              <description>0 for 1 clock cycle(in unit of prediv), 1 for 2 clock cycle</description>
+              <bitOffset>8</bitOffset>
+              <bitWidth>8</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>CLK_HIG</name>
+              <description>No description available</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>8</bitWidth>
+              <access>read-write</access>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>cs_cfg</name>
+          <description>cs_cfg</description>
+          <addressOffset>0x20</addressOffset>
+          <size>32</size>
+          <resetValue>0x00000000</resetValue>
+          <resetMask>0x001FFF1F</resetMask>
+          <fields>
+            <field>
+              <name>LINK_NUM</name>
+              <description>Number of devices on each data line. CS output is automatically re-enabled after link_num*8 output clock cycles. This field is typically used together with oe_dis_point.</description>
+              <bitOffset>16</bitOffset>
+              <bitWidth>5</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>WAKEUP_LEN</name>
+              <description>When CS is configured as an input, a low level on CS can be used for wakeup detection. A wakeup interrupt is generated when CS remains low for more than wakeup_len output clock cycles.
+Set to 0 to disable wakeup detection.
+To detect the CS wakeup signal, clear pad_oe_cs to disable CS output and enable the pull-up on the CS pin.</description>
+              <bitOffset>8</bitOffset>
+              <bitWidth>8</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>PAD_OE_CS</name>
+              <description>CS pin output enable.</description>
+              <bitOffset>4</bitOffset>
+              <bitWidth>1</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>OE_DIS_POINT</name>
+              <description>CS output will disable after oe_dis_point output clock cycles. CS output is automatically re-enabled after link_num*8 output clock cycles.
+To receive data on CS, enable the loopback function on the CS pin.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>4</bitWidth>
+              <access>read-write</access>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>cs_sel</name>
+          <description>cs_sel</description>
+          <addressOffset>0x24</addressOffset>
+          <size>32</size>
+          <resetValue>0x00000000</resetValue>
+          <resetMask>0xFFFFFFFF</resetMask>
+          <fields>
+            <field>
+              <name>CS_SEL</name>
+              <description>Set a bit to 1 to use the corresponding data pin as CS.
+To receive data on CS, set the corresponding data_en bit to 1 and data_oe bit to 0.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>32</bitWidth>
+              <access>read-write</access>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>trans_cfg</name>
+          <description>No description available</description>
+          <addressOffset>0x28</addressOffset>
+          <size>32</size>
+          <resetValue>0x00000000</resetValue>
+          <resetMask>0x88FFFFFF</resetMask>
+          <fields>
+            <field>
+              <name>SW_START</name>
+              <description>No description available</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+              <access>write-only</access>
+            </field>
+            <field>
+              <name>TRIGGER_ENABLE</name>
+              <description>set to use external trigger signal to start the transfer</description>
+              <bitOffset>27</bitOffset>
+              <bitWidth>1</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>BURST_CFG</name>
+              <description>send configured bursts total bits。
+set to FFFFFF for continual bursts</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>24</bitWidth>
+              <access>read-write</access>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>irq_sts</name>
+          <description>irq_sts</description>
+          <addressOffset>0x40</addressOffset>
+          <size>32</size>
+          <resetValue>0x00000000</resetValue>
+          <resetMask>0x00000003</resetMask>
+          <fields>
+            <field>
+              <name>TRANS_END</name>
+              <description>No description available</description>
+              <bitOffset>1</bitOffset>
+              <bitWidth>1</bitWidth>
+              <access>write-only</access>
+            </field>
+            <field>
+              <name>WAKEUP</name>
+              <description>No description available</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+              <access>write-only</access>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>irq_en</name>
+          <description>irq_en</description>
+          <addressOffset>0x44</addressOffset>
+          <size>32</size>
+          <resetValue>0x00000000</resetValue>
+          <resetMask>0x00000003</resetMask>
+          <fields>
+            <field>
+              <name>TRANS_END_EN</name>
+              <description>No description available</description>
+              <bitOffset>1</bitOffset>
+              <bitWidth>1</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>WAKEUP_EN</name>
+              <description>No description available</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+              <access>read-write</access>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>txdata</name>
+          <description>txdata</description>
+          <addressOffset>0x50</addressOffset>
+          <size>32</size>
+          <resetValue>0x00000000</resetValue>
+          <resetMask>0xFFFFFFFF</resetMask>
+          <fields>
+            <field>
+              <name>TXDATA</name>
+              <description>No description available</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>32</bitWidth>
+              <access>read-write</access>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>rxdata</name>
+          <description>rxdata</description>
+          <addressOffset>0x54</addressOffset>
+          <size>32</size>
+          <resetValue>0x00000000</resetValue>
+          <resetMask>0xFFFFFFFF</resetMask>
+          <fields>
+            <field>
+              <name>RXDATA</name>
+              <description>No description available</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>32</bitWidth>
+              <access>read-write</access>
+            </field>
+          </fields>
+        </register>
+      </registers>
+    </peripheral>
+    <peripheral>
       <name>ADC0</name>
       <description>ADC0</description>
       <groupName>ADC16</groupName>
@@ -11281,7 +11723,7 @@ Note: Byte access: when TOCC.TOS = “00，writing one of the register bytes 3/2
 The counter is incremented each time when a CAN protocol error causes the 8-bit Transmit Error Counter TEC or the 7-bit Receive Error Counter REC to be incremented.
 The counter is also incremented when the Bus_Off limit is reached. It is not incremented when only RP is set without changing REC. The increment of CEL follows after the increment of REC or TEC.
 The counter is reset by read access to CEL. The counter stops at 0xFF; the next increment of TEC or REC sets interrupt flag IR.ELO.
-Note: Byte access: Reading byte 2 will reset CEL to zero, reading bytes 3/1/0 has no impact.</description>
+Note: Byte access: Reading byte 3/2/1/0 will reset CEL to zero.</description>
               <bitOffset>16</bitOffset>
               <bitWidth>8</bitWidth>
               <access>read-only</access>
@@ -11336,7 +11778,7 @@ The SSP position is, in the data phase, the number of mtq between the start of t
               <description>Protocol Exception Event
 0= No protocol exception event occurred since last read access
 1= Protocol exception event occurred
-Note: Byte access: Reading byte 0 will reset PXE, reading bytes 3/2/1 has no impact.</description>
+Note: Byte access: Reading byte 3/2/1/0 will reset PXE.</description>
               <bitOffset>14</bitOffset>
               <bitWidth>1</bitWidth>
               <access>read-only</access>
@@ -11347,7 +11789,7 @@ Note: Byte access: Reading byte 0 will reset PXE, reading bytes 3/2/1 has no imp
 This bit is set independent of acceptance filtering.
 0= Since this bit was reset by the CPU, no CAN FD message has been received
 1= Message in CAN FD format with FDF flag set has been received
-Note: Byte access: Reading byte 0 will reset RFDF, reading bytes 3/2/1 has no impact.</description>
+Note: Byte access: Reading byte 3/2/1/0 will reset RFDF.</description>
               <bitOffset>13</bitOffset>
               <bitWidth>1</bitWidth>
               <access>read-only</access>
@@ -11358,7 +11800,7 @@ Note: Byte access: Reading byte 0 will reset RFDF, reading bytes 3/2/1 has no im
 This bit is set together with RFDF, independent of acceptance filtering.
 0= Last received CAN FD message did not have its BRS flag set
 1= Last received CAN FD message had its BRS flag set
-Note: Byte access: Reading byte 0 will reset RBRS, reading bytes 3/2/1 has no impact.</description>
+Note: Byte access: Reading byte 3/2/1/0 will reset RBRS.</description>
               <bitOffset>12</bitOffset>
               <bitWidth>1</bitWidth>
               <access>read-only</access>
@@ -11369,7 +11811,7 @@ Note: Byte access: Reading byte 0 will reset RBRS, reading bytes 3/2/1 has no im
 This bit is set together with RFDF, independent of acceptance filtering.
 0= Last received CAN FD message did not have its ESI flag set
 1= Last received CAN FD message had its ESI flag set
-Note: Byte access: Reading byte 0 will reset RESI, reading bytes 3/2/1 has no impact.</description>
+Note: Byte access: Reading byte 3/2/1/0 will reset RESI.</description>
               <bitOffset>11</bitOffset>
               <bitWidth>1</bitWidth>
               <access>read-only</access>
@@ -11379,7 +11821,7 @@ Note: Byte access: Reading byte 0 will reset RESI, reading bytes 3/2/1 has no im
               <description>Data Phase Last Error Code
 Type of last error that occurred in the data phase of a CAN FD format frame with its BRS flag set.Coding is the same as for LEC. This field will be cleared to zero when a CAN FD format frame with
 its BRS flag set has been transferred (reception or transmission) without error.
-Note: Byte access: Reading byte 0 will set DLEC to “111”, reading bytes 3/2/1 has no impact.</description>
+Note: Byte access: Reading byte 3/2/1/0 will set DLEC to “111”.</description>
               <bitOffset>8</bitOffset>
               <bitWidth>3</bitWidth>
               <access>read-only</access>
@@ -11445,7 +11887,7 @@ Note: The Bus_Off recovery sequence (see ISO 11898-1:2015) cannot be shortened b
  Once CCCR.INIT has been cleared by the CPU, the device will then wait for 129 occurrences of Bus Idle (129 * 11 consecutive recessive bits) before resuming normal operation.
 At the end of the Bus_Off recovery sequence, the Error Management Counters will be reset. During the waiting time after the resetting of CCCR.INIT, each time a sequence of 11 recessive bits has been monitored, a Bit0Error code is written to PSR.LEC,
 enabling the CPU to readily check up whether the CAN bus is stuck at dominant or continuously disturbed and to monitor the Bus_Off recovery sequence. ECR.REC is used to count these sequences.
-Note: Byte access: Reading byte 0 will set LEC to “111”, reading bytes 3/2/1 has no impact.</description>
+Note: Byte access: Reading byte 3/2/1/0 will set LEC to “111”.</description>
               <bitOffset>0</bitOffset>
               <bitWidth>3</bitWidth>
               <access>read-only</access>
@@ -16590,12 +17032,275 @@ For pull up:
           </fields>
         </register>
         <cluster>
-          <dim>3</dim>
-          <dimIncrement>0x80</dimIncrement>
-          <dimIndex>pll0,pll1,pll2</dimIndex>
-          <name>PLL[%s]</name>
+          <name>PLL0</name>
           <description>no description available</description>
           <addressOffset>0x80</addressOffset>
+          <register>
+            <name>MFI</name>
+            <description>PLL0 multiple register</description>
+            <addressOffset>0x0</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000010</resetValue>
+            <resetMask>0xB000007F</resetMask>
+            <fields>
+              <field>
+                <name>BUSY</name>
+                <description>Busy flag
+0: PLL is stable or shutdown
+1: PLL is changing status</description>
+                <bitOffset>31</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>RESPONSE</name>
+                <description>PLL status
+0: PLL is not stable
+1: PLL is stable for use</description>
+                <bitOffset>29</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>ENABLE</name>
+                <description>PLL enable status
+0: PLL is off
+1: PLL is on</description>
+                <bitOffset>28</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>MFI</name>
+                <description>loop back divider of PLL, support from 13 to 42, f=fref*(mfi + mfn/mfd)
+0-15: invalid
+16: divide by 16
+17: divide by17
+. . .
+42: divide by 42
+43~:invalid</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>7</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>MFN</name>
+            <description>PLL0 fraction numerator register</description>
+            <addressOffset>0x4</addressOffset>
+            <size>32</size>
+            <resetValue>0x09896800</resetValue>
+            <resetMask>0x3FFFFFFF</resetMask>
+            <fields>
+              <field>
+                <name>MFN</name>
+                <description>Numeratorof fractional part,f=fref*(mfi + mfn/mfd). This field supports changing while running.</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>30</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>MFD</name>
+            <description>PLL0 fraction demoninator register</description>
+            <addressOffset>0x8</addressOffset>
+            <size>32</size>
+            <resetValue>0x0E4E1C00</resetValue>
+            <resetMask>0x3FFFFFFF</resetMask>
+            <fields>
+              <field>
+                <name>MFD</name>
+                <description>Demoninator of fraction part,f=fref*(mfi + mfn/mfd).  This field should not be changed during PLL enabled.  If changed, change will take efftect when PLL re-enabled.</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>30</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>SS_STEP</name>
+            <description>PLL0 spread spectrum step register</description>
+            <addressOffset>0xc</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0x3FFFFFFF</resetMask>
+            <fields>
+              <field>
+                <name>STEP</name>
+                <description>Step of spread spectrum modulator.
+This register should not be changed during PLL and spread spectrum enabled.  If changed, new value will take effect when PLL disabled or spread spectrum disabled.</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>30</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>SS_STOP</name>
+            <description>PLL0 spread spectrum stop register</description>
+            <addressOffset>0x10</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0x3FFFFFFF</resetMask>
+            <fields>
+              <field>
+                <name>STOP</name>
+                <description>Stop point of spread spectrum modulator
+This register should not be changed during PLL and spread spectrum enabled.  If changed, new value will take effect when PLL disabled or spread spectrum disabled.</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>30</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>CONFIG</name>
+            <description>PLL0 confguration register</description>
+            <addressOffset>0x14</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0x00000101</resetMask>
+            <fields>
+              <field>
+                <name>SPREAD</name>
+                <description>Enable spread spectrum function.  This field supports changing during PLL running.</description>
+                <bitOffset>8</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>REFSEL</name>
+                <description>Select reference clock, This filed support changing while running, but application must take frequency error and jitter into consideration.  And if MFN changed before reference switch, application need make sure time is enough for MFN updating.
+0: XTAL24M
+1: IRC24M</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>LOCKTIME</name>
+            <description>PLL0 lock time register</description>
+            <addressOffset>0x18</addressOffset>
+            <size>32</size>
+            <resetValue>0x000009C4</resetValue>
+            <resetMask>0x0000FFFF</resetMask>
+            <fields>
+              <field>
+                <name>LOCKTIME</name>
+                <description>Lock time of PLL in 24M clock cycles, typical value is 2500.  If MFI changed during PLL startup, PLL lock time may be longer than this setting.</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>16</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>STEPTIME</name>
+            <description>PLL0 step time register</description>
+            <addressOffset>0x1c</addressOffset>
+            <size>32</size>
+            <resetValue>0x000009C4</resetValue>
+            <resetMask>0x0000FFFF</resetMask>
+            <fields>
+              <field>
+                <name>STEPTIME</name>
+                <description>Step time for MFI on-the-fly change in 24M clock cycles, typical value is 2500.</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>16</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>ADVANCED</name>
+            <description>PLL0 advance configuration register</description>
+            <addressOffset>0x20</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0x11000000</resetMask>
+            <fields>
+              <field>
+                <name>SLOW</name>
+                <description>Use slow lock flow, PLL lock expendite is disabled.  This mode might be stabler. And software need config LOCKTIME field accordingly.
+0: fast lock enabled, lock time is 100us
+1: fast lock disabled, lock time is 400us</description>
+                <bitOffset>28</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>DITHER</name>
+                <description>Enable dither function</description>
+                <bitOffset>24</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <dim>2</dim>
+            <dimIncrement>0x4</dimIncrement>
+            <dimIndex>DIV0,DIV1</dimIndex>
+            <name>DIV[%s]</name>
+            <description>no description available</description>
+            <addressOffset>0x40</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0xB000003F</resetMask>
+            <fields>
+              <field>
+                <name>BUSY</name>
+                <description>Busy flag
+0: divider is working
+1: divider is changing status</description>
+                <bitOffset>31</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>RESPONSE</name>
+                <description>Divider response status
+0: Divider is not stable
+1: Divider is stable for use</description>
+                <bitOffset>29</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>ENABLE</name>
+                <description>Divider enable status
+0: Divider is off
+1: Divider is on</description>
+                <bitOffset>28</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>DIV</name>
+                <description>Divider factor, divider factor is DIV/5 + 1
+0: divide by 1
+1: divide by 1.2
+2: divide by 1.4
+. . .
+63: divide by 13.6</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>6</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+        </cluster>
+        <cluster>
+          <dim>1</dim>
+          <dimIncrement>0x80</dimIncrement>
+          <dimIndex>pll1</dimIndex>
+          <name>PLL[%s]</name>
+          <description>no description available</description>
+          <addressOffset>0x100</addressOffset>
           <register>
             <name>MFI</name>
             <description>PLL0 multiple register</description>
@@ -16806,6 +17511,269 @@ This register should not be changed during PLL and spread spectrum enabled.  If 
             <dim>3</dim>
             <dimIncrement>0x4</dimIncrement>
             <dimIndex>DIV0,DIV1,DIV2</dimIndex>
+            <name>DIV[%s]</name>
+            <description>no description available</description>
+            <addressOffset>0x40</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0xB000003F</resetMask>
+            <fields>
+              <field>
+                <name>BUSY</name>
+                <description>Busy flag
+0: divider is working
+1: divider is changing status</description>
+                <bitOffset>31</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>RESPONSE</name>
+                <description>Divider response status
+0: Divider is not stable
+1: Divider is stable for use</description>
+                <bitOffset>29</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>ENABLE</name>
+                <description>Divider enable status
+0: Divider is off
+1: Divider is on</description>
+                <bitOffset>28</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>DIV</name>
+                <description>Divider factor, divider factor is DIV/5 + 1
+0: divide by 1
+1: divide by 1.2
+2: divide by 1.4
+. . .
+63: divide by 13.6</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>6</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+        </cluster>
+        <cluster>
+          <name>PLL2</name>
+          <description>no description available</description>
+          <addressOffset>0x180</addressOffset>
+          <register>
+            <name>MFI</name>
+            <description>PLL0 multiple register</description>
+            <addressOffset>0x0</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000010</resetValue>
+            <resetMask>0xB000007F</resetMask>
+            <fields>
+              <field>
+                <name>BUSY</name>
+                <description>Busy flag
+0: PLL is stable or shutdown
+1: PLL is changing status</description>
+                <bitOffset>31</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>RESPONSE</name>
+                <description>PLL status
+0: PLL is not stable
+1: PLL is stable for use</description>
+                <bitOffset>29</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>ENABLE</name>
+                <description>PLL enable status
+0: PLL is off
+1: PLL is on</description>
+                <bitOffset>28</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>MFI</name>
+                <description>loop back divider of PLL, support from 13 to 42, f=fref*(mfi + mfn/mfd)
+0-15: invalid
+16: divide by 16
+17: divide by17
+. . .
+42: divide by 42
+43~:invalid</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>7</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>MFN</name>
+            <description>PLL0 fraction numerator register</description>
+            <addressOffset>0x4</addressOffset>
+            <size>32</size>
+            <resetValue>0x09896800</resetValue>
+            <resetMask>0x3FFFFFFF</resetMask>
+            <fields>
+              <field>
+                <name>MFN</name>
+                <description>Numeratorof fractional part,f=fref*(mfi + mfn/mfd). This field supports changing while running.</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>30</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>MFD</name>
+            <description>PLL0 fraction demoninator register</description>
+            <addressOffset>0x8</addressOffset>
+            <size>32</size>
+            <resetValue>0x0E4E1C00</resetValue>
+            <resetMask>0x3FFFFFFF</resetMask>
+            <fields>
+              <field>
+                <name>MFD</name>
+                <description>Demoninator of fraction part,f=fref*(mfi + mfn/mfd).  This field should not be changed during PLL enabled.  If changed, change will take efftect when PLL re-enabled.</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>30</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>SS_STEP</name>
+            <description>PLL0 spread spectrum step register</description>
+            <addressOffset>0xc</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0x3FFFFFFF</resetMask>
+            <fields>
+              <field>
+                <name>STEP</name>
+                <description>Step of spread spectrum modulator.
+This register should not be changed during PLL and spread spectrum enabled.  If changed, new value will take effect when PLL disabled or spread spectrum disabled.</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>30</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>SS_STOP</name>
+            <description>PLL0 spread spectrum stop register</description>
+            <addressOffset>0x10</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0x3FFFFFFF</resetMask>
+            <fields>
+              <field>
+                <name>STOP</name>
+                <description>Stop point of spread spectrum modulator
+This register should not be changed during PLL and spread spectrum enabled.  If changed, new value will take effect when PLL disabled or spread spectrum disabled.</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>30</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>CONFIG</name>
+            <description>PLL0 confguration register</description>
+            <addressOffset>0x14</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0x00000101</resetMask>
+            <fields>
+              <field>
+                <name>SPREAD</name>
+                <description>Enable spread spectrum function.  This field supports changing during PLL running.</description>
+                <bitOffset>8</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>REFSEL</name>
+                <description>Select reference clock, This filed support changing while running, but application must take frequency error and jitter into consideration.  And if MFN changed before reference switch, application need make sure time is enough for MFN updating.
+0: XTAL24M
+1: IRC24M</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>LOCKTIME</name>
+            <description>PLL0 lock time register</description>
+            <addressOffset>0x18</addressOffset>
+            <size>32</size>
+            <resetValue>0x000009C4</resetValue>
+            <resetMask>0x0000FFFF</resetMask>
+            <fields>
+              <field>
+                <name>LOCKTIME</name>
+                <description>Lock time of PLL in 24M clock cycles, typical value is 2500.  If MFI changed during PLL startup, PLL lock time may be longer than this setting.</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>16</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>STEPTIME</name>
+            <description>PLL0 step time register</description>
+            <addressOffset>0x1c</addressOffset>
+            <size>32</size>
+            <resetValue>0x000009C4</resetValue>
+            <resetMask>0x0000FFFF</resetMask>
+            <fields>
+              <field>
+                <name>STEPTIME</name>
+                <description>Step time for MFI on-the-fly change in 24M clock cycles, typical value is 2500.</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>16</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>ADVANCED</name>
+            <description>PLL0 advance configuration register</description>
+            <addressOffset>0x20</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0x11000000</resetMask>
+            <fields>
+              <field>
+                <name>SLOW</name>
+                <description>Use slow lock flow, PLL lock expendite is disabled.  This mode might be stabler. And software need config LOCKTIME field accordingly.
+0: fast lock enabled, lock time is 100us
+1: fast lock disabled, lock time is 400us</description>
+                <bitOffset>28</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>DITHER</name>
+                <description>Enable dither function</description>
+                <bitOffset>24</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <dim>2</dim>
+            <dimIncrement>0x4</dimIncrement>
+            <dimIndex>DIV0,DIV1</dimIndex>
             <name>DIV[%s]</name>
             <description>no description available</description>
             <addressOffset>0x40</addressOffset>

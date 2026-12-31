@@ -1,12 +1,12 @@
 /*
- * Copyright (c) 2023 HPMicro
+ * Copyright (c) 2023,2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
  */
 #include "start_task.h"
 #include "hpm_common.h"
-#include "led_task.h"
+#include "memory_alloc_task.h"
 #include "stdint.h"
 #include "task.h"
 
@@ -53,28 +53,28 @@ void start_task(void *p_arg)
         (OS_MEM_SIZE)MY_MEMBLOCK_SIZE,
         (OS_ERR *)&err);
 
-    OSTaskCreate((OS_TCB *)&Led0TaskTCB,
-        (CPU_CHAR *)"led0 task",
-        (OS_TASK_PTR)led0_task,
+    OSTaskCreate((OS_TCB *)&MemoryAllocTaskTCB,
+        (CPU_CHAR *)"memory allocator",
+        (OS_TASK_PTR)memory_alloc_task,
         (void *)0,
-        (OS_PRIO)LED0_TASK_PRIO,
-        (CPU_STK *)&LED0_TASK_STK[0],
-        (CPU_STK_SIZE)LED0_STK_SIZE / 10,
-        (CPU_STK_SIZE)LED0_STK_SIZE,
+        (OS_PRIO)MEMORY_ALLOC_TASK_PRIO,
+        (CPU_STK *)&MEMORY_ALLOC_TASK_STK[0],
+        (CPU_STK_SIZE)MEMORY_ALLOC_STK_SIZE / 10,
+        (CPU_STK_SIZE)MEMORY_ALLOC_STK_SIZE,
         (OS_MSG_QTY)0,
         (OS_TICK)0,
         (void *)0,
         (OS_OPT)OS_OPT_TASK_STK_CHK | OS_OPT_TASK_STK_CLR,
         (OS_ERR *)&err);
 
-    OSTaskCreate((OS_TCB *)&FloatTaskTCB,
-        (CPU_CHAR *)"float test task",
-        (OS_TASK_PTR)float_task,
+    OSTaskCreate((OS_TCB *)&MemoryMonitorTaskTCB,
+        (CPU_CHAR *)"memory monitor",
+        (OS_TASK_PTR)memory_monitor_task,
         (void *)0,
-        (OS_PRIO)FLOAT_TASK_PRIO,
-        (CPU_STK *)&FLOAT_TASK_STK[0],
-        (CPU_STK_SIZE)FLOAT_STK_SIZE / 10,
-        (CPU_STK_SIZE)FLOAT_STK_SIZE,
+        (OS_PRIO)MEMORY_MONITOR_TASK_PRIO,
+        (CPU_STK *)&MEMORY_MONITOR_TASK_STK[0],
+        (CPU_STK_SIZE)MEMORY_MONITOR_STK_SIZE / 10,
+        (CPU_STK_SIZE)MEMORY_MONITOR_STK_SIZE,
         (OS_MSG_QTY)0,
         (OS_TICK)0,
         (void *)0,

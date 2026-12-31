@@ -173,7 +173,7 @@ Pin Description
 
 - UART1 Pin:
 
-  The UART1 is used for debugging console serial ports of Core1 or for functional testing using UART, such as MICROROS_UART, USB_CDC-ACM_UART, MODBUS_STU, lin, etc.
+  The UART1 is used for debugging console serial ports of Core1 or for functional testing using UART, such as MICROROS_UART, USB_CDC-ACM_UART, MODBUS_RTU, lin, etc.
 
 +-------------+-----+---------+---------------------------------+
 | Function    | Pin | Position| Remark                          |
@@ -361,6 +361,34 @@ Pin Description
 | PLB.Filter_OUT | J4[11] |
 +----------------+--------+
 
+- PLB CS/READY WAIT Pin
+
+  Pins used by the PLB CS/READY WAIT example, multiplexed on the motor-control header J4.
+
+  .. list-table::
+     :header-rows: 1
+
+     * - Function
+       - Signal
+       - Pin
+       - Position
+       - TRGMUX
+     * - PLB.CS_IN
+       - PWM.WH / PWM1.P4
+       - PE12
+       - J4[11]
+       - HPM_TRGM0_INPUT_SRC_TRGM0_P12
+     * - PLB.READY_IN
+       - PWM.VH / PWM1.P2
+       - PE10
+       - J4[9]
+       - HPM_TRGM0_INPUT_SRC_TRGM0_P10
+     * - PLB.WAIT_OUT
+       - PWM.UH / PWM1.P0
+       - PE08
+       - J4[7]
+       - HPM_TRGM0_OUTPUT_SRC_TRGM0_P08
+
 - Tamper Pin
 
 +---------+-----+--------+-------------+
@@ -450,6 +478,16 @@ Pin Description
 | ENET0.EVTO1| PF20| J4[4]   |
 +------------+-----+---------+
 | ENET0.EVTI1| PE07| J4[26]  |
++------------+-----+---------+
+
+- TSW PPS Pin:
+
+  ``BOARD_TSW_PPS_IDX`` is 0 and selects TSW0.EVTO0. The pad is shared with KEYB.
+
++------------+-----+---------+
+| Function   | Pin | Position|
++============+=====+=========+
+| TSW0.EVTO0 | PB25| KEYB    |
 +------------+-----+---------+
 
 - ECAT:

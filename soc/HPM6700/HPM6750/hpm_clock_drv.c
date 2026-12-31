@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 HPMicro
+ * Copyright (c) 2021-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -9,6 +9,7 @@
 #include "hpm_clock_drv.h"
 #include "hpm_sysctl_drv.h"
 #include "hpm_pllctl_drv.h"
+#include "hpm_wdg_drv.h"
 
 /***********************************************************************************************************************
  * Definitions
@@ -157,35 +158,30 @@ uint32_t clock_get_frequency(clock_name_t clock_name)
 uint32_t get_frequency_for_source(clock_source_t source)
 {
     uint32_t clk_freq = 0UL;
-    uint32_t div = 1;
     switch (source) {
     case clock_source_osc0_clk0:
         clk_freq = FREQ_PRESET1_OSC0_CLK0;
         break;
     case clock_source_pll0_clk0:
-        clk_freq = pllctl_get_pll_freq_in_hz(HPM_PLLCTL, 0U);
+        clk_freq = pllctl_get_pll_postdiv_freq_in_hz(HPM_PLLCTL, 0U, 0U);
         break;
     case clock_source_pll1_clk0:
-        div = pllctl_get_div(HPM_PLLCTL, 1, 0);
-        clk_freq = pllctl_get_pll_freq_in_hz(HPM_PLLCTL, 1U) / div;
+        clk_freq = pllctl_get_pll_postdiv_freq_in_hz(HPM_PLLCTL, 1U, 0U);
         break;
     case clock_source_pll1_clk1:
-        div = pllctl_get_div(HPM_PLLCTL, 1, 1);
-        clk_freq = pllctl_get_pll_freq_in_hz(HPM_PLLCTL, 1U) / div;
+        clk_freq = pllctl_get_pll_postdiv_freq_in_hz(HPM_PLLCTL, 1U, 1U);
         break;
     case clock_source_pll2_clk0:
-        div = pllctl_get_div(HPM_PLLCTL, 2, 0);
-        clk_freq = pllctl_get_pll_freq_in_hz(HPM_PLLCTL, 2U) / div;
+        clk_freq = pllctl_get_pll_postdiv_freq_in_hz(HPM_PLLCTL, 2U, 0U);
         break;
     case clock_source_pll2_clk1:
-        div = pllctl_get_div(HPM_PLLCTL, 2, 1);
-        clk_freq = pllctl_get_pll_freq_in_hz(HPM_PLLCTL, 2U) / div;
+        clk_freq = pllctl_get_pll_postdiv_freq_in_hz(HPM_PLLCTL, 2U, 1U);
         break;
     case clock_source_pll3_clk0:
-        clk_freq = pllctl_get_pll_freq_in_hz(HPM_PLLCTL, 3U);
+        clk_freq = pllctl_get_pll_postdiv_freq_in_hz(HPM_PLLCTL, 3U, 0U);
         break;
     case clock_source_pll4_clk0:
-        clk_freq = pllctl_get_pll_freq_in_hz(HPM_PLLCTL, 4U);
+        clk_freq = pllctl_get_pll_postdiv_freq_in_hz(HPM_PLLCTL, 4U, 0U);
         break;
     default:
         clk_freq = 0UL;
@@ -250,11 +246,11 @@ static uint32_t get_frequency_for_wdg(uint32_t instance)
     uint32_t freq_in_hz;
     /* EXT clock is chosen */
     if (WDG_CTRL_CLKSEL_GET(s_wdgs[instance]->CTRL) == 0) {
-        freq_in_hz = get_frequency_for_ip_in_common_group(clock_node_ahb0);
+        freq_in_hz = FREQ_32KHz;
     }
         /* PCLK is chosen */
     else {
-        freq_in_hz = FREQ_32KHz;
+        freq_in_hz = get_frequency_for_ip_in_common_group(clock_node_ahb0);
     }
 
     return freq_in_hz;
@@ -462,21 +458,23 @@ hpm_stat_t clock_set_i2s_source(clock_name_t clock_name, clk_src_t src)
 
 hpm_stat_t clock_set_wdg_source(clock_name_t clock_name, clk_src_t src)
 {
-    uint32_t clk_src_grp = GET_CLK_SRC_GROUP(clock_name);
+    uint32_t clk_src_grp = GET_CLK_SRC_GROUP_FROM_NAME(clock_name);
     if ((clk_src_grp != CLK_SRC_GROUP_WDG) && (clk_src_grp != CLK_SRC_GROUP_PWDG)) {
         return status_invalid_argument;
     }
     if (clock_name == clock_pwdg) {
         if ((src == clk_pwdg_src_osc24m) || (src == clk_pwdg_src_osc32k)) {
             uint32_t wdg_clk_src_in_ip = (uint32_t)(src - clk_pwdg_src_osc24m);
+            wdg_write_enable(HPM_PWDG);
             HPM_PWDG->CTRL = (HPM_PWDG->CTRL & ~WDG_CTRL_CLKSEL_MASK) | WDG_CTRL_CLKSEL_SET(wdg_clk_src_in_ip);
         } else {
             return status_invalid_argument;
         }
     } else {
-        uint32_t instance = GET_CLK_SRC_INDEX(clock_name);
+        uint32_t instance = GET_CLK_NODE_FROM_NAME(clock_name);
         if ((src == clk_wdg_src_ahb0) || (src == clk_wdg_src_osc32k)) {
-             uint32_t wdg_clk_src_in_ip = (uint32_t)(src - clk_wdg_src_ahb0);
+            uint32_t wdg_clk_src_in_ip = GET_CLK_SRC_INDEX(src);
+            wdg_write_enable(s_wdgs[instance]);
             s_wdgs[instance]->CTRL = (s_wdgs[instance]->CTRL & ~WDG_CTRL_CLKSEL_MASK) | WDG_CTRL_CLKSEL_SET(wdg_clk_src_in_ip);
         } else {
             return status_invalid_argument;

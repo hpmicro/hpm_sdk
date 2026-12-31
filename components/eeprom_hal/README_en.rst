@@ -34,7 +34,7 @@ Architecture
 
 - The architecture of the EEPROM HAL is illustrated below:
 
-    .. code-block::
+    .. code-block:: text
 
         ┌──────────────────────────────────────────────────────────┐
         │                   Application Layer                      │
@@ -341,15 +341,88 @@ Macros, Enums, and Structures
         .. code-block:: c
 
             typedef struct {
-                uint32_t flash_base_addr; /* Base address of the flash used for emulation /
-                uint32_t version; / Emulation version number /
-                uint32_t opt_header; / Emulation configuration header /
-                uint32_t opt0; / Emulation configuration option 0 /
-                uint32_t opt1; / Emulation configuration option 1 /
-                uint32_t start_addr; / Start address of the emulation data area /
-                uint32_t erase_size; / Erase unit size /
-                uint32_t sector_cnt; / Number of erase units (sectors) */
-            } e2p_emu_xpi_config_t;
+                uint32_t flash_base_addr;  /* Base address of the flash used for emulation */
+                uint32_t version;          /* Emulation version number (e.g. 0x4553 'E''S') */
+                uint32_t opt_header;       /* Emulation configuration header */
+                uint32_t opt0;             /* Emulation configuration option 0 */
+                uint32_t opt1;             /* Emulation configuration option 1 */
+                uint32_t start_sector;     /* Start sector index of the emulation region */
+                uint32_t sector_cnt;       /* Number of sectors reserved (must be even) */
+                uint32_t block_size;       /* Logical block size in bytes (E2P_BLOCK_SIZE_*) */
+                uint32_t eeprom_size;      /* Requested emulated eeprom capacity in bytes */
+            } e2p_emu_xpi_attribute_config_t;
+
+            /* Feature macro: ``E2P_NO_WRITE_IF_VALUE_MATCHES_EN`` enables/disables the no-write-on-value-match on
+             * all e2p drivers (e2p emulation + SPI/I2C device). Set to 0 to
+             * force every write through (emulation: skip the trailing
+             * ``e2p_write`` when the merged block is byte-identical; SPI/I2C:
+             * skip the read-and-compare pre-check). Default 1 (no-write-on-value-match enabled).
+             * Override by setting the macro to 0 before including any e2p
+             * header (or via -DE2P_NO_WRITE_IF_VALUE_MATCHES_EN=0). */
+
+        .. code-block:: c
+
+            /* Selectable logical block size, set via emu_config.block_size. */
+            typedef enum {
+                E2P_BLOCK_SIZE_1  = 1,
+                E2P_BLOCK_SIZE_8  = 8,
+                E2P_BLOCK_SIZE_16 = 16,
+                E2P_BLOCK_SIZE_32 = 32,
+                E2P_BLOCK_SIZE_64 = 64,
+            } e2p_block_size_t;
+
+            /* Internal copy of the block size, synced from
+             * e2p_emu_xpi_attribute_config_t.block_size by
+             * e2p_emulation_xpi_register_param(). Do not set directly. */
+            extern e2p_block_size_t hpm_e2p_block_size;
+
+    - What "block_size" really means
+
+        ``block_size`` is the **logical block size** of the emulated EEPROM,
+        i.e. the smallest granularity the emulator tracks internally as
+        "this region of the eeprom was written". The HAL API still looks
+        byte-addressable to the caller (e.g.
+        ``hpm_eeprom_write_block(device, addr, 1, &byte)`` is legal for any
+        ``addr``), but internally any write inside a block performs a
+        read-modify-write of the full block plus a new info-descriptor entry.
+
+        The available values and their trade-offs:
+
+        .. list-table::
+           :widths: 18 70
+           :header-rows: 1
+
+           * - Value
+             - When to use it
+           * - ``E2P_BLOCK_SIZE_1`` (1 byte)
+             - True byte-addressable behaviour. Every single-byte write pays
+               one full info-descriptor flash write (16-byte ``e2p_block_t``
+               plus 1-byte payload). Use when the application must touch
+               scattered individual bytes and the eeprom traffic is light.
+           * - ``E2P_BLOCK_SIZE_8`` / ``E2P_BLOCK_SIZE_16``
+             - Coarse enough to amortise the per-entry info overhead across
+               a handful of bytes, fine enough for typical "a few config
+               bytes" workloads. Good general-purpose default.
+           * - ``E2P_BLOCK_SIZE_32`` / ``E2P_BLOCK_SIZE_64``
+             - Largest blocks. Fewer info writes per byte, lower flash wear,
+               and faster flush / GC, but any single-byte write still
+               rewrites the full block (32 or 64 bytes). Best when the
+               application tends to write settings in larger bursts.
+
+        .. note::
+           The eeprom capacity you can fit in the reserved flash area shrinks
+           as block size grows, because each entry costs
+           ``block_size + sizeof(e2p_block_t)`` (16-byte info header).
+           ``e2p_emulation_xpi_register_param()`` validates that the requested
+           ``eeprom_size`` fits; reduce ``eeprom_size`` or grow
+           ``sector_cnt`` if validation fails.
+
+        .. warning::
+           ``hpm_e2p_block_size`` is **component-internal**. Always configure
+           the block size through ``emu_config.block_size`` in
+           ``e2p_emu_xpi_attribute_config_t``; ``e2p_emulation_xpi_register_param()``
+           syncs it into ``hpm_e2p_block_size`` for the read/write paths.
+           Do not write ``hpm_e2p_block_size`` from application code.
 
     - SPI EEPROM Device Configuration
 
@@ -363,6 +436,18 @@ Macros, Enums, and Structures
                 void (*cs_control)(uint32_t pin, uint8_t state); / Function pointer for SPI CS pin control */
             } e2p_device_spi_host_config_t;
 
+            typedef struct {
+                uint32_t addr_bytes;   /* Number of address bytes (1/2/3) */
+                uint32_t page_size;    /* Page size in bytes */
+                uint32_t timeout;      /* Write cycle timeout in milliseconds */
+                uint32_t max_freq;     /* Maximum SPI clock in Hz */
+                uint8_t  borrow_bits;  /* Address borrow bits (see supported list) */
+            } e2p_device_spi_attribute_t;
+
+            /* ``E2P_NO_WRITE_IF_VALUE_MATCHES_EN`` (defined above, near the e2p emulation struct) controls
+             * the read-and-compare pre-check on this write path as well. Set
+             * it to 0 to skip the pre-check. */
+
     - I2C EEPROM Device Configuration
 
         .. code-block:: c
@@ -374,17 +459,20 @@ Macros, Enums, and Structures
             } e2p_device_i2c_host_config_t;
 
             typedef struct {
-                uint32_t dev_addr; /* EEPROM I2C device address /
-                uint32_t addr_bytes; / Number of address bytes /
-                uint32_t page_size; / Page size in bytes /
-                uint32_t timeout; / I2C operation timeout */
+                uint32_t dev_addr;     /* EEPROM I2C device address */
+                uint32_t addr_bytes;   /* Number of address bytes (1/2) */
+                uint32_t page_size;    /* Page size in bytes */
+                uint32_t timeout;      /* I2C operation timeout in milliseconds */
+                uint8_t  borrow_bits;  /* Address borrow bits (see supported list) */
             } e2p_device_i2c_attribute_t;
+
+            /* ``E2P_NO_WRITE_IF_VALUE_MATCHES_EN`` (see above) also controls the I2C write path. */
 
 API Usage Flow
 ---------------------
 
     - The typical workflow for using the EEPROM HAL is as follows:
-        .. code-block::
+        .. code-block:: text
 
                 Application Start
                         │
@@ -443,28 +531,33 @@ API Usage Flow
 
         For a detailed example, refer to unit_test/drivers/eeprom/e2p_emu/e2p_emu_test.c.
 
-            - Preparation: You need to know the base address of the flash memory to be used, the simulated EEPROM version number, the configuration header and options, the starting address of the simulated EEPROM data area, the size and number of erase cells, and other parameters.
+            - Preparation: You need to know the base address of the flash memory, the simulated EEPROM version number, the configuration header and options, the start sector and sector count of the emulation region, the requested eeprom capacity, and the logical block size.
 
             .. code-block:: c
 
-                e2p_emu_xpi_config_t emu_config = {
+                e2p_emu_xpi_host_config_t emu_host = {
+                    .base = BOARD_APP_XPI_NOR_XPI_BASE,
+                };
+
+                e2p_emu_xpi_attribute_config_t emu_config = {
                     .flash_base_addr = BOARD_FLASH_BASE_ADDRESS,
-                    .version = 0x4553,
-                    .opt_header = BOARD_APP_XPI_NOR_CFG_OPT_HDR,
-                    .opt0 = BOARD_APP_XPI_NOR_CFG_OPT_OPT0,
-                    .opt1 = BOARD_APP_XPI_NOR_CFG_OPT_OPT1,
-                    .start_addr = BOARD_APP_EEPROM_EMU_START_ADDR,
-                    .erase_size = BOARD_APP_EEPROM_EMU_ERASE_SIZE,
-                    .sector_cnt = BOARD_APP_EEPROM_EMU_SECTOR_COUNT,
+                    .version         = 0x4553,
+                    .opt_header      = BOARD_APP_XPI_NOR_CFG_OPT_HDR,
+                    .opt0            = BOARD_APP_XPI_NOR_CFG_OPT_OPT0,
+                    .opt1            = BOARD_APP_XPI_NOR_CFG_OPT_OPT1,
+                    .start_sector    = BOARD_APP_START_SECTOR,
+                    .sector_cnt      = BOARD_APP_SECTOR_CNT,
+                    .block_size      = E2P_BLOCK_SIZE_32,    /* logical block size, see enum e2p_block_size_t */
+                    .eeprom_size     = BOARD_APP_EEPROM_SIZE,
                 };
 
                 hpm_eeprom_device_t e2p_emu_temp = {
-                    .ptr = BOARD_APP_XPI_NOR_XPI_BASE,
-                    .flag = EEPROM_FLAG_EMULATION_XPI,
+                    .host   = &emu_host,
+                    .flag   = EEPROM_FLAG_EMULATION_XPI,
                     .config = &emu_config,
                 };
 
-                hpm_eeprom_register_emulation_xpi_param(&e2p_emu_temp);
+                e2p_emulation_xpi_register_param(&e2p_emu_temp);  /* validates & binds ops */
                 hpm_eeprom_register(&e2p_emu_temp, "e2p_emu");
 
     - Registering an SPI EEPROM Instance (AT25128)

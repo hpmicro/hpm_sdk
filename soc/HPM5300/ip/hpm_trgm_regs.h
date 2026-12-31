@@ -10,22 +10,22 @@
 #define HPM_TRGM_H
 
 typedef struct {
-    __RW uint32_t FILTCFG[28];                 /* 0x0 - 0x6C: Filter configure register */
-    __R  uint8_t  RESERVED0[144];              /* 0x70 - 0xFF: Reserved */
-    __RW uint32_t TRGOCFG[137];                /* 0x100 - 0x320: Trigger manager output configure register */
-    __R  uint8_t  RESERVED1[220];              /* 0x324 - 0x3FF: Reserved */
-    __RW uint32_t DMACFG[8];                   /* 0x400 - 0x41C: DMA request configure register */
-    __R  uint8_t  RESERVED2[224];              /* 0x420 - 0x4FF: Reserved */
-    __RW uint32_t GCR;                         /* 0x500: General Control Register */
-    __R  uint8_t  RESERVED3[12];               /* 0x504 - 0x50F: Reserved */
-    __RW uint32_t ADC_MATRIX_SEL;              /* 0x510: adc matrix select register */
-    __RW uint32_t DAC_MATRIX_SEL;              /* 0x514: dac matrix select register */
-    __RW uint32_t POS_MATRIX_SEL0;             /* 0x518: position matrix select register0 */
-    __RW uint32_t POS_MATRIX_SEL1;             /* 0x51C: position matrix select register1 */
-    __R  uint8_t  RESERVED4[224];              /* 0x520 - 0x5FF: Reserved */
-    __R  uint32_t TRGM_IN[4];                  /* 0x600 - 0x60C: trigmux input read register0 */
-    __R  uint8_t  RESERVED5[16];               /* 0x610 - 0x61F: Reserved */
-    __R  uint32_t TRGM_OUT[5];                 /* 0x620 - 0x630: trigmux output read register0 */
+    HPM_REG_RW uint32_t FILTCFG[28];                 /* 0x0 - 0x6C: Filter configure register */
+    HPM_REG_RO uint8_t  RESERVED0[144];              /* 0x70 - 0xFF: Reserved */
+    HPM_REG_RW uint32_t TRGOCFG[137];                /* 0x100 - 0x320: Trigger manager output configure register */
+    HPM_REG_RO uint8_t  RESERVED1[220];              /* 0x324 - 0x3FF: Reserved */
+    HPM_REG_RW uint32_t DMACFG[8];                   /* 0x400 - 0x41C: DMA request configure register */
+    HPM_REG_RO uint8_t  RESERVED2[224];              /* 0x420 - 0x4FF: Reserved */
+    HPM_REG_RW uint32_t GCR;                         /* 0x500: General Control Register */
+    HPM_REG_RO uint8_t  RESERVED3[12];               /* 0x504 - 0x50F: Reserved */
+    HPM_REG_RW uint32_t ADC_MATRIX_SEL;              /* 0x510: adc matrix select register */
+    HPM_REG_RW uint32_t DAC_MATRIX_SEL;              /* 0x514: dac matrix select register */
+    HPM_REG_RW uint32_t POS_MATRIX_SEL0;             /* 0x518: position matrix select register0 */
+    HPM_REG_RW uint32_t POS_MATRIX_SEL1;             /* 0x51C: position matrix select register1 */
+    HPM_REG_RO uint8_t  RESERVED4[224];              /* 0x520 - 0x5FF: Reserved */
+    HPM_REG_RO uint32_t TRGM_IN[4];                  /* 0x600 - 0x60C: trigmux input read register0 */
+    HPM_REG_RO uint8_t  RESERVED5[16];               /* 0x610 - 0x61F: Reserved */
+    HPM_REG_RO uint32_t TRGM_OUT[5];                 /* 0x620 - 0x630: trigmux output read register0 */
 } TRGM_Type;
 
 

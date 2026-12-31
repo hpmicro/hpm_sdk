@@ -22,7 +22,16 @@ void rt_console_config(void);
 #ifndef RT_HEAP_SIZE
 #define RT_HEAP_SIZE (16 * 1024)
 #endif
-static uint8_t rt_heap[RT_HEAP_SIZE];
+
+/*
+ * Keep the heap in the default BSS unless the application provides a
+ * placement attribute, for example ATTR_PLACE_AT_FAST_RAM_BSS.
+ */
+#ifndef RT_HEAP_SECTION
+#define RT_HEAP_SECTION
+#endif
+
+RT_HEAP_SECTION static uint8_t rt_heap[RT_HEAP_SIZE];
 #endif
 
 __attribute__((weak)) void rt_hw_board_init(void)

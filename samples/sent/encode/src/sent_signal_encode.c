@@ -63,6 +63,14 @@ int main(void)
     /* Alternatively, only the MOSI pin needs to be initialized for pinmux */
     board_init_spi_pins(TEST_SPI);
     dma_mgr_init();
+#if defined(SPI_SOC_SPI0_RX_DMA_REQUIRE_HDMA_CH0_WORKAROUND) && \
+    (SPI_SOC_SPI0_RX_DMA_REQUIRE_HDMA_CH0_WORKAROUND == 1)
+    if (dma_mgr_reserve_specified_resource(HPM_HDMA, 0) != status_success) {
+        printf("Failed to reserve HDMA channel 0 for SPI0 RX\n");
+        while (1) {
+        }
+    }
+#endif
     hpm_spi_get_default_init_config(&init_config);
     init_config.mode = spi_master_mode;
     init_config.clk_phase = spi_sclk_sampling_odd_clk_edges;

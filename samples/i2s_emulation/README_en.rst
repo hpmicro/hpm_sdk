@@ -18,7 +18,7 @@ Tips
 Notice
 ------
 
-- Due to the requirement for long data transfers in this example, it is currently supported **only on the hpm5300 series**.
+- This example requires SPI long-transfer support (``ip_feature_spi_new_trans_count``) and the corresponding board-level GPTMR, SPI and codec configuration. Refer to the selected board's pin description for wiring.
 
 dependent components
 --------------------
@@ -53,7 +53,7 @@ Board Setting
 
     - LRCK(GPTMR) <--> (FSA)LRC(WM8978)
 
-    - BLCK(GPTMR) <--> SCLK(SPI) <--> SCK(WM8978)
+    - BCLK(GPTMR) <--> SCLK(SPI) <--> SCK(WM8978)
 
     - MISO(SPI)   <--> (DAT)DACDATA(WM8978)
 
@@ -89,7 +89,7 @@ Run steps
 
 .. code-block:: console
 
-   record_start enter....
+   record start enter....
    recording size overflow, stopping and exiting now...
 
 

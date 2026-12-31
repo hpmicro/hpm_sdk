@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 HPMicro
+ * Copyright (c) 2021-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -997,6 +997,56 @@ static inline void sdxc_set_post_change_delay(SDXC_Type *base, uint8_t delay_cnt
 {
     base->AUTO_TUNING_CTRL = (base->AUTO_TUNING_CTRL & ~SDXC_AUTO_TUNING_CTRL_POST_CHANGE_DLY_MASK) \
  | SDXC_AUTO_TUNING_CTRL_POST_CHANGE_DLY_SET(delay_cnt - 1U);
+}
+
+/**
+ * @brief Set the delay cycles before the phase switching during tuning
+ *
+ * @param [in] base SDXC base address
+ * @param [in] delay_cnt Delay cycles (1..4)
+ */
+static inline void sdxc_set_pre_change_delay(SDXC_Type *base, uint8_t delay_cnt)
+{
+    base->AUTO_TUNING_CTRL = (base->AUTO_TUNING_CTRL & ~SDXC_AUTO_TUNING_CTRL_PRE_CHANGE_DLY_MASK) \
+ | SDXC_AUTO_TUNING_CTRL_PRE_CHANGE_DLY_SET(delay_cnt - 1U);
+}
+
+/**
+ * @brief Set the drift monitor window edges as offsets from the tuning
+ * calculated center phase
+ *
+ * Value 0 uses the tuning calculated edges. On HPM6800 the calculated
+ * edges are unreliable at clock frequencies derived with odd dividers
+ * (e.g. 133MHz from pll/5), causing unstable HS200/SDR104 operation.
+ * Values 1..12 (center +/- (edge + 1) stages) are measured robust;
+ * values where [2 * (edge + 1)] exceeds the total delay line taps are
+ * invalid.
+ *
+ * @param [in] base SDXC base address
+ * @param [in] edge Window edge offset (0..15)
+ */
+static inline void sdxc_set_win_edge_sel(SDXC_Type *base, uint8_t edge)
+{
+    base->AUTO_TUNING_CTRL = (base->AUTO_TUNING_CTRL & ~SDXC_AUTO_TUNING_CTRL_WIN_EDGE_SEL_MASK) | \
+                             SDXC_AUTO_TUNING_CTRL_WIN_EDGE_SEL_SET(edge);
+}
+
+/**
+ * @brief Enable/disable the tuning framing error debug reporting
+ *
+ * Per the controller specification this is a debug feature; the default
+ * operating mode is disabled.
+ *
+ * @param [in] base SDXC base address
+ * @param [in] enable Flag to enable/disable debug error reporting
+ */
+static inline void sdxc_enable_swin_threshold(SDXC_Type *base, bool enable)
+{
+    if (enable) {
+        base->AUTO_TUNING_CTRL |= SDXC_AUTO_TUNING_CTRL_SWIN_TH_EN_MASK;
+    } else {
+        base->AUTO_TUNING_CTRL &= ~SDXC_AUTO_TUNING_CTRL_SWIN_TH_EN_MASK;
+    }
 }
 
 /**

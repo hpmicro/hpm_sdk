@@ -1,4 +1,4 @@
-# Copyright (c) 2025 HPMicro
+# Copyright (c) 2025-2026 HPMicro
 # SPDX-License-Identifier: BSD-3-Clause
 
 cmake_minimum_required(VERSION 3.13)
@@ -6,8 +6,7 @@ cmake_minimum_required(VERSION 3.13)
 set(CONFIG_ECLIPSE_THREADX 1)
 set(CONFIG_ECLIPSE_THREADX_NETXDUO 1)
 
-# Select the phy on the board
-set(CONFIG_ENET_PHY 1)
+set(CONFIG_HPM_ENET_PHY 1)
 set(APP_USE_ENET_PORT_COUNT 2)
 
 if("${HPM_BUILD_TYPE}" STREQUAL "")

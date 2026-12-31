@@ -38,33 +38,24 @@ def check_ip_dependency(sdk_base, soc_name, app_dependency):
     ip_list = get_board_info.get_soc_ip_list(soc_series, soc_name)
 
     feature_list = get_soc_ip_feature_list(sdk_base, soc_series, soc_name)
-    for d in app_dependency:
-        if not re.match('ip_feature_', d):
-            # process OR logic
-            if '||' in d:
-                or_list = d.split('||')
-                found = False
-                for d in or_list:
-                    item = d.strip()
-                    if item in board_cap.split(get_board_info.BOARD_FEATURE_DELIM):
-                        found = True
-                        break
-                    if len(ip_list) > 0:
-                        if item in ip_list:
-                            found = True
-                            break
-                    if re.match('ip_feature_', item):
-                        if ("HPM_%s" % item).upper() in feature_list:
-                            found = True
-                            break
-                if not found:
-                    return False
+    board_features = board_cap.split(get_board_info.BOARD_FEATURE_DELIM)
+    for dependency in app_dependency:
+        found = False
+        for term in dependency.split('||'):
+            item = term.strip()
+            negated = item.startswith('!ip_feature_')
+            if negated:
+                item = item[1:]
+            if item.startswith('ip_feature_'):
+                present = ("HPM_%s" % item).upper() in feature_list
+                matches = present != negated
             else:
-                if not d.strip() in board_cap.split(get_board_info.BOARD_FEATURE_DELIM) and not d.strip() in ip_list:
-                    return False
-        else:
-            if not ("HPM_%s" % d).upper() in feature_list:
-                return False
+                matches = item in board_features or item in ip_list
+            if matches:
+                found = True
+                break
+        if not found:
+            return False
     return True
 
 
@@ -83,7 +74,7 @@ if __name__ == "__main__":
     if is_sdk_sample(sdk_base, os.path.dirname(app_path)):
         try:
             app_name = os.path.dirname(os.path.relpath(app_path, sdk_base))
-            if app_name in board_excluded_samples:
+            if app_name in board_excluded_samples.split(get_board_info.BOARD_FEATURE_DELIM):
                 sys.exit(1)
         except Exception:
             # if application is not on the same drive with sdk_base, skip checking

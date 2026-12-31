@@ -160,8 +160,8 @@ Pin Description
 
      * - Function
        - Position
-     * - ADC0.INA8
-       - P2[11]
+     * - ADC0.INA12
+       - J4[6]
 
 - DAC Pin:
 

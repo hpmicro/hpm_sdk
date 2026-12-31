@@ -11,52 +11,52 @@
 
 typedef struct {
     struct {
-        __RW uint32_t MODE;                    /* 0x0:  mode ctrl */
-        __RW uint32_t ADC_EXPECT;              /* 0x4:  adc expect */
-        __RW uint32_t ADC_CHAN;                /* 0x8:  adc used channel */
-        __RW uint32_t ADC_OFFSET;              /* 0xC:  adc used offset */
-        __RW uint32_t EADC_LOWTH;              /* 0x10:  eadc_lowth value used in error adc cofficient selection */
-        __RW uint32_t EADC_HIGHTH;             /* 0x14:  eadc_highth value used in error adc cofficient selection */
-        __RW uint32_t EADC_MIDLOWTH;           /* 0x18:  eadc_midlowth value used in error adc cofficient selection */
-        __RW uint32_t EADC_MIDHIGHTH;          /* 0x1C:  eadc_midhighth value used in error adc cofficient selection */
-        __RW uint32_t P2Z2_CLAMP_LO;           /* 0x20:  2p2z output clamp low threshold */
-        __RW uint32_t P2Z2_CLAMP_HI;           /* 0x24:  2p2z output clamp high threshold */
-        __RW uint32_t P3Z3_CLAMP_LO;           /* 0x28:  3p3z output clamp low threshold */
-        __RW uint32_t P3Z3_CLAMP_HI;           /* 0x2C:  3p3z output clamp high threshold */
-        __R  uint8_t  RESERVED0[16];           /* 0x30 - 0x3F: Reserved */
+        HPM_REG_RW uint32_t MODE;                    /* 0x0:  mode ctrl */
+        HPM_REG_RW uint32_t ADC_EXPECT;              /* 0x4:  adc expect */
+        HPM_REG_RW uint32_t ADC_CHAN;                /* 0x8:  adc used channel */
+        HPM_REG_RW uint32_t ADC_OFFSET;              /* 0xC:  adc used offset */
+        HPM_REG_RW uint32_t EADC_LOWTH;              /* 0x10:  eadc_lowth value used in error adc cofficient selection */
+        HPM_REG_RW uint32_t EADC_HIGHTH;             /* 0x14:  eadc_highth value used in error adc cofficient selection */
+        HPM_REG_RW uint32_t EADC_MIDLOWTH;           /* 0x18:  eadc_midlowth value used in error adc cofficient selection */
+        HPM_REG_RW uint32_t EADC_MIDHIGHTH;          /* 0x1C:  eadc_midhighth value used in error adc cofficient selection */
+        HPM_REG_RW uint32_t P2Z2_CLAMP_LO;           /* 0x20:  2p2z output clamp low threshold */
+        HPM_REG_RW uint32_t P2Z2_CLAMP_HI;           /* 0x24:  2p2z output clamp high threshold */
+        HPM_REG_RW uint32_t P3Z3_CLAMP_LO;           /* 0x28:  3p3z output clamp low threshold */
+        HPM_REG_RW uint32_t P3Z3_CLAMP_HI;           /* 0x2C:  3p3z output clamp high threshold */
+        HPM_REG_RO uint8_t  RESERVED0[16];           /* 0x30 - 0x3F: Reserved */
         struct {
-            __RW uint32_t COEFF_B0;            /* 0x40:  zone  b0 */
-            __RW uint32_t COEFF_B1;            /* 0x44:  zone  b1 */
-            __RW uint32_t COEFF_B2;            /* 0x48:  zone  b2 */
-            __RW uint32_t COEFF_B3;            /* 0x4C:  zone  b3 */
-            __RW uint32_t COEFF_A0;            /* 0x50:  zone  a0 */
-            __RW uint32_t COEFF_A1;            /* 0x54:  zone  a1 */
-            __RW uint32_t COEFF_A2;            /* 0x58:  zone  a2 */
-            __RW uint32_t COEFF_KS;            /* 0x5C:  zone  kscaling */
+            HPM_REG_RW uint32_t COEFF_B0;            /* 0x40:  zone  b0 */
+            HPM_REG_RW uint32_t COEFF_B1;            /* 0x44:  zone  b1 */
+            HPM_REG_RW uint32_t COEFF_B2;            /* 0x48:  zone  b2 */
+            HPM_REG_RW uint32_t COEFF_B3;            /* 0x4C:  zone  b3 */
+            HPM_REG_RW uint32_t COEFF_A0;            /* 0x50:  zone  a0 */
+            HPM_REG_RW uint32_t COEFF_A1;            /* 0x54:  zone  a1 */
+            HPM_REG_RW uint32_t COEFF_A2;            /* 0x58:  zone  a2 */
+            HPM_REG_RW uint32_t COEFF_KS;            /* 0x5C:  zone  kscaling */
         } COEFF[3];
-        __RW uint32_t PWM_PERIOD;              /* 0xA0:  pwm_period */
-        __R  uint32_t OUTPUT_VALUE;            /* 0xA4:  output value */
-        __R  uint32_t TIMESTAMP;               /* 0xA8:  adc timestamp used */
-        __RW uint32_t EADC_CURR;               /* 0xAC:  error adc latest value */
-        __RW uint32_t EADC_PRE0;               /* 0xB0:  error adc previous0 value */
-        __RW uint32_t EADC_PRE1;               /* 0xB4:  error adc previous1 value */
-        __RW uint32_t P2Z2_CURR;               /* 0xB8:  2p2z latest value */
-        __RW uint32_t P2Z2_PRE0;               /* 0xBC:  2p2z previous0 value */
-        __R  uint8_t  RESERVED1[4];            /* 0xC0 - 0xC3: Reserved */
-        __RW uint32_t P3Z3_CURR;               /* 0xC4:  3p3z latest value */
-        __R  uint8_t  RESERVED2[4];            /* 0xC8 - 0xCB: Reserved */
-        __RW uint32_t P3Z3_FORBID_LO;          /* 0xCC:  3p3z output forbid low threshold */
-        __RW uint32_t P3Z3_FORBID_MD;          /* 0xD0:  3p3z output forbid middle threshold */
-        __RW uint32_t P3Z3_FORBID_HI;          /* 0xD4:  3p3z output forbid high threshold */
-        __RW uint32_t LIND;                    /* 0xD8:  inductance used in decoupling */
-        __RW uint32_t KE;                      /* 0xDC:  Ke used in decoupling */
-        __RW uint32_t ADC_SW;                  /* 0xE0:  adc software inject value */
-        __RW uint32_t SPEED_SW;                /* 0xE4:  speed software inject value */
-        __RW uint32_t DECOUPLE_SCALING;        /* 0xE8:  decoupling scaling ratio */
-        __R  uint8_t  RESERVED3[16];           /* 0xEC - 0xFB: Reserved */
-        __W  uint32_t STATUS;                  /* 0xFC:  irq_status */
+        HPM_REG_RW uint32_t PWM_PERIOD;              /* 0xA0:  pwm_period */
+        HPM_REG_RO uint32_t OUTPUT_VALUE;            /* 0xA4:  output value */
+        HPM_REG_RO uint32_t TIMESTAMP;               /* 0xA8:  adc timestamp used */
+        HPM_REG_RW uint32_t EADC_CURR;               /* 0xAC:  error adc latest value */
+        HPM_REG_RW uint32_t EADC_PRE0;               /* 0xB0:  error adc previous0 value */
+        HPM_REG_RW uint32_t EADC_PRE1;               /* 0xB4:  error adc previous1 value */
+        HPM_REG_RW uint32_t P2Z2_CURR;               /* 0xB8:  2p2z latest value */
+        HPM_REG_RW uint32_t P2Z2_PRE0;               /* 0xBC:  2p2z previous0 value */
+        HPM_REG_RO uint8_t  RESERVED1[4];            /* 0xC0 - 0xC3: Reserved */
+        HPM_REG_RW uint32_t P3Z3_CURR;               /* 0xC4:  3p3z latest value */
+        HPM_REG_RO uint8_t  RESERVED2[4];            /* 0xC8 - 0xCB: Reserved */
+        HPM_REG_RW uint32_t P3Z3_FORBID_LO;          /* 0xCC:  3p3z output forbid low threshold */
+        HPM_REG_RW uint32_t P3Z3_FORBID_MD;          /* 0xD0:  3p3z output forbid middle threshold */
+        HPM_REG_RW uint32_t P3Z3_FORBID_HI;          /* 0xD4:  3p3z output forbid high threshold */
+        HPM_REG_RW uint32_t LIND;                    /* 0xD8:  inductance used in decoupling */
+        HPM_REG_RW uint32_t KE;                      /* 0xDC:  Ke used in decoupling */
+        HPM_REG_RW uint32_t ADC_SW;                  /* 0xE0:  adc software inject value */
+        HPM_REG_RW uint32_t SPEED_SW;                /* 0xE4:  speed software inject value */
+        HPM_REG_RW uint32_t DECOUPLE_SCALING;        /* 0xE8:  decoupling scaling ratio */
+        HPM_REG_RO uint8_t  RESERVED3[16];           /* 0xEC - 0xFB: Reserved */
+        HPM_REG_WO uint32_t STATUS;                  /* 0xFC:  irq_status */
     } VDVQ_CHAN[2];
-    __W  uint32_t DQ_ADC_SW_READY;             /* 0x200: enable d/q chan software inject adc value */
+    HPM_REG_WO uint32_t DQ_ADC_SW_READY;             /* 0x200: enable d/q chan software inject adc value */
 } CLC_Type;
 
 

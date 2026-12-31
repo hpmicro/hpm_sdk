@@ -11,7 +11,7 @@ SMIX example project demonstrates the mixing function of audio stream. In the ex
 Project Configuration
 ---------------------
 
-- In the file `CMakeLists.txt`, set a matched audio codec type according to the development board schematic，e.g. "set(CONFIG_CODEC "wm8960")"
+- In the file `CMakeLists.txt`, set a matched audio codec type according to the development board schematic, e.g. "set(CONFIG_CODEC "wm8960")"
 
 Board Setting
 -------------

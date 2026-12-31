@@ -1,4 +1,4 @@
-# Copyright (c) 2021 HPMicro
+# Copyright (c) 2021-2026 HPMicro
 # SPDX-License-Identifier: BSD-3-Clause
 
 import pywinusb.hid as hid
@@ -10,7 +10,7 @@ import operator
 # VID and PID customization changes here...
 
 VID = 0x34B7
-PID = 0xFFFF
+PID = 0x2000
 
 # Send buffer
 buffer = [0xff]*64

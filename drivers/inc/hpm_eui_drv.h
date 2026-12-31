@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 HPMicro
+ * Copyright (c) 2024-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -200,6 +200,22 @@ static inline void eui_clear_intput_data(EUI_Type *eui)
 {
     eui->CTRL |= EUI_CTRL_CLR_DATA_IN_MASK;
 }
+
+#if defined(HPM_IP_FEATURE_EUI_HAS_PRD_CNT) && HPM_IP_FEATURE_EUI_HAS_PRD_CNT
+/**
+ * @brief set current count
+ *
+ * Set the counter when reducing a display period below the current count to avoid
+ * waiting for the counter to wrap around.
+ *
+ * @param[in] eui EUI base address
+ * @param[in] count 12-bit current count, range 0 to 0xFFF
+ */
+static inline void eui_set_current_count(EUI_Type *eui, uint16_t count)
+{
+    eui->PRD_CNT = EUI_PRD_CNT_PRD_CNT_SET(count);
+}
+#endif
 
 /**
  * @brief set data polarity and scan polarity

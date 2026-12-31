@@ -720,6 +720,7 @@ RAD_TO_DEG_DBL: .float 57.29578
 INT_TO_DEG_DBL: .float 5965232.0
 
 .section .fast, "ax"
+.align 2
 .extern TFA_BASE_ADDR
 
 .macro common
@@ -742,6 +743,7 @@ INT_TO_DEG_DBL: .float 5965232.0
  *
  */
     .global hpm_tfa_inv_f32
+    .type hpm_tfa_inv_f32, @function
 hpm_tfa_inv_f32:
     la a0, TFA_BASE_ADDR
 loopinv:
@@ -759,6 +761,7 @@ loopinv:
  *
  */
     .global hpm_tfa_sqrt_f32
+    .type hpm_tfa_sqrt_f32, @function
 hpm_tfa_sqrt_f32:
     la a0, TFA_BASE_ADDR
     addi a0, a0, 32
@@ -777,6 +780,7 @@ loopsqrt:
  *
  */
     .global hpm_tfa_sin_f32
+    .type hpm_tfa_sin_f32, @function
 hpm_tfa_sin_f32:
     la a0, TFA_BASE_ADDR
     addi a0, a0, 64
@@ -795,6 +799,7 @@ loopsin:
  *
  */
     .global hpm_tfa_cos_f32
+    .type hpm_tfa_cos_f32, @function
 hpm_tfa_cos_f32:
     la a0, TFA_BASE_ADDR
     addi a0, a0, 96
@@ -813,6 +818,7 @@ loopcos:
  *
  */
     .global hpm_tfa_power2_f32
+    .type hpm_tfa_power2_f32, @function
 hpm_tfa_power2_f32:
     la a0, TFA_BASE_ADDR
     addi a0, a0, 128
@@ -831,6 +837,7 @@ looppow:
  *
  */
     .global hpm_tfa_log2_f32
+    .type hpm_tfa_log2_f32, @function
 hpm_tfa_log2_f32:
     la a0, TFA_BASE_ADDR
     addi a0, a0, 160
@@ -849,6 +856,7 @@ looplog:
  *
  */
     .global hpm_tfa_atan_f32
+    .type hpm_tfa_atan_f32, @function
 hpm_tfa_atan_f32:
     la a0, TFA_BASE_ADDR
     addi a0, a0, 192
@@ -860,13 +868,14 @@ loopatan:
     ret
 
 /**
- * @brief INVSQRT value calculation.
+ * @brief INVSQRT value calculation
  * @param[in]       src   input value
  *
  * @return Invsqrt value
  *
  */
     .global hpm_tfa_invsqrt_f32
+    .type hpm_tfa_invsqrt_f32, @function
 hpm_tfa_invsqrt_f32:
     la a0, TFA_BASE_ADDR
     addi a0, a0, 224
@@ -886,11 +895,14 @@ loopinvsqrt:
  *
  */
     .global hpm_tfa_atanpu2_f32
+    .type hpm_tfa_atanpu2_f32, @function
 hpm_tfa_atanpu2_f32:
     la t5, TFA_BASE_ADDR
     addi t5, t5, 256
     mv a2, ra
+    fmv.s ft10, fa0
 loopatanpu2:
+    fmv.s fa0, ft10
     fsw fa1, 0(t5)
     fsw fa0, 4(t5)
     flw ft7, 8(t5)
@@ -914,6 +926,7 @@ loopatanpu2:
  *
  */
     .global hpm_tfa_cordic_f32
+    .type hpm_tfa_cordic_f32, @function
 hpm_tfa_cordic_f32:
     la t0, TFA_BASE_ADDR
     addi t0, t0, 288
@@ -929,10 +942,14 @@ loopcordicf32:
     sw t1, 0x18(t0)
     sw a0, 0(t0)
     sw a1, 4(t0)
+waitcordicf32:
+    lw t1, 24(t0)
+    andi t1, t1, 8
+    beqz t1, waitcordicf32
     lw a6, 8(t0)
     lw a7, 12(t0)
     fcvt.s.w fa0, a6
-    fcvt.s.w fa1, a7
+    fcvt.s.wu fa1, a7
     fdiv.s fa0, fa0, ft0
     tfa_irq_nest_protect t0, loopcordicf32
     sw x0, 28(t0)
@@ -949,33 +966,38 @@ loopcordicf32:
  *
  */
     .global hpm_tfa_cordic_f16
+    .type hpm_tfa_cordic_f16, @function
 hpm_tfa_cordic_f16:
-    la t0, TFA_BASE_ADDR
-    addi t0, t0, 288
-    la t6, INT_TO_DEG_DBL
-    flw ft0, 0(t6)
-    mv a5, ra
+    la t3, TFA_BASE_ADDR
+    addi t3, t3, 320
+    la t4, INT_TO_DEG_DBL
+    flw ft1, 0(t4)
+    mv a3, ra
 loopcordicf16:
-    lw    t1, 0x18(t0)
+    lw    t1, 0x18(t3)
     li    t2, 0xFFFF07FF
     and   t1, t1, t2
-    li    t3, 0x8000
-    or    t1, t1, t3
-    sw    t1, 0x18(t0)
+    li    t4, 0x8000
+    or    t1, t1, t4
+    sw    t1, 0x18(t3)
     li t2, 0xFFFF
-    and a0, a0, t2
-    slli t1, a1, 16
-    or t1, t1, a0
-    sw t1, 4(t0)
-    lw a6, 8(t0)
-    lw a7, 12(t0)
+    and t1, a0, t2
+    slli t2, a1, 16
+    or t1, t1, t2
+    sw t1, 4(t3)
+waitcordicf16:
+    lw t1, 24(t3)
+    andi t1, t1, 8
+    beqz t1, waitcordicf16
+    lw a6, 8(t3)
+    lw a7, 12(t3)
     srli a7, a7, 16
     fcvt.s.w fa0, a6
     fcvt.s.w fa1, a7
-    fdiv.s fa0, fa0, ft0
-    tfa_irq_nest_protect t0, loopcordicf16
-    sw x0, 28(t0)
-    mv ra, a5
+    fdiv.s fa0, fa0, ft1
+    tfa_irq_nest_protect t3, loopcordicf16
+    sw x0, 28(t3)
+    mv ra, a3
     ret
 
 #else
@@ -986,6 +1008,7 @@ RAD_TO_DEG_DBL: .float 57.29578
 INT_TO_DEG_DBL: .float 5965232.0
 
 .section .fast, "ax"
+.align 2
 .extern TFA_BASE_ADDR
 
 .macro common
@@ -1016,6 +1039,7 @@ INT_TO_DEG_DBL: .float 5965232.0
  *
  */
     .global hpm_tfa_inv_f32
+    .type hpm_tfa_inv_f32, @function
 hpm_tfa_inv_f32:
     addi sp, sp, -20
     sw ra, 16(sp)
@@ -1039,6 +1063,7 @@ loopinv:
  *
  */
     .global hpm_tfa_sqrt_f32
+    .type hpm_tfa_sqrt_f32, @function
 hpm_tfa_sqrt_f32:
     addi sp, sp, -20
     sw ra, 16(sp)
@@ -1063,6 +1088,7 @@ loopsqrt:
  *
  */
     .global hpm_tfa_sin_f32
+    .type hpm_tfa_sin_f32, @function
 hpm_tfa_sin_f32:
     addi sp, sp, -20
     sw ra, 16(sp)
@@ -1087,6 +1113,7 @@ loopsin:
  *
  */
     .global hpm_tfa_cos_f32
+    .type hpm_tfa_cos_f32, @function
 hpm_tfa_cos_f32:
     addi sp, sp, -20
     sw ra, 16(sp)
@@ -1111,6 +1138,7 @@ loopcos:
  *
  */
     .global hpm_tfa_power2_f32
+    .type hpm_tfa_power2_f32, @function
 hpm_tfa_power2_f32:
     addi sp, sp, -20
     sw ra, 16(sp)
@@ -1135,6 +1163,7 @@ looppow:
  *
  */
     .global hpm_tfa_log2_f32
+    .type hpm_tfa_log2_f32, @function
 hpm_tfa_log2_f32:
     addi sp, sp, -20
     sw ra, 16(sp)
@@ -1159,6 +1188,7 @@ looplog:
  *
  */
     .global hpm_tfa_atan_f32
+    .type hpm_tfa_atan_f32, @function
 hpm_tfa_atan_f32:
     addi sp, sp, -20
     sw ra, 16(sp)
@@ -1183,6 +1213,7 @@ loopatan:
  *
  */
     .global hpm_tfa_invsqrt_f32
+    .type hpm_tfa_invsqrt_f32, @function
 hpm_tfa_invsqrt_f32:
     addi sp, sp, -20
     sw ra, 16(sp)
@@ -1208,6 +1239,7 @@ loopinvsqrt:
  *
  */
     .global hpm_tfa_atanpu2_f32
+    .type hpm_tfa_atanpu2_f32, @function
 hpm_tfa_atanpu2_f32:
     addi sp, sp, -32
     sw ra, 28(sp)
@@ -1254,6 +1286,7 @@ loopatanpu2:
  *
  */
     .global hpm_tfa_cordic_f32
+    .type hpm_tfa_cordic_f32, @function
 hpm_tfa_cordic_f32:
     addi sp, sp, -20
     sw ra, 12(sp)
@@ -1306,6 +1339,7 @@ loopcordicf32:
  *
  */
     .global hpm_tfa_cordic_f16
+    .type hpm_tfa_cordic_f16, @function
 hpm_tfa_cordic_f16:
     addi sp, sp, -20
     sw ra, 12(sp)
@@ -1351,5 +1385,3 @@ loopcordicf16:
     ret
 #endif  /* #ifdef __riscv_flen */
 #endif  /* #else - IAR vs GCC */
-
-

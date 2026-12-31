@@ -8,7 +8,7 @@ Overview
 
 The spi_master_trans_large_amount_of_data shows SPI master use hpm_spi component to transmit a large amount of data at one transmission.
 In this example, SPI master transfers data on full duplex way(if the data count more than the maximum value of data transmitted at one transmission of SPI,
-hpm_spi component will use chianed dma descriptors to link SPI transmission). For SPI master duplex mode, MOSI and MISO can be connected for loopback test.
+hpm_spi component will use chained DMA descriptors to link SPI transmission). For SPI master duplex mode, MOSI and MISO can be connected for loopback test.
 
 Tips
 --------

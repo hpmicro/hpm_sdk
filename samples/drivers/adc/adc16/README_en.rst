@@ -17,9 +17,9 @@ Notes:
 Board Setting
 -------------
 
-- Input voltage at the specified pin. （Please refer to   :ref:`Pin Description <board_resource>` ）
+- Input voltage at the specified pin. (Please refer to   :ref:`Pin Description <board_resource>` )
 
-- If necessary, connect a jumper for VREF pin according to the HW design. （Please refer to   :ref:`Pin Description <board_resource>` ）
+- If necessary, connect a jumper for VREF pin according to the HW design. (Please refer to   :ref:`Pin Description <board_resource>` )
 
 Note:  The input voltage range at ADC input pins: 0~VREFH
 
@@ -54,20 +54,16 @@ Running the example
      Oneshot Mode - ADC3 [channel 2] - Result: 0xfff4
      Oneshot Mode - ADC3 [channel 2] - Result: 0xffff
 
-
-
   - Period mode
 
 
     .. code-block:: console
 
      Please enter one of ADC conversion modes above (e.g. 1 or 2 ...): 2
-     ADC16 period: target=500000000 ns, actual=500695040 ns (prescale=17 prd=191)
+     ADC16 period: target=500000000 ns, actual=500695040 ns (prescale=19 prd=190)
      Period Mode - ADC3 [channel 2] - Result: 0xfff3
      Period Mode - ADC3 [channel 2] - Result: 0xfff5
      Period Mode - ADC3 [channel 2] - Result: 0xfff7
-
-
 
   - Sequence mode
 
@@ -79,8 +75,6 @@ Running the example
      Sequence Mode - ADC3 - Cycle Bit: 00 - Sequence Number:00 - ADC Channel: 02 - Result: 0xffd9
      Sequence Mode - ADC3 - Cycle Bit: 01 - Sequence Number:00 - ADC Channel: 02 - Result: 0xffff
 
-
-
   - Preemption mode
 
 
@@ -90,8 +84,6 @@ Running the example
      Preemption Mode - ADC3 - Trigger Channel: 00 - Cycle Bit: 01 - Sequence Number: 00 - ADC Channel: 02 - Result: 0xffff
      Preemption Mode - ADC3 - Trigger Channel: 00 - Cycle Bit: 01 - Sequence Number: 00 - ADC Channel: 02 - Result: 0xffff
      Preemption Mode - ADC3 - Trigger Channel: 00 - Cycle Bit: 01 - Sequence Number: 00 - ADC Channel: 02 - Result: 0xffff
-
-
 
 Note
 ----

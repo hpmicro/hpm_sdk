@@ -55,6 +55,7 @@
 #define IRQn_TRGM_1                    42      /* TRGM[1] IRQ */
 #define IRQn_USB0                      43      /* USB0 IRQ */
 #define IRQn_XPI0                      44      /* XPI0 IRQ */
+#define IRQn_DHC                       46      /* DHC IRQ */
 #define IRQn_HDMA1                     47      /* HDMA1 IRQ */
 #define IRQn_PGPIO                     48      /* PGPIO IRQ */
 #define IRQn_PEWDG                     49      /* PEWDG IRQ */

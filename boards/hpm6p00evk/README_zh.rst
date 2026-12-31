@@ -480,6 +480,36 @@ HPM6P00EVK为HPM6P00系列MCU的评估板，提供了一系列接口，包括ADC
      * - PLB.Filter_OUT
        - J4[11]
 
+- PLB CS/READY WAIT引脚
+
+  该组引脚供PLB CS/READY WAIT例程使用，复用在电机控制接口J4上。
+
+  .. list-table::
+     :header-rows: 1
+
+     * - 功能
+       - 信号
+       - 引脚
+       - 位置
+       - TRGMUX
+     * - PLB.CS_IN
+       - PWM.WH / PWM1.P4
+       - PD12
+       - J4[11]
+       - HPM_TRGM0_INPUT_SRC_TRGM0_P12
+     * - PLB.READY_IN
+       - PWM.VH / PWM1.P2
+       - PD10
+       - J4[9]
+       - HPM_TRGM0_INPUT_SRC_TRGM0_P10
+     * - PLB.WAIT_OUT
+       - PWM.UH / PWM1.P0
+       - PD08
+       - J4[7]
+       - HPM_TRGM0_OUTPUT_SRC_TRGM0_P08
+
+  请将PWM/RDC功能选择跳帽（J20）置于PWM侧，使J4[7]为PWM.UH功能。
+
 - LOBS 触发信号
 
   .. list-table::

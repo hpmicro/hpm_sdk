@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 HPMicro
+ * Copyright (c) 2024-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -13,22 +13,32 @@ static err_t tcpecho_recv(void *arg, struct tcp_pcb *tpcb, struct pbuf *p, err_t
 {
     struct pbuf *q;
     err_t write_err;
+    u16_t copied;
 
     (void)arg;
 
     if (p != NULL) {
-        tcp_recved(tpcb, p->tot_len);
+        if (tcp_sndbuf(tpcb) < p->tot_len) {
+            return ERR_MEM;
+        }
+        copied = 0;
+        write_err = ERR_OK;
         /* Echo each pbuf segment when RX used a chain (eth_len > PBUF_POOL_BUFSIZE). */
         for (q = p; q != NULL; q = q->next) {
             write_err = tcp_write(tpcb, q->payload, q->len, TCP_WRITE_FLAG_COPY);
             if (write_err != ERR_OK) {
-                pbuf_free(p);
-                return write_err;
+                break;
             }
             memset(q->payload, 0, q->len);
+            copied = (u16_t)(copied + q->len);
         }
+        if (copied == 0) {
+            return write_err;
+        }
+        tcp_recved(tpcb, p->tot_len);
         pbuf_free(p);
-        return tcp_output(tpcb);
+        tcp_output(tpcb);
+        return ERR_OK;
     } else if (err == ERR_OK) {
         return tcp_close(tpcb);
     }

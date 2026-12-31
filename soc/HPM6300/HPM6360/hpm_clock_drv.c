@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 HPMicro
+ * Copyright (c) 2021-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -9,6 +9,7 @@
 #include "hpm_soc.h"
 #include "hpm_common.h"
 #include "hpm_pllctlv2_drv.h"
+#include "hpm_wdg_drv.h"
 /***********************************************************************************************************************
  * Definitions
  **********************************************************************************************************************/
@@ -277,11 +278,11 @@ static uint32_t get_frequency_for_wdg(uint32_t instance)
     uint32_t freq_in_hz;
     /* EXT clock is chosen */
     if (WDG_CTRL_CLKSEL_GET(s_wdgs[instance]->CTRL) == 0) {
-        freq_in_hz = get_frequency_for_ahb();
+        freq_in_hz = FREQ_32KHz;
     }
         /* PCLK is chosen */
     else {
-        freq_in_hz = FREQ_32KHz;
+        freq_in_hz = get_frequency_for_ahb();
     }
 
     return freq_in_hz;
@@ -507,21 +508,23 @@ hpm_stat_t clock_set_i2s_source(clock_name_t clock_name, clk_src_t src)
 
 hpm_stat_t clock_set_wdg_source(clock_name_t clock_name, clk_src_t src)
 {
-    uint32_t clk_src_grp = GET_CLK_SRC_GROUP(clock_name);
+    uint32_t clk_src_grp = GET_CLK_SRC_GROUP_FROM_NAME(clock_name);
     if ((clk_src_grp != CLK_SRC_GROUP_WDG) && (clk_src_grp != CLK_SRC_GROUP_PWDG)) {
         return status_invalid_argument;
     }
     if (clock_name == clock_pwdg) {
         if ((src == clk_pwdg_src_osc24m) || (src == clk_pwdg_src_osc32k)) {
             uint32_t wdg_clk_src_in_ip = (uint32_t)(src - clk_pwdg_src_osc24m);
+            wdg_write_enable(HPM_PWDG);
             HPM_PWDG->CTRL = (HPM_PWDG->CTRL & ~WDG_CTRL_CLKSEL_MASK) | WDG_CTRL_CLKSEL_SET(wdg_clk_src_in_ip);
         } else {
             return status_invalid_argument;
         }
     } else {
-        uint32_t instance = GET_CLK_SRC_INDEX(clock_name);
+        uint32_t instance = GET_CLK_NODE_FROM_NAME(clock_name);
         if ((src == clk_wdg_src_ahb0) || (src == clk_wdg_src_osc32k)) {
-             uint32_t wdg_clk_src_in_ip = (uint32_t)(src - clk_wdg_src_ahb0);
+            uint32_t wdg_clk_src_in_ip = GET_CLK_SRC_INDEX(src);
+            wdg_write_enable(s_wdgs[instance]);
             s_wdgs[instance]->CTRL = (s_wdgs[instance]->CTRL & ~WDG_CTRL_CLKSEL_MASK) | WDG_CTRL_CLKSEL_SET(wdg_clk_src_in_ip);
         } else {
             return status_invalid_argument;

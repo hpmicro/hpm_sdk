@@ -10,25 +10,25 @@
 #define HPM_QEI_H
 
 typedef struct {
-    __RW uint32_t CR;                          /* 0x0: Control register */
-    __RW uint32_t PHCFG;                       /* 0x4: Phase configure register */
-    __RW uint32_t WDGCFG;                      /* 0x8: Watchdog configure register */
-    __RW uint32_t PHIDX;                       /* 0xC: Phase index register */
-    __RW uint32_t TRGOEN;                      /* 0x10: Tigger output enable register */
-    __RW uint32_t READEN;                      /* 0x14: Read event enable register */
-    __RW uint32_t ZCMP;                        /* 0x18: Z comparator */
-    __RW uint32_t PHCMP;                       /* 0x1C: Phase comparator */
-    __RW uint32_t SPDCMP;                      /* 0x20: Speed comparator */
-    __RW uint32_t DMAEN;                       /* 0x24: DMA request enable register */
-    __RW uint32_t SR;                          /* 0x28: Status register */
-    __RW uint32_t IRQEN;                       /* 0x2C: Interrupt request register */
+    HPM_REG_RW uint32_t CR;                          /* 0x0: Control register */
+    HPM_REG_RW uint32_t PHCFG;                       /* 0x4: Phase configure register */
+    HPM_REG_RW uint32_t WDGCFG;                      /* 0x8: Watchdog configure register */
+    HPM_REG_RW uint32_t PHIDX;                       /* 0xC: Phase index register */
+    HPM_REG_RW uint32_t TRGOEN;                      /* 0x10: Tigger output enable register */
+    HPM_REG_RW uint32_t READEN;                      /* 0x14: Read event enable register */
+    HPM_REG_RW uint32_t ZCMP;                        /* 0x18: Z comparator */
+    HPM_REG_RW uint32_t PHCMP;                       /* 0x1C: Phase comparator */
+    HPM_REG_RW uint32_t SPDCMP;                      /* 0x20: Speed comparator */
+    HPM_REG_RW uint32_t DMAEN;                       /* 0x24: DMA request enable register */
+    HPM_REG_RW uint32_t SR;                          /* 0x28: Status register */
+    HPM_REG_RW uint32_t IRQEN;                       /* 0x2C: Interrupt request register */
     struct {
-        __RW uint32_t Z;                       /* 0x30: Z counter */
-        __R  uint32_t PH;                      /* 0x34: Phase counter */
-        __RW uint32_t SPD;                     /* 0x38: Speed counter */
-        __R  uint32_t TMR;                     /* 0x3C: Timer counter */
+        HPM_REG_RW uint32_t Z;                       /* 0x30: Z counter */
+        HPM_REG_RO uint32_t PH;                      /* 0x34: Phase counter */
+        HPM_REG_RW uint32_t SPD;                     /* 0x38: Speed counter */
+        HPM_REG_RO uint32_t TMR;                     /* 0x3C: Timer counter */
     } COUNT[4];
-    __R  uint32_t SPDHIS[4];                   /* 0x70 - 0x7C: Speed history */
+    HPM_REG_RO uint32_t SPDHIS[4];                   /* 0x70 - 0x7C: Speed history */
 } QEI_Type;
 
 

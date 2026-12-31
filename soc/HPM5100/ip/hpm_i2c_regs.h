@@ -10,16 +10,16 @@
 #define HPM_I2C_H
 
 typedef struct {
-    __R  uint8_t  RESERVED0[16];               /* 0x0 - 0xF: Reserved */
-    __RW uint32_t CFG;                         /* 0x10: Configuration Register */
-    __RW uint32_t INTEN;                       /* 0x14: Interrupt Enable Register */
-    __RW uint32_t STATUS;                      /* 0x18: Status Register */
-    __RW uint32_t ADDR;                        /* 0x1C: Address Register */
-    __RW uint32_t DATA;                        /* 0x20: Data Register */
-    __RW uint32_t CTRL;                        /* 0x24: Control Register */
-    __RW uint32_t CMD;                         /* 0x28: Command Register */
-    __RW uint32_t SETUP;                       /* 0x2C: Setup Register */
-    __RW uint32_t TPM;                         /* 0x30: I2C Timing Paramater Multiplier */
+    HPM_REG_RO uint8_t  RESERVED0[16];               /* 0x0 - 0xF: Reserved */
+    HPM_REG_RW uint32_t CFG;                         /* 0x10: Configuration Register */
+    HPM_REG_RW uint32_t INTEN;                       /* 0x14: Interrupt Enable Register */
+    HPM_REG_RW uint32_t STATUS;                      /* 0x18: Status Register */
+    HPM_REG_RW uint32_t ADDR;                        /* 0x1C: Address Register */
+    HPM_REG_RW uint32_t DATA;                        /* 0x20: Data Register */
+    HPM_REG_RW uint32_t CTRL;                        /* 0x24: Control Register */
+    HPM_REG_RW uint32_t CMD;                         /* 0x28: Command Register */
+    HPM_REG_RW uint32_t SETUP;                       /* 0x2C: Setup Register */
+    HPM_REG_RW uint32_t TPM;                         /* 0x30: I2C Timing Paramater Multiplier */
 } I2C_Type;
 
 

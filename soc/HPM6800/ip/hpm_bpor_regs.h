@@ -10,7 +10,7 @@
 #define HPM_BPOR_H
 
 typedef struct {
-    __RW uint32_t POR_CONFIG;                  /* 0x0: Power on reset config */
+    HPM_REG_RW uint32_t POR_CONFIG;                  /* 0x0: Power on reset config */
 } BPOR_Type;
 
 

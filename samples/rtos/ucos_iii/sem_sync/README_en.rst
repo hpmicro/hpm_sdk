@@ -17,28 +17,28 @@ Running the example
 -------------------
 
 There are two tasks using OS_SEM to realize the synchronization.
-The float task will pend until the led task post the OS_SEM.
+The semaphore wait task blocks until the semaphore post task posts the OS_SEM.
 When the example runs successfully, following message is displayed in the terminal:
 
 
 .. code-block:: console
 
-   led0 task sfloat task weait Mutex ait Mutex SeSem tm to Sync.
-   float task get sem
-   float task wait Mutex Sem to Sync.
-   led0 task send mutex sem.
-   float task get sem
-   float task wait Mutex Sem to Sync.
-   led0 task send mutex sem.
-   float task get sem
-   float task wait Mutex Sem to Sync.
-   led0 task send mutex sem.
-   float task get sem
-   float task wait Mutex Sem to Sync.
-   led0 task send mutex sem.
-   float task get sem
-   float task wait Mutex Sem to Sync.
-   led0 task send mutex sem.
-   float task get sem
-   float task wait Mutex Sem to Sync.
+   semaphore wait: waiting for semaphore.
+   semaphore wait: semaphore received.
+   semaphore wait: waiting for semaphore.
+   semaphore post: posting semaphore.
+   semaphore wait: semaphore received.
+   semaphore wait: waiting for semaphore.
+   semaphore post: posting semaphore.
+   semaphore wait: semaphore received.
+   semaphore wait: waiting for semaphore.
+   semaphore post: posting semaphore.
+   semaphore wait: semaphore received.
+   semaphore wait: waiting for semaphore.
+   semaphore post: posting semaphore.
+   semaphore wait: semaphore received.
+   semaphore wait: waiting for semaphore.
+   semaphore post: posting semaphore.
+   semaphore wait: semaphore received.
+   semaphore wait: waiting for semaphore.
 

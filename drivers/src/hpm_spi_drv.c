@@ -249,7 +249,7 @@ hpm_stat_t spi_write_read_data(SPI_Type *ptr, uint8_t data_len_in_bytes, uint8_t
         }
 
         if (rtransferred < rcount) {
-            /* read data from the txfifo */
+            /* read data from the rxfifo */
             if (!(status & SPI_STATUS_RXEMPTY_MASK)) {
                 temp = ptr->DATA;
                 for (uint8_t i = 0; i < data_len_in_bytes; i++) {
@@ -387,7 +387,11 @@ void spi_format_init(SPI_Type *ptr, spi_format_config_t *config)
 
 hpm_stat_t spi_control_init(SPI_Type *ptr, spi_control_config_t *config, uint32_t wcount, uint32_t rcount)
 {
-    uint8_t mode;
+    spi_mode_selection_t mode;
+
+    if ((ptr == NULL) || (config == NULL)) {
+        return status_invalid_argument;
+    }
 #if defined(SPI_SOC_TRANSFER_COUNT_MAX) && (SPI_SOC_TRANSFER_COUNT_MAX == 512)
     if ((wcount > SPI_SOC_TRANSFER_COUNT_MAX) || (rcount > SPI_SOC_TRANSFER_COUNT_MAX)) {
         return status_invalid_argument;
@@ -440,12 +444,26 @@ hpm_stat_t spi_transfer(SPI_Type *ptr,
     spi_mode_selection_t mode;
     uint8_t data_len_in_bytes, trans_mode;
 
+    if ((ptr == NULL) || (config == NULL)) {
+        return status_invalid_argument;
+    }
+
     /* read spi control mode */
     mode = (spi_mode_selection_t)((ptr->TRANSFMT & SPI_TRANSFMT_SLVMODE_MASK) >> SPI_TRANSFMT_SLVMODE_SHIFT);
 
     /* When acting as a host, it is necessary to determine whether the SPI bus is active to ensure that only one device accesses the bus. */
     if ((mode == spi_master_mode) && (spi_is_active(ptr) == true)) {
         return status_spi_master_busy;
+    }
+
+    /* Validate phase arguments before control setup or the command write starts SPI. */
+    if (mode == spi_master_mode) {
+        if ((config->master_config.cmd_enable && (cmd == NULL)) ||
+            (config->master_config.addr_enable && (addr == NULL))) {
+            return status_invalid_argument;
+        }
+    } else if (!config->slave_config.slave_data_only && (cmd == NULL)) {
+        return status_invalid_argument;
     }
 
     stat = spi_control_init(ptr, config, wcount, rcount);

@@ -11,24 +11,24 @@
 
 typedef struct {
     struct {
-        __RW uint32_t CR;                      /* 0x0: Control Register */
-        __RW uint32_t CMP[2];                  /* 0x4 - 0x8: Comparator register 0 */
-        __RW uint32_t RLD;                     /* 0xC: Reload register */
-        __RW uint32_t CNTUPTVAL;               /* 0x10: Counter update value register */
-        __RW uint32_t BURST_CFG;               /* 0x14: burst_cfg */
-        __R  uint32_t BURST_COUNT;             /* 0x18: burst_count */
-        __R  uint8_t  RESERVED0[4];            /* 0x1C - 0x1F: Reserved */
-        __R  uint32_t CAPPOS;                  /* 0x20: Capture rising edge register */
-        __R  uint32_t CAPNEG;                  /* 0x24: Capture falling edge register */
-        __R  uint32_t CAPPRD;                  /* 0x28: PWM period measure register */
-        __R  uint32_t CAPDTY;                  /* 0x2C: PWM duty cycle measure register */
-        __R  uint32_t CNT;                     /* 0x30: Counter */
-        __R  uint8_t  RESERVED1[12];           /* 0x34 - 0x3F: Reserved */
+        HPM_REG_RW uint32_t CR;                      /* 0x0: Control Register */
+        HPM_REG_RW uint32_t CMP[2];                  /* 0x4 - 0x8: Comparator register 0 */
+        HPM_REG_RW uint32_t RLD;                     /* 0xC: Reload register */
+        HPM_REG_RW uint32_t CNTUPTVAL;               /* 0x10: Counter update value register */
+        HPM_REG_RW uint32_t BURST_CFG;               /* 0x14: burst_cfg */
+        HPM_REG_RO uint32_t BURST_COUNT;             /* 0x18: burst_count */
+        HPM_REG_RO uint8_t  RESERVED0[4];            /* 0x1C - 0x1F: Reserved */
+        HPM_REG_RO uint32_t CAPPOS;                  /* 0x20: Capture rising edge register */
+        HPM_REG_RO uint32_t CAPNEG;                  /* 0x24: Capture falling edge register */
+        HPM_REG_RO uint32_t CAPPRD;                  /* 0x28: PWM period measure register */
+        HPM_REG_RO uint32_t CAPDTY;                  /* 0x2C: PWM duty cycle measure register */
+        HPM_REG_RO uint32_t CNT;                     /* 0x30: Counter */
+        HPM_REG_RO uint8_t  RESERVED1[12];           /* 0x34 - 0x3F: Reserved */
     } CHANNEL[4];
-    __R  uint8_t  RESERVED0[256];              /* 0x100 - 0x1FF: Reserved */
-    __RW uint32_t SR;                          /* 0x200: Status register */
-    __RW uint32_t IRQEN;                       /* 0x204: Interrupt request enable register */
-    __RW uint32_t GCR;                         /* 0x208: Global control register */
+    HPM_REG_RO uint8_t  RESERVED0[256];              /* 0x100 - 0x1FF: Reserved */
+    HPM_REG_RW uint32_t SR;                          /* 0x200: Status register */
+    HPM_REG_RW uint32_t IRQEN;                       /* 0x204: Interrupt request enable register */
+    HPM_REG_WO uint32_t GCR;                         /* 0x208: Global control register */
 } GPTMR_Type;
 
 
@@ -273,6 +273,7 @@ typedef struct {
 /*
  * BURST_CFG (RW)
  *
+ * Burst configuration register: The counter stops after completing this number of cycles, and can be used to output a specified number of pulses.
  */
 #define GPTMR_CHANNEL_BURST_CFG_BURST_CFG_MASK (0xFFFFU)
 #define GPTMR_CHANNEL_BURST_CFG_BURST_CFG_SHIFT (0U)
@@ -283,6 +284,7 @@ typedef struct {
 /*
  * BURST_COUNT (RO)
  *
+ * Current burst count: Increments by 1 every time the counter hits the reload value.
  */
 #define GPTMR_CHANNEL_BURST_COUNT_BURST_COUNT_MASK (0xFFFFU)
 #define GPTMR_CHANNEL_BURST_COUNT_BURST_COUNT_SHIFT (0U)
@@ -661,32 +663,6 @@ typedef struct {
 #define GPTMR_IRQEN_CH0RLDEN_GET(x) (((uint32_t)(x) & GPTMR_IRQEN_CH0RLDEN_MASK) >> GPTMR_IRQEN_CH0RLDEN_SHIFT)
 
 /* Bitfield definition for register: GCR */
-/*
- * QEI_TYPE23 (RW)
- *
- * define capture_in process for channel 2/3
- */
-#define GPTMR_GCR_QEI_TYPE23_MASK (0xC0000UL)
-#define GPTMR_GCR_QEI_TYPE23_SHIFT (18U)
-#define GPTMR_GCR_QEI_TYPE23_SET(x) (((uint32_t)(x) << GPTMR_GCR_QEI_TYPE23_SHIFT) & GPTMR_GCR_QEI_TYPE23_MASK)
-#define GPTMR_GCR_QEI_TYPE23_GET(x) (((uint32_t)(x) & GPTMR_GCR_QEI_TYPE23_MASK) >> GPTMR_GCR_QEI_TYPE23_SHIFT)
-
-/*
- * QEI_TYPE01 (RW)
- *
- * define capture_in process for channel 0/1, for qei mode only:
- * 00: ud mode. nothing changed to capture_in.
- * 01: ab mode, the capture_in will be asserted at posedge when another channel capture_in is high;
- * 10: pd mode, capture_in[0] as signal,  capture_in[1] as direction.
- * if capture_in[1] is high, then capture_in[0] is connected to channel0, 0 is connected to cahnnel1;
- * if capture_in[1] is low, then capture_in[0] is connected to channel1, 0 is connected to cahnnel0;
- * 11: reserved
- */
-#define GPTMR_GCR_QEI_TYPE01_MASK (0x30000UL)
-#define GPTMR_GCR_QEI_TYPE01_SHIFT (16U)
-#define GPTMR_GCR_QEI_TYPE01_SET(x) (((uint32_t)(x) << GPTMR_GCR_QEI_TYPE01_SHIFT) & GPTMR_GCR_QEI_TYPE01_MASK)
-#define GPTMR_GCR_QEI_TYPE01_GET(x) (((uint32_t)(x) & GPTMR_GCR_QEI_TYPE01_MASK) >> GPTMR_GCR_QEI_TYPE01_SHIFT)
-
 /*
  * SWSYNCT (W1C)
  *

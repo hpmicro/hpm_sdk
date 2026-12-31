@@ -1,8 +1,7 @@
 # Copyright (c) 2021-2024,2026 HPMicro
 # SPDX-License-Identifier: BSD-3-Clause
 
-add_subdirectory_ifdef(CONFIG_ENET_PHY enet_phy)
-add_subdirectory_ifdef(CONFIG_TSW_PHY tsw_phy)
+add_subdirectory_ifdef(CONFIG_HPM_ENET_PHY enet_phy)
 add_subdirectory(debug_console)
 add_subdirectory_ifdef(CONFIG_CAMERA camera)
 add_subdirectory_ifdef(CONFIG_CODEC codec)
@@ -24,10 +23,11 @@ add_subdirectory_ifdef(CONFIG_HPM_I2S_OVER_SPI i2s_over_spi)
 add_subdirectory_ifdef(CONFIG_HPM_PLB_QEI_ENCODER plb/qei_encoder)
 add_subdirectory_ifdef(CONFIG_HPM_PLB_LIN_CLOCK_DETECTION plb/lin_clock_detection)
 add_subdirectory_ifdef(CONFIG_HPM_PLB_FILTER plb/filter)
+add_subdirectory_ifdef(CONFIG_HPM_PLB_CS_READY_WAIT plb/cs_ready_wait)
 add_subdirectory_ifdef(CONFIG_HPM_PMBUS pmbus smbus)
 add_subdirectory_ifdef(CONFIG_HPM_I2C i2c)
 add_subdirectory_ifdef(CONFIG_HPM_JPEG jpeg)
 add_subdirectory_ifdef(CONFIG_HPM_SEGMENT_LED segment_led)
 add_subdirectory_ifdef(CONFIG_HPM_LOG log)
+add_subdirectory_ifdef(CONFIG_HPM_BISSC_CONTROL bissc)
 add_subdirectory(eeprom_hal)
-

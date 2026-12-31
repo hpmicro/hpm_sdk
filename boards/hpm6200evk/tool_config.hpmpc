@@ -1,6 +1,6 @@
 {
-  "clientKey": "db216d65c299c344d2cbb8a6de6fc9c9",
-  "secretKey": "1df248b16e217515dd87c55b822ed993",
+  "clientKey": "9ff37e4844062ca56f45f457ffb9e953",
+  "secretKey": "97f10bdb7f373a19146d76882ebef728",
   "content": {
     "pid": "466c9cd9-ae70-4b38-a611-daa25cade80d",
     "info": {
@@ -46,10 +46,10 @@
         },
         "init_adc_pins": {
           "selectPins": {
-            "PC12": {
-              "signal": "ADC0.A.INA8",
+            "PC16": {
+              "signal": "ADC0.A.INA12",
               "padCtls": {},
-              "annotation": "ADC0.INA8"
+              "annotation": "ADC0.INA12"
             }
           }
         },
@@ -866,7 +866,6 @@
             "funcClocks": [
               "clk_top_adc0"
             ],
-            "pllVcoClocks": [],
             "selfOnlyFuncClocks": [
               "clk_top_adc0"
             ]
@@ -907,7 +906,6 @@
             "funcClocks": [
               "clk_top_adc1"
             ],
-            "pllVcoClocks": [],
             "selfOnlyFuncClocks": [
               "clk_top_adc1"
             ]
@@ -948,7 +946,6 @@
             "funcClocks": [
               "clk_top_adc2"
             ],
-            "pllVcoClocks": [],
             "selfOnlyFuncClocks": [
               "clk_top_adc2"
             ]
@@ -1010,16 +1007,6 @@
             ]
           },
           "enableClocks": {},
-          "funcClkConfig": {
-            "clk_top_mct0": {
-              "from": "osc24m",
-              "divFactor": 1
-            },
-            "clk_top_mct1": {
-              "from": "osc24m",
-              "divFactor": 1
-            }
-          },
           "pllClkConfig": {
             "pll1": {
               "params": {
@@ -1036,6 +1023,16 @@
             },
             "clk1_pll1": {
               "divFactor": 3
+            }
+          },
+          "funcClkConfig": {
+            "clk_top_mct0": {
+              "from": "osc24m",
+              "divFactor": 1
+            },
+            "clk_top_mct1": {
+              "from": "osc24m",
+              "divFactor": 1
             }
           }
         },
@@ -1113,7 +1110,6 @@
             "funcClocks": [
               "clk_top_dac0"
             ],
-            "pllVcoClocks": [],
             "selfOnlyFuncClocks": [
               "clk_top_dac0"
             ]
@@ -1154,7 +1150,6 @@
             "funcClocks": [
               "clk_top_dac1"
             ],
-            "pllVcoClocks": [],
             "selfOnlyFuncClocks": [
               "clk_top_dac1"
             ]
@@ -1394,6 +1389,15 @@
           "enableClocks": {
             "clk_usb0": 0
           }
+        },
+        "init_puart_clock": {
+          "selectClocks": {
+            "srcClocks": [],
+            "funcClocks": []
+          },
+          "enableClocks": {
+            "clk_puart": 0
+          }
         }
       },
       "sorter": [
@@ -1403,6 +1407,7 @@
         "init_uart0_clock",
         "init_uart1_clock",
         "init_uart2_clock",
+        "init_puart_clock",
         "init_i2c0_clock",
         "init_i2c1_clock",
         "init_i2c2_clock",

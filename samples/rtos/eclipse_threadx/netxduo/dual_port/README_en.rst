@@ -16,7 +16,18 @@ Connect the development board and PC/router/switch with an Ethernet cable
 Project Configuration
 ------------------------
 
-- Ethernet port configuration: Refer to `Ethernet Common Project Settings <../../../../lwip/doc/Ethernet_Common_Project_Settings_zh.rst>`_
+- Ethernet connection: connect the board ENET port to the PC / switch with an
+  Ethernet cable
+
+- The PHY is not configured in the sample: the component reads the PHY ID over
+  MDIO, matches it against the driver table and loads that driver
+  (`hpm_enet_phy_create()`); it falls back to the generic PHY on no match
+
+- Adding a new PHY: implement `hpm_enet_phy_drv_t` (`phy_id`, `phy_id_mask`,
+  `config_init`, ...) under `components/enet_phy/phy/`, register it in
+  `phy_drvs[]` in `hpm_enet_phy.c`, and add `sdk_src(phy/<name>.c)` to
+  `components/enet_phy/CMakeLists.txt`; the board CMakeLists.txt selects the
+  drivers it needs with `set(ENV{CONFIG_HPM_ENET_PHY_<NAME>} 1)`
 
 - This project only supports static IP address configuration. If DHCP is required, please refer to other netxduo examples to add DHCP-related code.
 
@@ -37,15 +48,13 @@ ETH0 Mask: 255.255.255.0
 ETH1 IP address: 192.168.99.223
 ETH1 Mask: 255.255.255.0
 ETH0 received 0 ICMP packets, ETH1 received 0 ICMP packets
-Enet RGMII phy init passed !
-Enet RMII phy init passed !
-ETH0 received 0 ICMP packets, ETH1 received 0 ICMP packets
-ETH0 Link Status: Down
+Enet phy init passed !
+Enet phy init passed !
 ETH0 received 0 ICMP packets, ETH1 received 0 ICMP packets
 ETH0 received 0 ICMP packets, ETH1 received 0 ICMP packets
-ETH0 Link Status: Up
-ETH0 Link Speed:  1000Mbps
-ETH0 Link Duplex: Full duplex
+ETH0 received 0 ICMP packets, ETH1 received 0 ICMP packets
+Enet link up: RTL8201F@2, speed 100M, full duplex
+Enet link up: RTL8211F@2, speed 1000M, full duplex
 ETH0 received 41 ICMP packets, ETH1 received 0 ICMP packets
 ETH0 received 61 ICMP packets, ETH1 received 0 ICMP packets
 ETH0 received 81 ICMP packets, ETH1 received 0 ICMP packets

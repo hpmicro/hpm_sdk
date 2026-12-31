@@ -186,6 +186,14 @@ static void task_init(void *pvParameters)
     board_init_spi_clock(TEST_SPI);
     board_init_spi_pins_with_gpio_as_cs(TEST_SPI);
     dma_mgr_init();
+#if defined(SPI_SOC_SPI0_RX_DMA_REQUIRE_HDMA_CH0_WORKAROUND) && \
+    (SPI_SOC_SPI0_RX_DMA_REQUIRE_HDMA_CH0_WORKAROUND == 1)
+    if (dma_mgr_reserve_specified_resource(HPM_HDMA, 0) != status_success) {
+        printf("Failed to reserve HDMA channel 0 for SPI0 RX\n");
+        while (1) {
+        }
+    }
+#endif
     g_spi_ctx.spi_ptr = TEST_SPI;
     g_spi_ctx.use_soft_cs = false;
     esp_hosted_spi_register(&g_spi_ctx);

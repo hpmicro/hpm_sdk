@@ -1,12 +1,12 @@
 .. _uart_tomagawa:
 
-UART tomagawa
+UART Tamagawa
 ==========================
 
 Overview
 --------
 
-This example shows UART communicate with tamarawa encoder.
+This example demonstrates UART communication with a Tamagawa encoder.
 In this example, configure UART sending to be triggered by hardware. UART first writes the command data, which is then saved in the FIFO. After a hardware trigger event occurs, UART will issue the command and receive the encoder's return data. After receiving the specified length of data, an interrupt is generated to complete a communication.
 
 Note

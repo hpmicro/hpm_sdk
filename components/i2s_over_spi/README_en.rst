@@ -34,7 +34,7 @@ Structure Descriptions
         typedef struct {
             GPTMR_Type *ptr;          /**< GPTMR hardware register pointer */
             clock_name_t clock_name;  /**< Clock source selection (e.g., clock_mclk) */
-            uint8_t channel;          /**< Timer channel number (0 or 1) */
+            uint8_t channel;          /**< Timer channel selected by the board configuration */
         } hpm_i2s_gptmr_context_t;
 
   - SPI Slave Context Configuration Structure
@@ -94,7 +94,7 @@ I2S-over-SPI Initialization
 
     .. code-block:: c
 
-        hpm_stat_t hpm_i2s_master_over_spi_init(hpm_i2s_over_spi_t *i2s)
+        hpm_stat_t hpm_i2s_master_over_spi_init(hpm_i2s_over_spi_t *i2s);
 
     - Parameter description:
 
@@ -154,7 +154,7 @@ Receive Configuration
               - Pointer to the I2S-over-SPI context structure
             * - protocol
               - uint8_t
-              - Protocol type. Currently supports: ``I2S_PROTOCOL_MSB_JUSTIFIED``. Unsupported: ``I2S_PROTOCOL_PCM`` and ``I2S_PROTOCOL_I2S_PHILIPS``
+              - Protocol type. Currently supports: ``I2S_PROTOCOL_MSB_JUSTIFIED`` and ``I2S_PROTOCOL_LSB_JUSTIFIED``. Unsupported: ``I2S_PROTOCOL_PCM`` and ``I2S_PROTOCOL_I2S_PHILIPS``
             * - lrck_hz
               - uint32_t
               - Frame clock frequency (sampling rate) in Hz (e.g., 8000/48000)
@@ -206,7 +206,8 @@ Start Receiving
 - Call the ``hpm_i2s_master_over_spi_rx_start`` API to start the configured I2S receive process.
 
   - Start the I2S receive process to begin data reception.
-  - This API starts the I2S-over-SPI receive operation based on the configuration and triggers the callback function upon completion.
+  - This API starts the I2S-over-SPI receive operation based on the configuration.
+  - In the ``transfer_time`` GPTMR interrupt handler, call ``i2s_device.transfer_complete(&i2s_device)`` to dispatch the receive callback. See ``samples/i2s_emulation/src/main.c`` for an example.
 
 - ``hpm_i2s_master_over_spi_rx_start`` API prototype:
 
@@ -227,7 +228,7 @@ Start Receiving
               - Pointer to the I2S-over-SPI context structure (must be configured via ``rx_config``)
             * - callback
               - i2s_rx_data_tc
-              - Callback function pointer triggered when DMA completes a buffer transfer
+              - Receive callback dispatched by the transfer timer GPTMR reload interrupt
 
     - Return values:
 
@@ -247,7 +248,7 @@ Start Receiving
 
             /* Define receive completion callback */
             void rx_done_callback(uint32_t buf_index) {
-                printf("Buffer %d received\n", buf_index);
+                printf("Buffer %lu received\n", (unsigned long)buf_index);
                 /* Process the received data buffer. buf_index indicates the buffer index (e.g., 0 for buffer0, 1 for buffer1 in dual-buffer mode) */
             }
 
@@ -258,7 +259,7 @@ Start Receiving
                 /* Start receive and register callback */
                 hpm_stat_t result = hpm_i2s_master_over_spi_rx_start(&i2s_device, rx_done_callback);
                 if (result != status_success) {
-                    printf("RX start failed: 0x%x\n", result);
+                    printf("RX start failed: 0x%lx\n", (unsigned long)result);
                 }
                 /* TODO */
             }
@@ -306,7 +307,7 @@ Stop Receiving
             /* Stop the receive process */
             hpm_stat_t result = hpm_i2s_master_over_spi_rx_stop(&i2s_device);
             if (result != status_success) {
-                printf("Failed to stop RX: 0x%x\n", result);
+                printf("Failed to stop RX: 0x%lx\n", (unsigned long)result);
             }
 
 I2S-over-SPI Transmission Operations
@@ -342,7 +343,7 @@ Non-blocking Transmission
               - Pointer to the I2S-over-SPI context structure (must be initialized)
             * - protocol
               - uint8_t
-              - Protocol type. Currently supports: ``I2S_PROTOCOL_MSB_JUSTIFIED``. Unsupported: ``I2S_PROTOCOL_PCM`` and ``I2S_PROTOCOL_I2S_PHILIPS``
+              - Protocol type. Currently supports: ``I2S_PROTOCOL_MSB_JUSTIFIED`` and ``I2S_PROTOCOL_LSB_JUSTIFIED``. Unsupported: ``I2S_PROTOCOL_PCM`` and ``I2S_PROTOCOL_I2S_PHILIPS``
             * - lrck_hz
               - uint32_t
               - Frame clock frequency (sampling rate) in Hz (e.g., 8000/16000)
@@ -382,7 +383,7 @@ Non-blocking Transmission
                                                                             tx_buffer,
                                                                             TX_SIZE_MAX);
             if (result != status_success) {
-                printf("Non-blocking transmission failed: 0x%x\n", result);
+                printf("Non-blocking transmission failed: 0x%lx\n", (unsigned long)result);
             }
 
 - Use ``hpm_i2s_master_over_spi_tx_is_busy`` API to check the transmission status. It returns ``true`` while the transmission is ongoing.
@@ -452,7 +453,7 @@ Blocking Transmission
                   - Pointer to the I2S-over-SPI context structure (must be initialized)
                 * - protocol
                   - uint8_t
-                  - Protocol type. Currently supports: ``I2S_PROTOCOL_MSB_JUSTIFIED``. Unsupported: ``I2S_PROTOCOL_PCM`` and ``I2S_PROTOCOL_I2S_PHILIPS``
+                  - Protocol type. Currently supports: ``I2S_PROTOCOL_MSB_JUSTIFIED`` and ``I2S_PROTOCOL_LSB_JUSTIFIED``. Unsupported: ``I2S_PROTOCOL_PCM`` and ``I2S_PROTOCOL_I2S_PHILIPS``
                 * - lrck_hz
                   - uint32_t
                   - Frame clock frequency (sampling rate) in Hz (e.g., 8000/16000)
@@ -478,6 +479,8 @@ Blocking Transmission
                   - Description
                 * - status_success
                   - Transmission completed successfully
+                * - status_timeout
+                  - Transmission did not complete before the timeout
                 * - status_invalid_argument
                   - Invalid parameters (e.g., invalid buffer pointer, unsupported protocol type, data length exceeds limits)
 
@@ -496,7 +499,7 @@ Blocking Transmission
                                                                             TX_SIZE_MAX,
                                                                             1000000);
                 if (result != status_success) {
-                    printf("Blocking transmission failed: 0x%x\n", result);
+                    printf("Blocking transmission failed: 0x%lx\n", (unsigned long)result);
                 }
 
 Notes
@@ -514,10 +517,12 @@ Notes
         hpm_i2s_over_spi_t i2s_device;
         /* Initialize I2S over SPI instance... details omitted */
         /* Print the DMA instance and channel used by the transmit DMA resource */
-        printf("TX DMA instance: %d, TX DMA channel: %d\n", i2s_device.rx_dma.resource->dma_instance, i2s_device.rx_dma.resource->dma_channel);
+        printf("TX DMA instance: %p, TX DMA channel: %lu\n",
+               (void *)i2s_device.tx_dma.resource->base, (unsigned long)i2s_device.tx_dma.resource->channel);
         /* Change the TX DMA resource's interrupt priority to 1 */
-        dma_mgr_enable_dma_irq_with_priority(i2s_device.rx_dma.resource, 1);
+        dma_mgr_enable_dma_irq_with_priority(i2s_device.tx_dma.resource, 1);
         /* Print the DMA instance and channel used by the receive DMA resource */
-        printf("RX DMA instance: %d, RX DMA channel: %d\n", i2s_device.rx_dma.resource->dma_instance, i2s_device.rx_dma.resource->dma_channel);
+        printf("RX DMA instance: %p, RX DMA channel: %lu\n",
+               (void *)i2s_device.rx_dma.resource->base, (unsigned long)i2s_device.rx_dma.resource->channel);
         /* Change the RX DMA resource's interrupt priority to 1 */
         dma_mgr_enable_dma_irq_with_priority(i2s_device.rx_dma.resource, 1);

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 HPMicro
+ * Copyright (c) 2021-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -25,8 +25,6 @@
 #ifndef UART_SOC_OVERSAMPLE_MAX
 #define UART_SOC_OVERSAMPLE_MAX HPM_UART_OSC_MAX
 #endif
-
-#define HPM_UART_BAUDRATE_SCALE (1000U)
 
 void uart_default_config(UART_Type *ptr, uart_config_t *config)
 {
@@ -65,40 +63,55 @@ void uart_default_config(UART_Type *ptr, uart_config_t *config)
 
 static bool uart_calculate_baudrate(uint32_t freq, uint32_t baudrate, uint16_t *div_out, uint8_t *osc_out)
 {
-    uint32_t div, osc, delta;
-    uint64_t tmp;
-    if ((div_out == NULL) || (!freq) || (!baudrate)
-            || (baudrate < HPM_UART_MINIMUM_BAUDRATE)
-            || (freq / HPM_UART_BAUDRATE_DIV_MIN < baudrate * HPM_UART_OSC_MIN)
-            || (freq / HPM_UART_BAUDRATE_DIV_MAX > (baudrate * HPM_UART_OSC_MAX))) {
-        return 0;
+    uint32_t div, osc;
+    uint32_t best_div = 0U;
+    uint32_t best_osc = 0U;
+    uint64_t best_delta = 0U;
+    uint64_t best_actual_den = 1U;
+    bool found = false;
+
+    if ((div_out == NULL) || (osc_out == NULL) || (freq == 0U) || (baudrate == 0U)
+            || (baudrate < HPM_UART_MINIMUM_BAUDRATE)) {
+        return false;
     }
 
-    tmp = ((uint64_t)freq * HPM_UART_BAUDRATE_SCALE) / baudrate;
+    for (osc = HPM_UART_OSC_MIN; osc <= UART_SOC_OVERSAMPLE_MAX; osc += 2U) {
+        uint64_t divisor_den = (uint64_t) baudrate * osc;
+        uint64_t actual_den;
+        uint64_t delta;
+        uint64_t candidate_error;
+        uint64_t best_error;
 
-    for (osc = HPM_UART_OSC_MIN; osc <= UART_SOC_OVERSAMPLE_MAX; osc += 2) {
-        /* osc range: HPM_UART_OSC_MIN - UART_SOC_OVERSAMPLE_MAX, even number */
-        delta = 0;
-        /* Calculate divider with rounding */
-        div = (uint32_t)((tmp + osc * (HPM_UART_BAUDRATE_SCALE / 2)) / (osc * HPM_UART_BAUDRATE_SCALE));
-        if (div < HPM_UART_BAUDRATE_DIV_MIN || div > HPM_UART_BAUDRATE_DIV_MAX) {
-            /* invalid div */
+        div = (uint32_t)(((uint64_t) freq + divisor_den / 2U) / divisor_den);
+        if ((div < HPM_UART_BAUDRATE_DIV_MIN) || (div > HPM_UART_BAUDRATE_DIV_MAX)) {
             continue;
         }
-        if ((div * osc * HPM_UART_BAUDRATE_SCALE) > tmp) {
-            delta = (uint32_t)((div * osc * HPM_UART_BAUDRATE_SCALE) - tmp);
-        } else if ((div * osc * HPM_UART_BAUDRATE_SCALE) < tmp) {
-            delta = (uint32_t)(tmp - (div * osc * HPM_UART_BAUDRATE_SCALE));
-        }
-        if (delta && (((delta * 100) / tmp) > HPM_UART_BAUDRATE_TOLERANCE)) {
+
+        actual_den = divisor_den * div;
+        delta = (actual_den > freq) ? (actual_den - freq) : ((uint64_t) freq - actual_den);
+        if (delta * 100U > (uint64_t) HPM_UART_BAUDRATE_TOLERANCE * actual_den) {
             continue;
-        } else {
-            *div_out = div;
-            *osc_out = (osc == HPM_UART_OSC_MAX) ? 0 : osc; /* osc == 0 in bitfield, oversample rate is 32 */
-            return true;
+        }
+
+        candidate_error = delta * best_actual_den;
+        best_error = best_delta * actual_den;
+        if (!found || (candidate_error < best_error)
+                || ((candidate_error == best_error) && (osc > best_osc))) {
+            best_div = div;
+            best_osc = osc;
+            best_delta = delta;
+            best_actual_den = actual_den;
+            found = true;
         }
     }
-    return false;
+
+    if (!found) {
+        return false;
+    }
+
+    *div_out = (uint16_t) best_div;
+    *osc_out = (uint8_t)((best_osc == HPM_UART_OSC_MAX) ? 0U : best_osc);
+    return true;
 }
 
 hpm_stat_t uart_init(UART_Type *ptr, uart_config_t *config)
@@ -107,14 +120,14 @@ hpm_stat_t uart_init(UART_Type *ptr, uart_config_t *config)
     uint8_t osc;
     uint16_t div;
 
+    if (!uart_calculate_baudrate(config->src_freq_in_hz, config->baudrate, &div, &osc)) {
+        return status_uart_no_suitable_baudrate_parameter_found;
+    }
+
     /* disable all interrupts */
     ptr->IER = 0;
     /* Set DLAB to 1 */
     ptr->LCR |= UART_LCR_DLAB_MASK;
-
-    if (!uart_calculate_baudrate(config->src_freq_in_hz, config->baudrate, &div, &osc)) {
-        return status_uart_no_suitable_baudrate_parameter_found;
-    }
     ptr->OSCR = (ptr->OSCR & ~UART_OSCR_OSC_MASK)
         | UART_OSCR_OSC_SET(osc);
     ptr->DLL = UART_DLL_DLL_SET(div >> 0);
@@ -220,12 +233,12 @@ hpm_stat_t uart_set_baudrate(UART_Type *ptr, uint32_t baudrate, uint32_t src_clo
     uint8_t osc;
     uint16_t div;
 
-    /* Set DLAB to 1 */
-    ptr->LCR |= UART_LCR_DLAB_MASK;
-
     if (!uart_calculate_baudrate(src_clock_hz, baudrate, &div, &osc)) {
         return status_uart_no_suitable_baudrate_parameter_found;
     }
+
+    /* Set DLAB to 1 */
+    ptr->LCR |= UART_LCR_DLAB_MASK;
 
     ptr->OSCR = (ptr->OSCR & ~UART_OSCR_OSC_MASK) | UART_OSCR_OSC_SET(osc);
     ptr->DLL = UART_DLL_DLL_SET(div >> 0);
@@ -383,7 +396,7 @@ void uart_config_transfer_trig_mode(UART_Type *ptr, uart_trig_config_t *config)
 }
 #endif
 
-/* fifo control register(FCR) is WO access, if support FCCR register, it is RW access. */
+/* fifo control register(FCR) is WO access, if support FCRR register, it is RW access. */
 void uart_config_fifo_ctrl(UART_Type *ptr, uart_fifo_ctrl_t *ctrl)
 {
 #if defined(HPM_IP_FEATURE_UART_FINE_FIFO_THRLD) && (HPM_IP_FEATURE_UART_FINE_FIFO_THRLD == 1)

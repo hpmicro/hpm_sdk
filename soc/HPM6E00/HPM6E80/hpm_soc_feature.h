@@ -64,9 +64,8 @@
 #define PLLCTL_SOC_PLL_MAX_COUNT (3U)
 /* PLL reference clock in hz */
 #define PLLCTL_SOC_PLL_REFCLK_FREQ (24U * 1000000UL)
-/* only PLL1 and PLL2 have DIV0, DIV1 */
-#define PLLCTL_SOC_PLL_HAS_DIV0(x) ((((x) == 1) || ((x) == 2)) ? 1 : 0)
-#define PLLCTL_SOC_PLL_HAS_DIV1(x) ((((x) == 1) || ((x) == 2)) ? 1 : 0)
+/* PLL1 has 3 post-divider outputs, PLL0 and PLL2 have 2 */
+#define PLLCTL_SOC_PLL_DIV_COUNT(pll) (((pll) == 1) ? 3 : 2)
 
 
 /*
@@ -142,8 +141,11 @@
 #define TSW_SOC_PTP_BIN_COUNT                      (8U)
 #define TSW_SOC_SHAP_MAX_QUEUES                    (8U)
 #define TSW_SOC_SHAP_MAX_CL_ENTRIES                (256U)
+#define TSW_SOC_TSNPORT_NUM                        (3U)
+#define TSW_SOC_QCH_MAX_CHANNELS                   (4U)
 #define TSW_SOC_RTC_PORT                           (0U)
 #define TSW_SOC_ENVELOPE_FRAME_PAYLOAD_MAX         (1982U)
+#define TSW_SOC_SYS_CLK_NAME                       clock_axin
 
 /*
 * ADC Section

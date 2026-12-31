@@ -15,6 +15,8 @@ Note
 
 - When using enet for modbus communication and communicating with an tcp slave, you must reset the slave first and then the host.
 
+- The default addresses are configured in common/network/eth/network.h: master 192.168.100.11, slave 192.168.100.10
+
 Board Setting
 -------------
 
@@ -32,18 +34,13 @@ Running the example
 
 .. code-block:: console
 
-   This is an ethernet demo: modbus tcp (Polling Usage)
    LwIP Version: 2.1.2
-   Enet phy init passed !
-   Static IP: 192.168.100.11
-   Netmask  : 255.255.255.0
-   Gateway  : 192.168.100.1
+   IPv4 Address: 192.168.100.11
+   IPv4 Netmask: 255.255.255.0
+   IPv4 Gateway: 192.168.100.1
    modbus tcp master example
-   Link Status: Down
+   [lwip_enet] [I: hpm_lwip_enet_phy_adjust_link:1739]: en0(RTL8211F@2): link up speed=1000M duplex=full
    client connected server
-   Link Status: Up
-   Link Speed:  1000Mbps
-   Link Duplex: Full duplex
    recv slave msg len:29
    Hold Registers[0~9]:0x0000 0x0001 0x0002 0x0003 0x0004 0x0005 0x0006 0x0007 0x0008 0x0009
 
@@ -52,13 +49,3 @@ Running the example
 
    recv slave msg len:29
    Hold Registers[0~9]:0x0000 0x0001 0x0002 0x0003 0x0004 0x0005 0x0006 0x0007 0x0008 0x0009
-
-   recv slave msg len:29
-   Hold Registers[0~9]:0x0000 0x0001 0x0002 0x0003 0x0004 0x0005 0x0006 0x0007 0x0008 0x0009
-
-   recv slave msg len:29
-   Hold Registers[0~9]:0x0000 0x0001 0x0002 0x0003 0x0004 0x0005 0x0006 0x0007 0x0008 0x0009
-
-   recv slave msg len:29
-   Hold Registers[0~9]:0x0000 0x0001 0x0002 0x0003 0x0004 0x0005 0x0006 0x0007 0x0008 0x0009
-

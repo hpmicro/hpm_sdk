@@ -1,11 +1,11 @@
 /*
- * Copyright (c) 2023 HPMicro
+ * Copyright (c) 2023,2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
  */
 #include "start_task.h"
-#include "led_task.h"
+#include "queue_send_task.h"
 #include "stdint.h"
 
 OS_TCB StartTaskTCB;
@@ -43,28 +43,28 @@ void start_task(void *p_arg)
         (OS_MSG_QTY)5,
         (OS_ERR *)&err);
 
-    OSTaskCreate((OS_TCB *)&Led0TaskTCB,
-        (CPU_CHAR *)"led0 task",
-        (OS_TASK_PTR)led0_task,
+    OSTaskCreate((OS_TCB *)&QueueSendTaskTCB,
+        (CPU_CHAR *)"queue sender",
+        (OS_TASK_PTR)queue_send_task,
         (void *)0,
-        (OS_PRIO)LED0_TASK_PRIO,
-        (CPU_STK *)&LED0_TASK_STK[0],
-        (CPU_STK_SIZE)LED0_STK_SIZE / 10,
-        (CPU_STK_SIZE)LED0_STK_SIZE,
+        (OS_PRIO)QUEUE_SEND_TASK_PRIO,
+        (CPU_STK *)&QUEUE_SEND_TASK_STK[0],
+        (CPU_STK_SIZE)QUEUE_SEND_STK_SIZE / 10,
+        (CPU_STK_SIZE)QUEUE_SEND_STK_SIZE,
         (OS_MSG_QTY)0,
         (OS_TICK)0,
         (void *)0,
         (OS_OPT)OS_OPT_TASK_STK_CHK | OS_OPT_TASK_STK_CLR,
         (OS_ERR *)&err);
 
-    OSTaskCreate((OS_TCB *)&FloatTaskTCB,
-        (CPU_CHAR *)"float test task",
-        (OS_TASK_PTR)float_task,
+    OSTaskCreate((OS_TCB *)&QueueReceiveTaskTCB,
+        (CPU_CHAR *)"queue receiver",
+        (OS_TASK_PTR)queue_receive_task,
         (void *)0,
-        (OS_PRIO)FLOAT_TASK_PRIO,
-        (CPU_STK *)&FLOAT_TASK_STK[0],
-        (CPU_STK_SIZE)FLOAT_STK_SIZE / 10,
-        (CPU_STK_SIZE)FLOAT_STK_SIZE,
+        (OS_PRIO)QUEUE_RECEIVE_TASK_PRIO,
+        (CPU_STK *)&QUEUE_RECEIVE_TASK_STK[0],
+        (CPU_STK_SIZE)QUEUE_RECEIVE_STK_SIZE / 10,
+        (CPU_STK_SIZE)QUEUE_RECEIVE_STK_SIZE,
         (OS_MSG_QTY)0,
         (OS_TICK)0,
         (void *)0,

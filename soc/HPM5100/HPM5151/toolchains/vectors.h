@@ -65,7 +65,7 @@ default_irq_handler
     IRQ_DEFAULT_HANDLER 43 /* USB0 IRQ handler */
     IRQ_DEFAULT_HANDLER 44 /* XPI0 IRQ handler */
     IRQ_DEFAULT_HANDLER 45 /* Reserved */
-    IRQ_DEFAULT_HANDLER 46 /* Reserved */
+    IRQ_DEFAULT_HANDLER 46 /* DHC IRQ handler */
     IRQ_DEFAULT_HANDLER 47 /* HDMA1 IRQ handler */
     IRQ_DEFAULT_HANDLER 48 /* PGPIO IRQ handler */
     IRQ_DEFAULT_HANDLER 49 /* PEWDG IRQ handler */
@@ -135,7 +135,7 @@ __vector_table
     IRQ_HANDLER 43 /* USB0 IRQ handler */
     IRQ_HANDLER 44 /* XPI0 IRQ handler */
     IRQ_HANDLER 45 /* Reserved */
-    IRQ_HANDLER 46 /* Reserved */
+    IRQ_HANDLER 46 /* DHC IRQ handler */
     IRQ_HANDLER 47 /* HDMA1 IRQ handler */
     IRQ_HANDLER 48 /* PGPIO IRQ handler */
     IRQ_HANDLER 49 /* PEWDG IRQ handler */
@@ -220,7 +220,7 @@ __vector_table:
     IRQ_HANDLER 43 /* USB0 IRQ handler */
     IRQ_HANDLER 44 /* XPI0 IRQ handler */
     IRQ_HANDLER 45 /* Reserved */
-    IRQ_HANDLER 46 /* Reserved */
+    IRQ_HANDLER 46 /* DHC IRQ handler */
     IRQ_HANDLER 47 /* HDMA1 IRQ handler */
     IRQ_HANDLER 48 /* PGPIO IRQ handler */
     IRQ_HANDLER 49 /* PEWDG IRQ handler */

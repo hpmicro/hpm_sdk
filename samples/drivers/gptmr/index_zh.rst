@@ -11,7 +11,7 @@ GPTMR
 - 主要特征功能
 
   - 主要介绍先楫的gptmr外设的主要驱动接口说明和调用方法。更多内容请参考 `hpm_gptmr_drv.h` 的API说明以及相关用户手册。
-  - 每个定时器拥有4个独立通道，每个通道配置了一个32位分辨率的计数器（仅支持向上模式）、可配置的32位重装载寄存器。
+  - 每个定时器拥有4个独立通道。GPTMR使用32位向上计数器和重装载寄存器；GPTMRv2使用24位向上计数器和重装载寄存器。
   - 定时器的每个通道的计数器支持同步。 可参考 :ref:`gptmr_sync_counter <gptmr_sync_counter>` 例子
   - 定时器每个通道可同时支持输入捕获和输出比较，可参考 :ref:`gptmr_input_captrue <gptmr_input_captrue>` 例子， :ref:`gptmr_output_compare <gptmr_output_compare>` 例子
   - 定时器每个通道支持两个输出比较器，生成边沿PWM和中心对齐PWM。 可参考 :ref:`gptmr_generate_pwm <gptmr_generate_pwm>` 例子
@@ -252,12 +252,12 @@ GPTMR通道配置
     - 输入捕获工作模式： `gptmr_work_mode_no_capture`
     - DMA请求事件： `gptmr_dma_request_disabled`
     - 输入捕获的同步触发边沿： `gptmr_synci_edge_none`
-    - 两个输出比较的比较值： `0xFFFFFFFEUL`
-    - 重装载值： `0xFFFFFFFEUL`
+    - 两个输出比较的比较值：GPTMR为 `0xFFFFFFFEUL`，GPTMRv2为 `0xFFFFFEUL`
+    - 重装载值：GPTMR为 `0xFFFFFFFEUL`，GPTMRv2为 `0xFFFFFEUL`
     - 输出比较的极性： `high`
     - 是否使能输出比较： `true`
     - 是否使能该通道计数器会随着上一通道计数器的一起重载。 该参数不适用于通道0： `false`
-    - 是否使能软件同步： `true`
+    - 是否使能软件同步： `false`
     - 是否使能调试模式： `true`
     - 是否使能监控信号： `false`
     - 计数器模式： `gptmr_counter_mode_internal`
@@ -265,8 +265,8 @@ GPTMR通道配置
 
   - **注意** ：
 
-    - 输出比较支持快速输出逻辑 0 和逻辑 1，即把 CMP0 配置为 32’hFFFFFFFF 时，通道输出始终为逻辑 0。把CMP1 配置为 32’hFFFFFFFF，且 CMP0 不为全 1 时，通道输出始终为逻辑 1。
-    - 默认使能输出比较，如果需要恒定输出高电平或者低电平，则需要配置对应的输出比较的比较值为0xFFFFFFFFUL。
+    - 对于GPTMR v1，将CMP0配置为 `0xFFFFFFFF` 时，通道恒定输出逻辑0；将CMP1配置为 `0xFFFFFFFF` 且CMP0不为全1时，通道恒定输出逻辑1。
+    - GPTMRv2的通道配置值必须在24位范围内（`0x000000` 到 `0xFFFFFF`），不能将v1的 `0xFFFFFFFF` 填入GPTMRv2的 `config.cmp[]` 或 `config.reload`。
 
 - 定时器通道配置API:
 
@@ -323,7 +323,7 @@ GPTMR通道配置
             config.enable_software_sync = false;      /* 不使能软件同步 */
             gptmr_channel_config(HPM_GPTMR0, 0, &config, true);
 
-    - 配置定时器0通道1生成100KHz，50%占空比的边沿对齐PWM
+    - 配置定时器0通道1生成100kHz，50%占空比的边沿对齐PWM
 
       .. code-block:: c
 
@@ -332,7 +332,7 @@ GPTMR通道配置
             gptmr_channel_get_default_config(HPM_GPTMR0, &config);
             gptmr_freq = clock_get_frequency(clock_gptmr0); /* 获取GPTMR0的时钟频率 */
             config.mode = gptmr_work_mode_no_capture;  /* 无捕获 */
-            config.reload = gptmr_freq / 100000;  /* 100KHz */
+            config.reload = gptmr_freq / 100000;  /* 100kHz */
             config.cmp[0] = config.reload / 2;  /* 50%占空比 */
             config.enable_cmp_output = true;        /* 使能输出比较 */
             config.enable_software_sync = false;      /* 不使能软件同步 */
@@ -342,7 +342,7 @@ Burst 模式
 ---------------
 
 - burst 模式：计时器到达重载值达到指定的次数（burst_cfg）后停止计数。
-- 仅适用于 `hpm_soc_ip_feature.h` 有 `HPM_IP_FEATURE_GPTMR_BURST_MODE` 宏定义的SOC
+- GPTMR v1需要在 `hpm_soc_ip_feature.h` 中定义 `HPM_IP_FEATURE_GPTMR_BURST_MODE == 1`；GPTMRv2的Burst接口由 `hpm_gptmrv2_drv.h` 提供。
 
 - 相关枚举值介绍：
 
@@ -366,23 +366,27 @@ Burst 模式
     - 可使用 `gptmr_channel_disable_burst_mode` API禁能Burst模式。
     - 判断是否使能了Burst模式可使用 `gptmr_channel_is_burst_mode` API
 
-  - 当 GPTMR的 `BURST_COUNT` 等于 `BURST_CFG` 时，`BURST_COUNT` 不会再自增, 计数器也不会再计数。如果需要开启下一次计数，需要清除 'CEN' 再置位 'CEN'，然后复位计数器 'CNTRST'。如果复位GPTMR的 `BURST_COUNT`，可间接操作复位计数器 'CNTRST'。
+  - 当 `BURST_COUNT` 达到 `BURST_CFG` 时停止计数。需要重启时，可调用 `gptmr_channel_burst_mode_start_counter` 并选择 `gptmr_burst_counter_restart`；该接口依次停止计数器、复位计数器，再启动计数器。
 
-    - 开启Busrt模式计数，可使用 `gptmr_channel_burst_mode_start_counter` API。计数模式按照 `gptmr_burst_counter_mode_t` 配置。
+    - 开启Burst模式计数，可使用 `gptmr_channel_burst_mode_start_counter` API。计数模式按照 `gptmr_burst_counter_mode_t` 配置。
     - 关闭Burst模式计数，可使用 `gptmr_channel_burst_mode_stop_counter` API。
 
     - 获取GPTMR的 `BURST_COUNT` 可使用 `gptmr_channel_get_current_burst_count` API。
     - 设置GPTMR的 `BURST_CFG` 可使用 `gptmr_channel_set_target_burst_count` API。
     - 获取GPTMR的 `BURST_CFG` 可使用 `gptmr_channel_get_target_burst_count` API。
 
-- 举例：GPTMR0通道1 Burst模式配置，重载为1S，计数10次，计数模式为重启模式
+- 举例：使用板级宏选择的GPTMR通道，配置1秒周期、10次计数的Burst模式，并以重启模式重新计数
 
   .. code-block:: c
 
         #include <stdio.h>
         #include "board.h"
         #include "hpm_sysctl_drv.h"
+        #ifdef HPMSOC_HAS_HPMSDK_GPTMRV2
+        #include "hpm_gptmrv2_drv.h"
+        #else
         #include "hpm_gptmr_drv.h"
+        #endif
         #include "hpm_debug_console.h"
 
         #define APP_BOARD_GPTMR               BOARD_GPTMR
@@ -425,29 +429,41 @@ Burst 模式
 
         static void timer_config(void)
         {
-            uint32_t gptmr_freq;
+            uint32_t gptmr_freq, counter_freq;
             gptmr_channel_config_t config;
 
             gptmr_freq = board_init_gptmr_clock(APP_BOARD_GPTMR);
             /* config 缺省关闭了单次模式-OP mode */
             gptmr_channel_get_default_config(APP_BOARD_GPTMR, &config);
             /* reload为1S */
-            config.reload = gptmr_freq / 1000 * APP_TICK_MS;
-            gptmr_channel_config(APP_BOARD_GPTMR, APP_BOARD_GPTMR_CH, &config, false);
+            #ifdef HPMSOC_HAS_HPMSDK_GPTMRV2
+            config.prescaler = gptmr_freq / 100000UL;
+            if (config.prescaler == 0U) {
+                config.prescaler = 1U;
+            }
+            counter_freq = gptmr_freq / config.prescaler;
+            #else
+            counter_freq = gptmr_freq;
+            #endif
+            config.reload = ((uint64_t)counter_freq * APP_TICK_MS) / 1000U;
+            if (gptmr_channel_config(APP_BOARD_GPTMR, APP_BOARD_GPTMR_CH, &config, false) != status_success) {
+                printf("GPTMR channel configuration failed\n");
+                return;
+            }
 
             /*设置GPTMR的 `BURST_CFG` 为10，计数10次 */
             gptmr_channel_set_target_burst_count(APP_BOARD_GPTMR, APP_BOARD_GPTMR_CH, 10);
             /* 使能Burst模式 */
-            gptmr_channel_enable_burst_mode(APP_BOARD_GPTMR, APP_BOARD_GPTMR_CH);
+            if (gptmr_channel_enable_burst_mode(APP_BOARD_GPTMR, APP_BOARD_GPTMR_CH) != status_success) {
+                printf("GPTMR Burst mode configuration failed\n");
+                return;
+            }
             /* 使能计数器 */
             gptmr_start_counter(APP_BOARD_GPTMR, APP_BOARD_GPTMR_CH);
             /* 使能 reload中断 */
             gptmr_enable_irq(APP_BOARD_GPTMR, GPTMR_CH_RLD_IRQ_MASK(APP_BOARD_GPTMR_CH));
             intc_m_enable_irq_with_priority(APP_BOARD_GPTMR_IRQ, 1);
         }
-
-
-
 
 GPTMR例子
 ------------
@@ -463,7 +479,6 @@ GPTMR例子
   output_compare/README_zh
   pwm_generate/README_zh
   pwm_measure/README_zh
-  sent_signal_decode/README_zh
   t_shape_accel_decel/README_zh
   timer_basic/README_zh
 

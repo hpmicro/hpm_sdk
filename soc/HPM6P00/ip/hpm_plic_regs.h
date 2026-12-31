@@ -10,27 +10,27 @@
 #define HPM_PLIC_H
 
 typedef struct {
-    __RW uint32_t FEATURE;                     /* 0x0: Feature enable register */
-    __RW uint32_t PRIORITY[110];               /* 0x4 - 0x1B8: Source priority */
-    __R  uint8_t  RESERVED0[3652];             /* 0x1BC - 0xFFF: Reserved */
-    __RW uint32_t PENDING[4];                  /* 0x1000 - 0x100C: Pending status */
-    __R  uint8_t  RESERVED1[112];              /* 0x1010 - 0x107F: Reserved */
-    __R  uint32_t TRIGGER[4];                  /* 0x1080 - 0x108C: Trigger type */
-    __R  uint8_t  RESERVED2[112];              /* 0x1090 - 0x10FF: Reserved */
-    __R  uint32_t NUMBER;                      /* 0x1100: Number of supported interrupt sources and targets */
-    __R  uint32_t INFO;                        /* 0x1104: Version and the maximum priority */
-    __R  uint8_t  RESERVED3[3832];             /* 0x1108 - 0x1FFF: Reserved */
+    HPM_REG_RW uint32_t FEATURE;                     /* 0x0: Feature enable register */
+    HPM_REG_RW uint32_t PRIORITY[110];               /* 0x4 - 0x1B8: Source priority */
+    HPM_REG_RO uint8_t  RESERVED0[3652];             /* 0x1BC - 0xFFF: Reserved */
+    HPM_REG_RW uint32_t PENDING[4];                  /* 0x1000 - 0x100C: Pending status */
+    HPM_REG_RO uint8_t  RESERVED1[112];              /* 0x1010 - 0x107F: Reserved */
+    HPM_REG_RW uint32_t TRIGGER[4];                  /* 0x1080 - 0x108C: Trigger type */
+    HPM_REG_RO uint8_t  RESERVED2[112];              /* 0x1090 - 0x10FF: Reserved */
+    HPM_REG_RO uint32_t NUMBER;                      /* 0x1100: Number of supported interrupt sources and targets */
+    HPM_REG_RO uint32_t INFO;                        /* 0x1104: Version and the maximum priority */
+    HPM_REG_RO uint8_t  RESERVED3[3832];             /* 0x1108 - 0x1FFF: Reserved */
     struct {
-        __RW uint32_t INTEN[6];                /* 0x2000 - 0x2014: machine interrupt enable */
-        __R  uint8_t  RESERVED0[104];          /* 0x2018 - 0x207F: Reserved */
+        HPM_REG_RW uint32_t INTEN[6];                /* 0x2000 - 0x2014: machine interrupt enable */
+        HPM_REG_RO uint8_t  RESERVED0[104];          /* 0x2018 - 0x207F: Reserved */
     } TARGETINT[2];
-    __R  uint8_t  RESERVED4[2088704];          /* 0x2100 - 0x1FFFFF: Reserved */
+    HPM_REG_RO uint8_t  RESERVED4[2088704];          /* 0x2100 - 0x1FFFFF: Reserved */
     struct {
-        __RW uint32_t THRESHOLD;               /* 0x200000: Target0 priority threshold */
-        __RW uint32_t CLAIM;                   /* 0x200004: Target claim and complete */
-        __R  uint8_t  RESERVED0[1016];         /* 0x200008 - 0x2003FF: Reserved */
-        __RW uint32_t PPS;                     /* 0x200400: Preempted priority stack */
-        __R  uint8_t  RESERVED1[3068];         /* 0x200404 - 0x200FFF: Reserved */
+        HPM_REG_RW uint32_t THRESHOLD;               /* 0x200000: Target0 priority threshold */
+        HPM_REG_RW uint32_t CLAIM;                   /* 0x200004: Target claim and complete */
+        HPM_REG_RO uint8_t  RESERVED0[1016];         /* 0x200008 - 0x2003FF: Reserved */
+        HPM_REG_RW uint32_t PPS;                     /* 0x200400: Preempted priority stack */
+        HPM_REG_RO uint8_t  RESERVED1[3068];         /* 0x200404 - 0x200FFF: Reserved */
     } TARGETCONFIG[2];
 } PLIC_Type;
 
@@ -86,7 +86,7 @@ typedef struct {
 
 /* Bitfield definition for register array: TRIGGER */
 /*
- * INTERRUPT (RO)
+ * INTERRUPT (RW)
  *
  * The interrupt trigger type of interrupt sources. Every interrupt source occupies 1 bit.
  * 0: Level-triggered interrupt
@@ -94,6 +94,7 @@ typedef struct {
  */
 #define PLIC_TRIGGER_INTERRUPT_MASK (0xFFFFFFFFUL)
 #define PLIC_TRIGGER_INTERRUPT_SHIFT (0U)
+#define PLIC_TRIGGER_INTERRUPT_SET(x) (((uint32_t)(x) << PLIC_TRIGGER_INTERRUPT_SHIFT) & PLIC_TRIGGER_INTERRUPT_MASK)
 #define PLIC_TRIGGER_INTERRUPT_GET(x) (((uint32_t)(x) & PLIC_TRIGGER_INTERRUPT_MASK) >> PLIC_TRIGGER_INTERRUPT_SHIFT)
 
 /* Bitfield definition for register: NUMBER */

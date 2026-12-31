@@ -43,8 +43,8 @@ CMake 配置参数说明
 - ``CONFIG_ESP_HOSTED_SPI_CLOCK_FREQ_MHZ``：SPI 时钟频率，本示例设置为 10MHz，ESP32的SPI从机采样频率最大到10MHZ,请根据实际芯片能力调整.
 - ``CONFIG_ESP_HOSTED_DFLT_TASK_STACK``: esp-hosted负责SPI通信的具体事务和负责处理接收到的数据的任务栈大小
 - ``CONFIG_ESP_HOSTED_RPC_TASK_STACK_SIZE``：esp-hosted负责监听、接收来自远程过程调用（RPC）对端的数据包或消息，并进行处理、负责将本地需要通过 RPC 发送的数据包或消息，打包并发送到对端的线程栈大小
-- ``DCONFIG_ESP_HOSTED_SPI_MODE``: SPI 模式选择，本示例使用模式 2（CPOL=1, CPHA=0）,需要与 ESP32 固件端保持一致。
-- ``DCONFIG_SLAVE_IDF_TARGET_ESP32``：指定从机芯片类型为 ESP32。如需其他型号，比如 ESP32-C3，请修改为相应宏定义为DCONFIG_SLAVE_IDF_TARGET_ESP32C3。
+- ``CONFIG_ESP_HOSTED_SPI_MODE``: SPI 模式选择，本示例使用模式 2（CPOL=1, CPHA=0）,需要与 ESP32 固件端保持一致。
+- ``CONFIG_SLAVE_IDF_TARGET_ESP32``：指定从机芯片类型为 ESP32。如需其他型号，比如 ESP32-C3，请修改为相应宏定义为CONFIG_SLAVE_IDF_TARGET_ESP32C3。
 
 详细参数可参考 ``CMakeLists.txt`` 文件。
 

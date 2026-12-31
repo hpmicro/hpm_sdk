@@ -20,6 +20,16 @@ configuration
 Running the example
 -------------------
 
+- On a watchdog timeout, the example stops periodic triggering and the SEI engine,
+  then waits 1 s in the main loop before resetting the communication state and retrying.
+  On a transfer error, the example prints ``TRX Error!`` and skips position output for that interrupt.
+  The normal communication period is 200 ms.
+
+- To check reconnection, keep the encoder powered at +9V, disconnect DATA_P/DATA_N, then reconnect them.
+  After ``WDG Active!``, the console prints ``Restarting sei communication!`` following the retry delay.
+  Check that position output resumes after reconnection; further watchdog timeouts cause delayed retries
+  if communication is still unavailable.
+
 - When the example runs successfully, the console shows the following log. Rotate the encoder and the POS value will change.
 
 

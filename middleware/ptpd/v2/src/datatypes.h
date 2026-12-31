@@ -124,6 +124,23 @@ typedef struct
     Integer8 logMessageInterval;
 } MsgHeader;
 
+/**
+ * @brief Pending transmit-timestamp slot
+ *
+ * Holds a frame whose transmit timestamp has not come back yet. The pbuf is the
+ * one handed over by netSendEvent()/netSendPeerEvent() on success, so ptpd owns
+ * one reference to it until netTsDrop() gives it back. sequenceId is the value
+ * the frame was packed with, so the harvested sample can be matched against the
+ * message that consumes it. reqHeader is used by the Pdelay_Resp slot only: its
+ * Follow_Up needs the request header after the next received message has
+ * overwritten msgTmpHeader.
+ */
+typedef struct {
+    struct pbuf        *pbuf;       /**< non-NULL = slot busy, ptpd holds a reference */
+    UInteger16          sequenceId; /**< sequence number the frame carried when packed */
+    MsgHeader           reqHeader;  /**< Pdelay_Resp slot only: the triggering request */
+} PtpTxPending;
+
 
 /**
  * \brief Announce message fields (Table 25 of the spec)
@@ -458,9 +475,25 @@ typedef struct
 	TimeInternal pdelay_t3; /**< peer delay time t3 */
 	TimeInternal pdelay_t4; /**< peer delay time t4 */
 
+    /* The two transmit samples above are filled asynchronously: each is tagged
+     * with the sequence number it was sent with, so a consumer can reject a
+     * sample that was never harvested (or belongs to another round-trip). */
+    Boolean    pdelayT1Valid; /**< pdelay_t1 holds a timestamp for pdelayT1Seq */
+    UInteger16 pdelayT1Seq;   /**< sequenceId the pdelay_t1 sample belongs to */
+    Boolean    delayReqTsValid; /**< timestamp_delayReqSend holds a timestamp */
+    UInteger16 delayReqTsSeq;   /**< sequenceId that sample belongs to */
+
     TimeInternal timestamp_syncRecieve; /**< timestamp of Sync message */
     TimeInternal timestamp_delayReqSend; /**< timestamp of delay request message */
     TimeInternal timestamp_delayReqRecieve; /**< timestamp of delay request message */
+
+    /* Pending transmit timestamps: the ENET port writes a frame's timestamp back
+     * at descriptor reclaim, so a frame that needs it is kept here until
+     * processTxTimestamps() picks it up. */
+    PtpTxPending pendSync;
+    PtpTxPending pendDelayReq;
+    PtpTxPending pendPDelayReq;
+    PtpTxPending pendPDelayResp;
 
     TimeInternal correctionField_sync; /**< correction field of Sync and FollowUp messages */
     TimeInternal correctionField_pDelayResp; /**< correction fieald of peedr delay response */

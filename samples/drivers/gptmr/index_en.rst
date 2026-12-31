@@ -12,8 +12,8 @@ Overview
 
   - 4 independent channels per timer, each with:
 
-    - 32-bit up-counting timer
-    - Configurable 32-bit reload register
+    - Up-counting timer: 32 bits for GPTMR, 24 bits for GPTMRv2
+    - Reload register: 32 bits for GPTMR, 24 bits for GPTMRv2
 
   - Channel counter synchronization support. See :ref:`gptmr_sync_counter <gptmr_sync_counter>`
 
@@ -249,12 +249,12 @@ GPTMR Channel Configuration
     - Input capture mode: `gptmr_work_mode_no_capture`
     - DMA request: `gptmr_dma_request_disabled`
     - Sync edge: `gptmr_synci_edge_none`
-    - Comparator values: `0xFFFFFFFEUL`
-    - Reload value: `0xFFFFFFFEUL`
+    - Comparator values: GPTMR `0xFFFFFFFEUL`, GPTMRv2 `0xFFFFFEUL`
+    - Reload value: GPTMR `0xFFFFFFFEUL`, GPTMRv2 `0xFFFFFEUL`
     - Output polarity: `high`
     - Comparator output: `true`
     - Chain reload: `false`
-    - Software sync: `true`
+    - Software sync: `false`
     - Debug mode: `true`
     - Monitor enable: `false`
     - Counter mode: `gptmr_counter_mode_internal`
@@ -262,8 +262,8 @@ GPTMR Channel Configuration
 
   - **Note**:
 
-    - For constant output: Set CMP0=0xFFFFFFFF for low, CMP1=0xFFFFFFFF for high
-    - Comparator outputs override when both CMP0/CMP1 set to 0xFFFFFFFF
+    - For GPTMR v1 constant output: Set CMP0=0xFFFFFFFF for low, or CMP1=0xFFFFFFFF with CMP0 not all ones for high.
+    - GPTMRv2 channel configuration values must fit in 24 bits (`0x000000` to `0xFFFFFF`). The v1 `0xFFFFFFFF` value cannot be used in GPTMRv2 `config.cmp[]` or `config.reload`.
 
 - Channel Configuration API:
 
@@ -318,7 +318,7 @@ GPTMR Channel Configuration
         config.enable_software_sync = false;
         gptmr_channel_config(HPM_GPTMR0, 0, &config, true);
 
-  - Example 2: 100KHz PWM
+  - Example 2: 100kHz PWM
 
     .. code-block:: c
 
@@ -327,7 +327,7 @@ GPTMR Channel Configuration
         gptmr_channel_get_default_config(HPM_GPTMR0, &config);
         gptmr_freq = clock_get_frequency(clock_gptmr0);
         config.mode = gptmr_work_mode_no_capture;
-        config.reload = gptmr_freq / 100000; /* 100KHz */
+        config.reload = gptmr_freq / 100000; /* 100kHz */
         config.cmp[0] = config.reload / 2;   /* 50% duty */
         config.enable_cmp_output = true;
         config.enable_software_sync = false;
@@ -337,7 +337,7 @@ Burst Mode
 ---------------
 
 - Burst mode: The timer stops counting after reaching the reload value for the specified number of times (target_burst_count).
-- Only applicable to SOCs where the macro `HPM_IP_FEATURE_GPTMR_BURST_MODE` is defined in `hpm_soc_ip_feature.h`.
+- For GPTMR v1, Burst mode requires `HPM_IP_FEATURE_GPTMR_BURST_MODE == 1` in `hpm_soc_ip_feature.h`. GPTMRv2 provides the Burst APIs through `hpm_gptmrv2_drv.h`.
 
 - Introduction to related enumeration values:
 
@@ -361,7 +361,7 @@ Burst Mode
     - Burst mode can be disabled using the `gptmr_channel_disable_burst_mode` API.
     - To check if Burst mode is enabled, use the `gptmr_channel_is_burst_mode` API.
 
-  - When `BURST_COUNT` of GPTMR equals `BURST_CFG`, `BURST_COUNT` will no longer increment, and the counter will stop counting. To start the next count, clear 'CEN' and set 'CEN' again, then reset the counter 'CNTRST'. Resetting the `BURST_COUNT` of GPTMR can be indirectly achieved by resetting the counter 'CNTRST'.
+  - When `BURST_COUNT` reaches `BURST_CFG`, counting stops. Use `gptmr_channel_burst_mode_start_counter` with `gptmr_burst_counter_restart` to restart; the helper stops the counter, resets it, and then starts it, in that order.
 
     - To start counting in Burst mode, use the `gptmr_channel_burst_mode_start_counter` API. The counting mode is configured according to `gptmr_burst_counter_mode_t`.
     - To stop counting in Burst mode, use the `gptmr_channel_burst_mode_stop_counter` API.
@@ -370,14 +370,18 @@ Burst Mode
     - `BURST_CFG` of GPTMR can be set using the `gptmr_channel_set_target_burst_count` API.
     - `BURST_CFG` of GPTMR can be obtained using the `gptmr_channel_get_target_burst_count` API.
 
-- Example: Configuration of GPTMR0 channel 1 in Burst mode with a reload value of 1 second and counting 10 times in restart mode
+- Example: Configure the board-selected GPTMR channel in Burst mode with a 1-second period and a target count of 10, using restart mode
 
   .. code-block:: c
 
         #include <stdio.h>
         #include "board.h"
         #include "hpm_sysctl_drv.h"
+        #ifdef HPMSOC_HAS_HPMSDK_GPTMRV2
+        #include "hpm_gptmrv2_drv.h"
+        #else
         #include "hpm_gptmr_drv.h"
+        #endif
         #include "hpm_debug_console.h"
 
         #define APP_BOARD_GPTMR               BOARD_GPTMR
@@ -420,20 +424,35 @@ Burst Mode
 
         static void timer_config(void)
         {
-            uint32_t gptmr_freq;
+            uint32_t gptmr_freq, counter_freq;
             gptmr_channel_config_t config;
 
             gptmr_freq = board_init_gptmr_clock(APP_BOARD_GPTMR);
             /* The default configuration disables single-cycle mode (OP mode) */
             gptmr_channel_get_default_config(APP_BOARD_GPTMR, &config);
             /* Reload value set to 1 second */
-            config.reload = gptmr_freq / 1000 * APP_TICK_MS;
-            gptmr_channel_config(APP_BOARD_GPTMR, APP_BOARD_GPTMR_CH, &config, false);
+            #ifdef HPMSOC_HAS_HPMSDK_GPTMRV2
+            config.prescaler = gptmr_freq / 100000UL;
+            if (config.prescaler == 0U) {
+                config.prescaler = 1U;
+            }
+            counter_freq = gptmr_freq / config.prescaler;
+            #else
+            counter_freq = gptmr_freq;
+            #endif
+            config.reload = ((uint64_t)counter_freq * APP_TICK_MS) / 1000U;
+            if (gptmr_channel_config(APP_BOARD_GPTMR, APP_BOARD_GPTMR_CH, &config, false) != status_success) {
+                printf("GPTMR channel configuration failed\n");
+                return;
+            }
 
             /* Set `BURST_CFG` of GPTMR to 10 (count 10 times) */
             gptmr_channel_set_target_burst_count(APP_BOARD_GPTMR, APP_BOARD_GPTMR_CH, 10);
             /* Enable Burst mode */
-            gptmr_channel_enable_burst_mode(APP_BOARD_GPTMR, APP_BOARD_GPTMR_CH);
+            if (gptmr_channel_enable_burst_mode(APP_BOARD_GPTMR, APP_BOARD_GPTMR_CH) != status_success) {
+                printf("GPTMR Burst mode configuration failed\n");
+                return;
+            }
             /* Enable the counter */
             gptmr_start_counter(APP_BOARD_GPTMR, APP_BOARD_GPTMR_CH);
             /* Enable reload interrupt */
@@ -442,8 +461,10 @@ Burst Mode
         }
 
 
-GPTMR samplse
+GPTMR samples
 ----------------
+
+See also :doc:`SENT signal decoding <../../sent/decode/README_en>`.
 
 .. toctree::
   :maxdepth: 3
@@ -456,7 +477,6 @@ GPTMR samplse
   output_compare/README_en
   pwm_generate/README_en
   pwm_measure/README_en
-  sent_signal_decode/README_en
   t_shape_accel_decel/README_en
   timer_basic/README_en
 

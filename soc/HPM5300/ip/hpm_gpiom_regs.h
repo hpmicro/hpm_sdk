@@ -11,7 +11,7 @@
 
 typedef struct {
     struct {
-        __RW uint32_t PIN[32];                 /* 0x0 - 0x7C: GPIO mananger */
+        HPM_REG_RW uint32_t PIN[32];                 /* 0x0 - 0x7C: GPIO mananger */
     } ASSIGN[15];
 } GPIOM_Type;
 

@@ -24,7 +24,7 @@ For this example, user should set used camera device module in CMakeList.txt
 Note
 ----
 
-When using ov5640 camera, the ram and flash_xip target is not supported since ov5640 `framebuffer` is too large， please use flash_sdram_xip target.
+When using ov5640 camera, the ram and flash_xip target is not supported since ov5640 `framebuffer` is too large, please use flash_sdram_xip target.
 
 Running the example
 -------------------

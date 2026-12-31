@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2025 HPMicro
+ * Copyright (c) 2022-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -278,11 +278,14 @@ static inline void pllctlv2_disable_slow_lock(PLLCTLV2_Type *ptr, pllctlv2_pll_t
  * @brief Configures the post-divider for a specific PLL output clock
  * @param [in] ptr Base address of the PLLCTLV2 peripheral
  * @param [in] pll Index of the PLL to configure (pllctlv2_pll0 through pllctlv2_pll6)
- * @param [in] clk Post-divider output index (pllctlv2_clk0 through pllctlv2_clk3)
+ * @param [in] clk Post-divider output index, must be a divider that actually
+ *                 exists on this PLL (see PLLCTL_SOC_PLL_DIV_COUNT in hpm_soc_feature.h)
  * @param [in] div_value Divider value selection (pllctlv2_div_1p0 through pllctlv2_div_13p6)
+ * @return status_success if the post-divider is configured successfully
+ * @return status_invalid_argument if any parameter is NULL or out of range
  * @note The actual divider ratio is calculated as 1 + div_value/5
  */
-void pllctlv2_set_postdiv(PLLCTLV2_Type *ptr, pllctlv2_pll_t pll, pllctlv2_clk_t clk, pllctlv2_div_t div_value);
+hpm_stat_t pllctlv2_set_postdiv(PLLCTLV2_Type *ptr, pllctlv2_pll_t pll, pllctlv2_clk_t clk, pllctlv2_div_t div_value);
 
 /**
  * @brief Configures the PLL frequency using direct MFI and MFN values
@@ -319,8 +322,9 @@ uint32_t pllctlv2_get_pll_freq_in_hz(PLLCTLV2_Type *ptr, pllctlv2_pll_t pll);
  * @brief Retrieves the frequency of a specific PLL post-divider output
  * @param [in] ptr Base address of the PLLCTLV2 peripheral
  * @param [in] pll Index of the PLL to query (pllctlv2_pll0 through pllctlv2_pll6)
- * @param [in] clk Post-divider output index (pllctlv2_clk0 through pllctlv2_clk3)
- * @return Frequency of the selected post-divider output in Hertz
+ * @param [in] clk Post-divider output index, must be a divider that actually
+ *                 exists on this PLL (see PLLCTL_SOC_PLL_DIV_COUNT in hpm_soc_feature.h)
+ * @return Frequency of the selected post-divider output in Hertz, 0 if any parameter is invalid
  */
 uint32_t pllctlv2_get_pll_postdiv_freq_in_hz(PLLCTLV2_Type *ptr, pllctlv2_pll_t pll, pllctlv2_clk_t clk);
 

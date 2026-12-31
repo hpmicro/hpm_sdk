@@ -6,7 +6,7 @@ GPTMR MONITOR
 Overview
 --------
 
-This sample demonstrates monitoring the periodic input signal. When the width exceeds the range (less than the minimum monitoring value and greater than the maximum monitoring value), a capture interrupt is triggered.
+This sample monitors the period of the input signal by default. A capture interrupt is triggered when the monitored value is less than the minimum or greater than the maximum. Set APP_GPTMR_MONITOR_SEL to monitor_signal_high_level_time to monitor the high-level duration instead.
 
 Board Setting
 -------------

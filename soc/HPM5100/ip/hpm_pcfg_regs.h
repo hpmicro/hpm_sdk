@@ -10,18 +10,18 @@
 #define HPM_PCFG_H
 
 typedef struct {
-    __RW uint32_t BANDGAP;                     /* 0x0: BANGGAP control */
-    __RW uint32_t LDO1P1;                      /* 0x4: 1V LDO config */
-    __RW uint32_t LDO2P5;                      /* 0x8: 2.5V LDO config */
-    __R  uint8_t  RESERVED0[56];               /* 0xC - 0x43: Reserved */
-    __RW uint32_t WAKE_CAUSE;                  /* 0x44: Wake up source */
-    __RW uint32_t WAKE_MASK;                   /* 0x48: Wake up mask */
-    __RW uint32_t SCG_CTRL;                    /* 0x4C: Clock gate control in PMIC */
-    __R  uint8_t  RESERVED1[16];               /* 0x50 - 0x5F: Reserved */
-    __RW uint32_t RC24M;                       /* 0x60: RC 24M config */
-    __RW uint32_t RC24M_TRACK;                 /* 0x64: RC 24M track mode */
-    __RW uint32_t TRACK_TARGET;                /* 0x68: RC 24M track target */
-    __R  uint32_t STATUS;                      /* 0x6C: RC 24M track status */
+    HPM_REG_RW uint32_t BANDGAP;                     /* 0x0: BANGGAP control */
+    HPM_REG_RW uint32_t LDO1P1;                      /* 0x4: 1V LDO config */
+    HPM_REG_RW uint32_t LDO2P5;                      /* 0x8: 2.5V LDO config */
+    HPM_REG_RO uint8_t  RESERVED0[56];               /* 0xC - 0x43: Reserved */
+    HPM_REG_RW uint32_t WAKE_CAUSE;                  /* 0x44: Wake up source */
+    HPM_REG_RW uint32_t WAKE_MASK;                   /* 0x48: Wake up mask */
+    HPM_REG_RW uint32_t SCG_CTRL;                    /* 0x4C: Clock gate control in PMIC */
+    HPM_REG_RO uint8_t  RESERVED1[16];               /* 0x50 - 0x5F: Reserved */
+    HPM_REG_RW uint32_t RC24M;                       /* 0x60: RC 24M config */
+    HPM_REG_RW uint32_t RC24M_TRACK;                 /* 0x64: RC 24M track mode */
+    HPM_REG_RW uint32_t TRACK_TARGET;                /* 0x68: RC 24M track target */
+    HPM_REG_RO uint32_t STATUS;                      /* 0x6C: RC 24M track status */
 } PCFG_Type;
 
 

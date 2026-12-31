@@ -10,10 +10,10 @@
 #define HPM_BPOR_H
 
 typedef struct {
-    __RW uint32_t POR_CAUSE;                   /* 0x0: Power on cause */
-    __RW uint32_t POR_SELECT;                  /* 0x4: Power on select */
-    __RW uint32_t POR_CONFIG;                  /* 0x8: Power on reset config */
-    __RW uint32_t POR_CONTROL;                 /* 0xC: Power down control */
+    HPM_REG_RW uint32_t POR_CAUSE;                   /* 0x0: Power on cause */
+    HPM_REG_RW uint32_t POR_SELECT;                  /* 0x4: Power on select */
+    HPM_REG_RW uint32_t POR_CONFIG;                  /* 0x8: Power on reset config */
+    HPM_REG_RW uint32_t POR_CONTROL;                 /* 0xC: Power down control */
 } BPOR_Type;
 
 

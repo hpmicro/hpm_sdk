@@ -11,7 +11,7 @@ This sample show uart rxline status detection function, included Overrun errors,
 Board Setting
 -------------
 
-- Except for the break tes, all others Use the usb2ttl module for testing,connect the tx pin of the module to rx pin of the board to be tested, connect the rx pin of the module to tx pin of the board to be tested,and connect th gnd pin of the module to gnd pin of the board to be tested
+- Except for the break test, all other tests use the usb2ttl module for testing,connect the tx pin of the module to rx pin of the board to be tested, connect the rx pin of the module to tx pin of the board to be tested,and connect the gnd pin of the module to gnd pin of the board to be tested
 
 - Please refer to  :ref:`Pin Description <board_resource>`  for specific board
 
@@ -23,7 +23,7 @@ Notice
 Run steps
 ---------
 
-When the project runs correctly, the serial port terminal will output the information like：
+When the project runs correctly, the serial port terminal will output the information like:
 
 .. code-block:: console
 
@@ -107,7 +107,7 @@ parity error test
 framing error test
 ~~~~~~~~~~~~~~~~~~
 
-- Manually input the '3' character through the serial port, it will prompt that the uart of the sending end needs to be configured as follows in advance：
+- Manually input the '3' character through the serial port, it will prompt that the uart of the sending end needs to be configured as follows in advance:
 
 - Serial port baud rate is set to ``115200bps`` , ``8 bits data length``  with ``one stop bit``  and ``no parity bit``
 

@@ -20,7 +20,7 @@ Board Settings
 Project Configurations
 ----------------------
 
-- None
+- Optional ``-DPTP4TSYNC_BOOT_VERBOSE=1`` prints boot lines such as ``add domain``, ``add port`` and ``set prio``. Default is off
 
 Run Example
 -----------
@@ -35,15 +35,16 @@ Run Example
      This is a TSW demo: PTP Master
      TSW phy init passed !
      starting task 'syn eth0' ... done
-     PTP4TSYNC | add domain 0
-     PTP4TSYNC | set ptp traffic priority=0 (Background) for domain 0
-     PTP4TSYNC | add eth0 to domain 0
+     PTP4TSYNC | SYNC INTERVAL TIMER : 125 ms
+     PTP4TSYNC | ANNOUNCE INTERVAL TIMER : 1000 ms
+     PTP4TSYNC | PDELAY INTERVAL TIMER : 1000 ms
+     PTP4TSYNC | logSync=-3 logAnnc=0 logPdelay=0
+     PTP4TSYNC | defer tx pdreq=1 annc=1
+     PTP4TSYNC | syncReceiptTimeout=3 announceReceiptTimeout=3
+     PTP4TSYNC | prio1=253 prio2=255 clockClass=248
      Link Status: Down
      Link Status: Up
      Link Speed:  1000Mbps
      Link Duplex: Full duplex
-     domain   0: domaintime=1726133403.019751880 or Thu Sep 12 09:30:03 2024
-     domain   0: domaintime=1726133406.025912960 or Thu Sep 12 09:30:06 2024
-     domain   0: domaintime=1726133409.031911990 or Thu Sep 12 09:30:09 2024
 
 

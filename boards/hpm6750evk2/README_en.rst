@@ -6,7 +6,7 @@ HPM6750EVK2
 Overview
 --------
 
-The HPM6750 is a dual-core flashless MCU running 816Mhz. It has a 2MB continuous on-chip ram. Also, it provides various memory interfaces, including SDRAM, Quad SPI NOR Flash, SD/eMMC. It integrates rich audio and video interfaces, including LCD, pixel DMA, camera, and I2S audio interfaces.
+The HPM6750 is a dual-core flashless MCU running 816MHz. It has a 2MB continuous on-chip ram. Also, it provides various memory interfaces, including SDRAM, Quad SPI NOR Flash, SD/eMMC. It integrates rich audio and video interfaces, including LCD, pixel DMA, camera, and I2S audio interfaces.
 
 .. image:: doc/hpm6750evk2.png
    :alt: hpm6750evk2

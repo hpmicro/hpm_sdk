@@ -131,6 +131,49 @@ typedef enum {
 #endif
 } adc16_irq_event_t;
 
+#if defined(HPM_IP_FEATURE_ADC16_HAS_TRIG_OUT) && HPM_IP_FEATURE_ADC16_HAS_TRIG_OUT
+/**
+ * @brief ADC16 TRIG_OUT source select (TRIGMUX_EN).
+ *
+ * Selects which ADC status events drive the ADC trigger-output pulse. The resulting
+ * TRIG_OUT may then be routed by the SoC trigger matrix (TRGM) to other modules.
+ * Bit positions follow @c TRIGMUX_EN; they coincide with the corresponding
+ * @ref adc16_irq_event_t masks where both exist.
+ *
+ * Watchdog sources use TRIGMUX_EN[15:0] (one bit per channel):
+ * - all channels: @ref adc16_trigout_source_wdog_all
+ * - one channel: @ref ADC16_TRIGOUT_SOURCE_WDOG_CH (@c ch)
+ * - several channels: OR of @ref ADC16_TRIGOUT_SOURCE_WDOG_CH values
+ *
+ * Pass the mask to @ref adc16_enable_trigout_source / @ref adc16_disable_trigout_source.
+ */
+typedef enum {
+#if defined(ADC16_TRIGMUX_EN_TRIG_CMPT_MASK)
+    /** Preemption / trigger conversion complete (TRIGMUX_EN TRIG_CMPT; not on all SoCs). */
+    adc16_trigout_source_trig_complete       = ADC16_TRIGMUX_EN_TRIG_CMPT_MASK,
+#endif
+    /** Sequence queue complete. */
+    adc16_trigout_source_seq_full_complete   = ADC16_TRIGMUX_EN_SEQ_CMPT_MASK,
+    /** Sequence single conversion complete. */
+    adc16_trigout_source_seq_single_complete = ADC16_TRIGMUX_EN_SEQ_CVC_MASK,
+    /** Sequence DMA stop-position reached. */
+    adc16_trigout_source_seq_stop_pos        = ADC16_TRIGMUX_EN_STOP_POS_MASK,
+    /**
+     * Enable TRIG_OUT for watchdog events on every channel (TRIGMUX_EN[15:0] = all 1s).
+     * For a single channel use @ref ADC16_TRIGOUT_SOURCE_WDOG_CH; for a subset OR those macros.
+     */
+    adc16_trigout_source_wdog_all            = ADC16_TRIGMUX_EN_WDOG_MASK,
+} adc16_trigout_source_t;
+
+/**
+ * @brief TRIG_OUT source mask for watchdog on one ADC channel.
+ *
+ * Sets only bit @p ch in TRIGMUX_EN[15:0]. Combine with @c | for multiple channels.
+ * @param ch Channel index (0 .. 15).
+ */
+#define ADC16_TRIGOUT_SOURCE_WDOG_CH(ch) (ADC16_TRIGMUX_EN_WDOG_SET(1UL << (ch)))
+#endif
+
 #if defined(HPM_IP_FEATURE_ADC16_HAS_DIFF_MODE) && HPM_IP_FEATURE_ADC16_HAS_DIFF_MODE
 /**
  * @brief ADC16 differential result code format (CONV_CFG0 POS_MODE).
@@ -138,8 +181,6 @@ typedef enum {
  *       single-ended vs differential wiring; it selects how the master-minus-slave
  *       result is encoded on the 16-bit bus. @c full_resolution=1 ignores POS_MODE on HW;
  *       only @c full_resolution=0 applies @c position_mode. Combine both fields accordingly.
- * @note Enum names @c differential / @c single_ended are misleading; planned rename
- *       to @c signed / @c offset — see @c .cursor/plans/adc16_diff_pos_mode_rename.plan.md.
  */
 typedef enum {
     /** POS_MODE=0: signed -32768..+32767; output 0 when master and slave ADC results are equal (zero differential). */
@@ -147,6 +188,26 @@ typedef enum {
     /** POS_MODE=1: offset binary 0..65535; output 32768 when master and slave ADC results are equal (zero differential). */
     adc16_diff_pos_mode_single_ended
 } adc16_diff_pos_mode_t;
+#endif
+
+#if defined(HPM_IP_FEATURE_ADC16_WDOG_OPTION) && HPM_IP_FEATURE_ADC16_WDOG_OPTION
+/** @brief Define ADC16 watchdog threshold options. */
+typedef enum {
+    /** Assert watchdog event when result < thshdl or result > thshdh. */
+    adc16_wdog_out_of_window = 0,
+    /** Assert watchdog event when thshdl <= result <= thshdh. */
+    adc16_wdog_in_window = 1,
+} adc16_wdog_option_t;
+#endif
+
+#if !defined(HPM_IP_FEATURE_ADC16_NO_TRIGOUT_LEN) || !HPM_IP_FEATURE_ADC16_NO_TRIGOUT_LEN
+/** @brief ADC16 trigger-output pulse width (TRIGOUT_LEN in ADC_CFG0), in ADC controller clocks before the clock divider. */
+typedef enum {
+    adc16_trigout_len_1_cycle = 0,
+    adc16_trigout_len_2_cycles = 1,
+    adc16_trigout_len_4_cycles = 2,
+    adc16_trigout_len_8_cycles = 3,
+} adc16_trigout_len_t;
 #endif
 
 /** @brief ADC16 common configuration struct. */
@@ -170,6 +231,10 @@ typedef struct {
      */
     bool dma_seq16bit;
 #endif
+#if !defined(HPM_IP_FEATURE_ADC16_NO_TRIGOUT_LEN) || !HPM_IP_FEATURE_ADC16_NO_TRIGOUT_LEN
+    /** Trigger-output pulse width; see @ref adc16_trigout_len_t. */
+    adc16_trigout_len_t trigout_len;
+#endif
 } adc16_config_t;
 
 /** @brief ADC16 channel configuration struct. */
@@ -179,6 +244,13 @@ typedef struct {
    uint16_t thshdl;
   /** If true, threshold/sample are applied for watchdog. When ADC16_SOC_WDOG_INT_EN_DEFERRED is set for the SoC, INT_EN is not set in adc16_init_channel. Call adc16_enable_wdog_interrupt() after in-window conversion(s). */
    bool wdog_int_en;
+#if defined(HPM_IP_FEATURE_ADC16_WDOG_OPTION) && HPM_IP_FEATURE_ADC16_WDOG_OPTION
+   /**
+    * Watchdog event condition; see @ref adc16_wdog_option_t. With @c adc16_wdog_in_window, the default
+    * thresholds (0x0000..0xffff) assert the event on every conversion, so set thshdh/thshdl accordingly.
+    */
+   adc16_wdog_option_t wdog_opt;
+#endif
    uint8_t sample_cycle_shift;
    uint32_t sample_cycle;
 #if defined(HPM_IP_FEATURE_ADC16_HAS_ADC_LOOP) && HPM_IP_FEATURE_ADC16_HAS_ADC_LOOP
@@ -195,6 +267,9 @@ typedef struct {
    uint8_t ch;
    uint16_t thshdh;
    uint16_t thshdl;
+#if defined(HPM_IP_FEATURE_ADC16_WDOG_OPTION) && HPM_IP_FEATURE_ADC16_WDOG_OPTION
+   adc16_wdog_option_t wdog_opt;
+#endif
 } adc16_channel_threshold_t;
 
 /**
@@ -268,8 +343,8 @@ typedef struct {
 /** @brief ADC16 configuration struct for the period mode. */
 typedef struct {
     uint8_t ch;
-    uint8_t prescale;      /** 0: 1*PRD; 1: 2*PRD; 2: 4*PRD */
-    uint8_t period_count;  /** period_count = actual period reload - 1 */
+    uint8_t prescale;      /** divide ADC input clock by 2^prescale (0..31) */
+    uint8_t period_count;  /** PRD field; 0 disables; counter runs 0 through PRD */
 } adc16_prd_config_t;
 /** @brief ADC16 queue configuration struct for the sequence mode. */
 typedef struct {
@@ -404,6 +479,23 @@ hpm_stat_t adc16_get_channel_adc_loop(ADC16_Type *ptr, uint8_t ch, uint8_t *adc_
  * @retval status_invalid_argument Initialize an ADC16 channel unsuccessfully due to passing one or more invalid arguments. Please refer to @ref hpm_stat_t.
  */
 hpm_stat_t adc16_get_channel_threshold(ADC16_Type *ptr, uint8_t ch, adc16_channel_threshold_t *config);
+
+#if defined(HPM_IP_FEATURE_ADC16_WDOG_OPTION) && HPM_IP_FEATURE_ADC16_WDOG_OPTION
+/**
+ * @brief Set the watchdog event condition of an ADC16 channel at runtime
+ *
+ * Only WDOG_OPT in PRD_CFG is changed; the other fields are kept. The new condition applies from the next conversion.
+ *
+ * @note A watchdog status latched under the previous condition stays set, so clear it after switching.
+ *       If the current input already meets the new condition, the event asserts on the next conversion.
+ *
+ * @param[in] ptr An ADC16 peripheral base address.
+ * @param[in] ch An ADC16 channel number.
+ * @param[in] option Watchdog event condition. Please refer to @ref adc16_wdog_option_t.
+ * @return status_success or status_invalid_argument if the channel is out of range.
+ */
+hpm_stat_t adc16_set_channel_wdog_option(ADC16_Type *ptr, uint8_t ch, adc16_wdog_option_t option);
+#endif
 
 #if defined (ADC_SOC_BUSMODE_ENABLE_CTRL_SUPPORT) && ADC_SOC_BUSMODE_ENABLE_CTRL_SUPPORT
 /**
@@ -543,13 +635,66 @@ static inline void adc16_seq_disable_hw_trigger(ADC16_Type *ptr)
  * @brief Configure the stop position offset in the specified memory of DMA write operation for the sequence mode.
  *
  * @param[in] ptr An ADC16 peripheral base address.
- * @param[in] stop_pos A stop position offset.
+ * @param[in] stop_pos Stop index in the sequence DMA buffer.
  */
-static inline void adc16_set_seq_stop_pos(ADC16_Type *ptr, uint16_t stop_pos)
+static inline void adc16_set_seq_stop_pos(ADC16_Type *ptr, uint32_t stop_pos)
 {
     ptr->SEQ_DMA_CFG = (ptr->SEQ_DMA_CFG & ~ADC16_SEQ_DMA_CFG_STOP_POS_MASK)
                      | ADC16_SEQ_DMA_CFG_STOP_POS_SET(stop_pos);
+
+#if defined(HPM_IP_FEATURE_ADC16_SEQ_HCFG_EN) && HPM_IP_FEATURE_ADC16_SEQ_HCFG_EN
+    ptr->SEQ_HIGH_CFG = (ptr->SEQ_HIGH_CFG & ~ADC16_SEQ_HIGH_CFG_STOP_POS_HIGH_MASK)
+                      | ADC16_SEQ_HIGH_CFG_STOP_POS_HIGH_SET(stop_pos >> 12U);
+#endif
 }
+
+/**
+ * @brief Get the stop position offset programmed for sequence-mode DMA.
+ *
+ * @param[in] ptr An ADC16 peripheral base address.
+ * @return Current STOP_POS field value.
+ */
+static inline uint16_t adc16_get_seq_stop_pos(ADC16_Type *ptr)
+{
+    return (uint16_t)ADC16_SEQ_DMA_CFG_STOP_POS_GET(ptr->SEQ_DMA_CFG);
+}
+
+#if defined(HPM_IP_FEATURE_ADC16_HAS_TRIG_OUT) && HPM_IP_FEATURE_ADC16_HAS_TRIG_OUT
+/**
+ * @brief Enable ADC TRIG_OUT sources (TRIGMUX_EN).
+ *
+ * @param[in] ptr An ADC16 peripheral base address.
+ * @param[in] mask OR of @ref adc16_trigout_source_t values. For watchdog:
+ *                 @ref adc16_trigout_source_wdog_all, @ref ADC16_TRIGOUT_SOURCE_WDOG_CH,
+ *                 or an OR of channel macros.
+ */
+static inline void adc16_enable_trigout_source(ADC16_Type *ptr, uint32_t mask)
+{
+    ptr->TRIGMUX_EN |= mask;
+}
+
+/**
+ * @brief Disable ADC TRIG_OUT sources (TRIGMUX_EN).
+ *
+ * @param[in] ptr An ADC16 peripheral base address.
+ * @param[in] mask Same encoding as @ref adc16_enable_trigout_source.
+ */
+static inline void adc16_disable_trigout_source(ADC16_Type *ptr, uint32_t mask)
+{
+    ptr->TRIGMUX_EN &= ~mask;
+}
+
+/**
+ * @brief Read ADC TRIG_OUT source enable mask (TRIGMUX_EN).
+ *
+ * @param[in] ptr An ADC16 peripheral base address.
+ * @return Current TRIGMUX_EN value.
+ */
+static inline uint32_t adc16_get_trigout_source(ADC16_Type *ptr)
+{
+    return ptr->TRIGMUX_EN;
+}
+#endif
 
 /**
  * @brief Configure the start address of DMA write operation for the preemption mode.
@@ -613,6 +758,36 @@ static inline bool adc16_is_seq_dma_16bit_enabled(ADC16_Type *ptr)
 #endif
 }
 
+#if !defined(HPM_IP_FEATURE_ADC16_NO_TRIGOUT_LEN) || !HPM_IP_FEATURE_ADC16_NO_TRIGOUT_LEN
+/**
+ * @brief Set the ADC trigger-output pulse width (TRIGOUT_LEN in ADC_CFG0).
+ *
+ * @param[in] ptr An ADC16 peripheral base address.
+ * @param[in] len Trigger-output pulse width. Please refer to @ref adc16_trigout_len_t.
+ * @return status_success or status_invalid_argument if @p len is out of range.
+ */
+static inline hpm_stat_t adc16_set_trigout_len(ADC16_Type *ptr, adc16_trigout_len_t len)
+{
+    if ((uint32_t)len > (uint32_t)adc16_trigout_len_8_cycles) {
+        return status_invalid_argument;
+    }
+    ptr->ADC_CFG0 = (ptr->ADC_CFG0 & ~ADC16_ADC_CFG0_TRIGOUT_LEN_MASK)
+                  | ADC16_ADC_CFG0_TRIGOUT_LEN_SET(len);
+    return status_success;
+}
+
+/**
+ * @brief Get the ADC trigger-output pulse width (TRIGOUT_LEN in ADC_CFG0).
+ *
+ * @param[in] ptr An ADC16 peripheral base address.
+ * @return Current @ref adc16_trigout_len_t value.
+ */
+static inline adc16_trigout_len_t adc16_get_trigout_len(ADC16_Type *ptr)
+{
+    return (adc16_trigout_len_t)ADC16_ADC_CFG0_TRIGOUT_LEN_GET(ptr->ADC_CFG0);
+}
+#endif
+
 /** @} */
 
 /**
@@ -626,6 +801,9 @@ static inline bool adc16_is_seq_dma_16bit_enabled(ADC16_Type *ptr)
  * @param[in] ptr An ADC16 peripheral base address.
  * @return A mask indicating all corresponding interrupt statuses.
  * @retval A mask. Please refer to @ref adc16_irq_event_t.
+ * @note Keep this value and pass that copy to adc16_clear_status_flags().
+ *       On earlier ADC16 the WDOG bits are gone after they are cleared, so a
+ *       later read of INT_STS no longer shows which channels fired.
  */
 static inline uint32_t adc16_get_status_flags(ADC16_Type *ptr)
 {
@@ -834,21 +1012,31 @@ hpm_stat_t adc16_get_prd_result(ADC16_Type *ptr, uint8_t ch, uint16_t *result);
 hpm_stat_t adc16_calc_clock_divider(uint32_t input_hz, uint32_t target_conv_hz, uint32_t *div);
 
 /**
+ * @brief Return the period in nanoseconds for a programmed PRD field.
+ *
+ * PRD=0 disables period mode and the result is 0. Otherwise the counter runs
+ * from 0 through period_count, so the period is (period_count + 1) times
+ * 2^prescale ADC input clocks.
+ */
+uint64_t adc16_get_prd_period_ns(uint32_t input_clk_hz, uint8_t prescale, uint8_t period_count);
+
+/**
  * @brief Calculate period-mode prescale and period_count for a target period.
  *
- * Period is (2^prescale) * (period_count + 1) conversion clocks. period_count is
- * kept in 1-255 so a zero PRD field is not used. Target is nanoseconds. Actual
- * time is ticks split by adc_clk_hz so ticks * 1e9 does not overflow. The
- * period timer only hits discrete steps, so actual may differ from target. A 5
- * percent check uses |actual_ns - target_period_ns|.
+ * Period is (2^prescale) * (period_count + 1) ticks of the ADC input clock
+ * (before adc_clk_div). PRD=0 disables period mode, so this helper keeps
+ * period_count in 1-255. Target is nanoseconds. Actual time is split by
+ * input_clk_hz so ticks * 1e9 does not overflow. The period timer only hits
+ * discrete steps, so actual may differ from target. A 5 percent check uses
+ * |actual_ns - target_period_ns|.
  *
- * @param[in] adc_clk_hz Conversion clock in Hz (after adc_clk_div).
+ * @param[in] input_clk_hz ADC input clock in Hz (before adc_clk_div).
  * @param[in] target_period_ns Target period in nanoseconds.
  * @param[out] cfg Period config. ch is left unchanged.
  * @retval status_success A period setting within 5 percent was found.
  * @retval status_invalid_argument Arguments are invalid or the error exceeds 5 percent.
  */
-hpm_stat_t adc16_calc_prd_config(uint32_t adc_clk_hz, uint64_t target_period_ns, adc16_prd_config_t *cfg);
+hpm_stat_t adc16_calc_prd_config(uint32_t input_clk_hz, uint64_t target_period_ns, adc16_prd_config_t *cfg);
 
 /**
  * @brief Calculate sample rate from init conversion clock and per-sample cycles.

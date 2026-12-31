@@ -39,8 +39,7 @@
 #include "lwip/igmp.h"
 #include "lwip/arch.h"
 #include "lwip/inet.h"
-#include "ethernetif.h"
-#include "common.h"
+#include "hpm_ethernetif.h"
 
 #ifndef stdout
 #define stdout 1

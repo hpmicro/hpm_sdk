@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 HPMicro
+ * Copyright (c) 2024-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -20,6 +20,16 @@
 #define PWM_OUTPUT_PIN2 BOARD_APP_PWM_OUT3
 #define PWM_OUTPUT_PIN3 BOARD_APP_PWM_OUT5
 #define TRGM BOARD_APP_TRGM
+#endif
+
+#if defined(HPM_TRGM0_INPUT_SRC_SYNT_CH_00)
+#define APP_SYNT_TRGM_CH0 HPM_TRGM0_INPUT_SRC_SYNT_CH_00
+#define APP_SYNT_TRGM_CH1 HPM_TRGM0_INPUT_SRC_SYNT_CH_01
+#define APP_SYNT_TRGM_CH2 HPM_TRGM0_INPUT_SRC_SYNT_CH_02
+#else
+#define APP_SYNT_TRGM_CH0 HPM_TRGM0_INPUT_SRC_SYNT_CH00
+#define APP_SYNT_TRGM_CH1 HPM_TRGM0_INPUT_SRC_SYNT_CH01
+#define APP_SYNT_TRGM_CH2 HPM_TRGM0_INPUT_SRC_SYNT_CH02
 #endif
 
 #define PWM_PERIOD_IN_MS (36)
@@ -68,19 +78,19 @@ static void init_start_trgm_connect(void)
     trgm_output_t trgm0_io_config0 = {0};
     trgm0_io_config0.invert = 0;
     trgm0_io_config0.type = trgm_output_pulse_at_input_rising_edge;
-    trgm0_io_config0.input = HPM_TRGM0_INPUT_SRC_SYNT_CH00;
+    trgm0_io_config0.input = APP_SYNT_TRGM_CH0;
     trgm_output_config(HPM_TRGM0, BOARD_APP_TRGM_PWM_OUTPUT, &trgm0_io_config0);
 
     trgm_output_t trgm0_io_config1 = {0};
     trgm0_io_config1.invert = 0;
     trgm0_io_config1.type = trgm_output_pulse_at_input_rising_edge;
-    trgm0_io_config1.input = HPM_TRGM0_INPUT_SRC_SYNT_CH00;
+    trgm0_io_config1.input = APP_SYNT_TRGM_CH0;
     trgm_output_config(HPM_TRGM0, BOARD_APP_TRGM_PWM_OUTPUT1, &trgm0_io_config1);
 
     trgm_output_t trgm0_io_config2 = {0};
     trgm0_io_config2.invert = 0;
     trgm0_io_config2.type = trgm_output_pulse_at_input_rising_edge;
-    trgm0_io_config2.input = HPM_TRGM0_INPUT_SRC_SYNT_CH00;
+    trgm0_io_config2.input = APP_SYNT_TRGM_CH0;
     trgm_output_config(HPM_TRGM0, BOARD_APP_TRGM_PWM_OUTPUT2, &trgm0_io_config2);
 }
 
@@ -89,19 +99,19 @@ static void init_phase_trgm_connect(void)
     trgm_output_t trgm0_io_config0 = {0};
     trgm0_io_config0.invert = 0;
     trgm0_io_config0.type = trgm_output_pulse_at_input_rising_edge;
-    trgm0_io_config0.input = HPM_TRGM0_INPUT_SRC_SYNT_CH00;
+    trgm0_io_config0.input = APP_SYNT_TRGM_CH0;
     trgm_output_config(HPM_TRGM0, BOARD_APP_TRGM_PWM_OUTPUT, &trgm0_io_config0);
 
     trgm_output_t trgm0_io_config1 = {0};
     trgm0_io_config1.invert = 0;
     trgm0_io_config1.type = trgm_output_pulse_at_input_rising_edge;
-    trgm0_io_config1.input = HPM_TRGM0_INPUT_SRC_SYNT_CH01;
+    trgm0_io_config1.input = APP_SYNT_TRGM_CH1;
     trgm_output_config(HPM_TRGM0, BOARD_APP_TRGM_PWM_OUTPUT1, &trgm0_io_config1);
 
     trgm_output_t trgm0_io_config2 = {0};
     trgm0_io_config2.invert = 0;
     trgm0_io_config2.type = trgm_output_pulse_at_input_rising_edge;
-    trgm0_io_config2.input = HPM_TRGM0_INPUT_SRC_SYNT_CH02;
+    trgm0_io_config2.input = APP_SYNT_TRGM_CH2;
     trgm_output_config(HPM_TRGM0, BOARD_APP_TRGM_PWM_OUTPUT2, &trgm0_io_config2);
 }
 
@@ -189,6 +199,7 @@ int main(void)
 {
     board_init();
     init_pwm_pins(PWM);
+    init_pwm_fault_pins();
     printf("pwmv2 three pwm submodule synchronous example\n");
     printf("choose PWM output channel [P%d P%d P%d]\n", PWM_OUTPUT_PIN1, PWM_OUTPUT_PIN2, PWM_OUTPUT_PIN3);
 /* set period 36ms */

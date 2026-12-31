@@ -31,12 +31,6 @@ _start:
     fscsr zero
 #endif
 
-#ifdef INIT_EXT_RAM_FOR_DATA
-    la t0, _stack_safe
-    mv sp, t0
-    call _init_ext_ram
-#endif
-
     /* Initialize stack pointer */
     la t0, _stack
     mv sp, t0

@@ -50,9 +50,8 @@
 #define PLLCTL_SOC_PLL_MAX_COUNT (3U)
 /* PLL reference clock in hz */
 #define PLLCTL_SOC_PLL_REFCLK_FREQ (24U * 1000000UL)
-/* only PLL1 and PLL2 have DIV0, DIV1 */
-#define PLLCTL_SOC_PLL_HAS_DIV0(x) ((((x) == 1) || ((x) == 2)) ? 1 : 0)
-#define PLLCTL_SOC_PLL_HAS_DIV1(x) ((((x) == 1) || ((x) == 2)) ? 1 : 0)
+/* PLL0 has 3 post-divider outputs, PLL1 and PLL2 have 2 */
+#define PLLCTL_SOC_PLL_DIV_COUNT(pll) (((pll) == 0) ? 3 : 2)
 
 
 /*
@@ -174,6 +173,7 @@
  */
 #define SPI_SOC_TRANSFER_COUNT_MAX  (512U)
 #define SPI_SOC_FIFO_DEPTH          (4U)
+#define SPI_SOC_SPI0_RX_DMA_REQUIRE_HDMA_CH0_WORKAROUND (1U)    /* Refer to E00036 in HPM6200 Errata */
 
 /**
  * PWM Section

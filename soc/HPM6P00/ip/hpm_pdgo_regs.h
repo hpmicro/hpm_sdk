@@ -10,19 +10,19 @@
 #define HPM_PDGO_H
 
 typedef struct {
-    __W  uint32_t DGO_TURNOFF;                 /* 0x0: trunoff control */
-    __RW uint32_t DGO_RC32K_CFG;               /* 0x4: RC32K CLOCK */
-    __R  uint8_t  RESERVED0[1528];             /* 0x8 - 0x5FF: Reserved */
-    __RW uint32_t DGO_GPR00;                   /* 0x600: Generic control 0 */
-    __RW uint32_t DGO_GPR01;                   /* 0x604: Generic control 1 */
-    __RW uint32_t DGO_GPR02;                   /* 0x608: Generic control 2 */
-    __RW uint32_t DGO_GPR03;                   /* 0x60C: Generic control 3 */
-    __R  uint8_t  RESERVED1[240];              /* 0x610 - 0x6FF: Reserved */
-    __RW uint32_t DGO_CTR0;                    /* 0x700: control register 0 */
-    __RW uint32_t DGO_CTR1;                    /* 0x704: control register 1 */
-    __RW uint32_t DGO_CTR2;                    /* 0x708: control register 2 */
-    __RW uint32_t DGO_CTR3;                    /* 0x70C: control register 3 */
-    __RW uint32_t DGO_CTR4;                    /* 0x710: control register 4 */
+    HPM_REG_WO uint32_t DGO_TURNOFF;                 /* 0x0: trunoff control */
+    HPM_REG_RW uint32_t DGO_RC32K_CFG;               /* 0x4: RC32K CLOCK */
+    HPM_REG_RO uint8_t  RESERVED0[1528];             /* 0x8 - 0x5FF: Reserved */
+    HPM_REG_RW uint32_t DGO_GPR00;                   /* 0x600: Generic control 0 */
+    HPM_REG_RW uint32_t DGO_GPR01;                   /* 0x604: Generic control 1 */
+    HPM_REG_RW uint32_t DGO_GPR02;                   /* 0x608: Generic control 2 */
+    HPM_REG_RW uint32_t DGO_GPR03;                   /* 0x60C: Generic control 3 */
+    HPM_REG_RO uint8_t  RESERVED1[240];              /* 0x610 - 0x6FF: Reserved */
+    HPM_REG_RW uint32_t DGO_CTR0;                    /* 0x700: control register 0 */
+    HPM_REG_RW uint32_t DGO_CTR1;                    /* 0x704: control register 1 */
+    HPM_REG_RW uint32_t DGO_CTR2;                    /* 0x708: control register 2 */
+    HPM_REG_RW uint32_t DGO_CTR3;                    /* 0x70C: control register 3 */
+    HPM_REG_RW uint32_t DGO_CTR4;                    /* 0x710: control register 4 */
 } PDGO_Type;
 
 

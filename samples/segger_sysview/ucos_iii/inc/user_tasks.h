@@ -10,16 +10,21 @@
 
 #include "includes.h"
 
+/* Number of CPU_STK elements per application task. */
+#ifndef APP_TASK_STACK_SIZE
+#define APP_TASK_STACK_SIZE 256u
+#endif
+
 #define LED0_TASK_PRIO 4u
-#define LED0_STK_SIZE 4096u
+#define LED0_STK_SIZE APP_TASK_STACK_SIZE
 
 #define PRINT_TASK_PRIO 2u
-#define PRINT_STK_SIZE 4096u
+#define PRINT_STK_SIZE APP_TASK_STACK_SIZE
 
 #if !defined(CONFIG_UCOS_III_TIMER_RESOURCE_GPTMR)
 
 #define GPTMR_TASK_PRIO 6u
-#define GPTMR_STK_SIZE 4096u
+#define GPTMR_STK_SIZE APP_TASK_STACK_SIZE
 
 #endif /* !defined(CONFIG_UCOS_III_TIMER_RESOURCE_GPTMR) */
 

@@ -16,7 +16,7 @@ uC/OS-III 任务暂停和恢复
 运行现象
 ------------
 
-当工程正确运行后，float task会在数字达到0.11时暂停led0_task，在数字达到0.30时，恢复led0_task，串口终端会输出如下信息：
+当工程正确运行后，control task会在数字达到0.11时暂停led0_task，在数字达到0.30时，恢复led0_task，串口终端会输出如下信息：
 
 .. code-block:: console
 

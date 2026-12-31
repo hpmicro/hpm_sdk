@@ -20,14 +20,13 @@ When the example runs successfully, following message is displayed in the termin
 
 .. code-block:: console
 
-   led0 task get mem
-   mem  free block 4
-   mem  free block 4
-   mem  free block 4
-   mem  free block 4
-   mem  free block 4
-   buf:0x1098a20
-   mem  free block 5
-   mem  free block 5
-   mem  free block 5
-
+   memory allocator get mem
+   mem free block 4
+   mem free block 4
+   mem free block 4
+   mem free block 4
+   mem free block 4
+   buf:0x1209620
+   mem free block 5
+   mem free block 5
+   mem free block 5

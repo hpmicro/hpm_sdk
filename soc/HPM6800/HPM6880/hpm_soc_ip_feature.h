@@ -31,6 +31,7 @@
 
 /* ADC16 related feature */
 #define HPM_IP_FEATURE_ADC16_SEQ_HCFG_EN 1
+#define HPM_IP_FEATURE_ADC16_NO_TRIGOUT_LEN 1
 
 /* I2S related feature */
 #define HPM_IP_FEATURE_I2S_HAS_SOFTWARE_RESET_STATUS 1

@@ -27,7 +27,7 @@ Running the Demo
 ----------------
 
 The motor runs at a speed of 20r/s.
-The following data can be configured by serial console：
+The following data can be configured by serial console:
 
 ``speed`` float, range +40~+5 -40~-5 0, unit r/s
 - Positive value for forward rotation

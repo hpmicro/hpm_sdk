@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2026 HPMicro
+ */
+
 /* This is a small demo of the high-performance FileX FAT file system. It includes setup for
  * a small 34KB RAM disk and a loop that writes and reads a small file.  */
 #include "board.h"
@@ -72,7 +76,7 @@ static UCHAR device_framework_full_speed[] = {
     0xB7,
     0x34,
     0xb8,
-    0x00,
+    0x20, /* idProduct: 0x20B8, HPM_SDK example PID */
     0x00,
     0x00,
     0x01,
@@ -136,7 +140,7 @@ static UCHAR device_framework_high_speed[] = {
     0xB7,
     0x34,
     0xb8,
-    0x00,
+    0x20, /* idProduct: 0x20B8, HPM_SDK example PID */
     0x01,
     0x00,
     0x01,

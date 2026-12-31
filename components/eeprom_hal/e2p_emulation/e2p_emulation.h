@@ -18,6 +18,33 @@ extern "C" {
 #include "eeprom_device.h"
 
 /**
+ * @brief eeprom emulation block size options
+ *
+ * Each logical eeprom block occupies hpm_e2p_block_size bytes of data plus
+ * one e2p_block_t (16 bytes) of info descriptor in flash. Larger block_size
+ * reduces info overhead but increases wasted space on partial writes.
+ */
+typedef enum {
+    E2P_BLOCK_SIZE_1  = 1,
+    E2P_BLOCK_SIZE_8  = 8,
+    E2P_BLOCK_SIZE_16 = 16,
+    E2P_BLOCK_SIZE_32 = 32,
+    E2P_BLOCK_SIZE_64 = 64,
+} e2p_block_size_t;
+
+/** Largest supported block size, for sizing local scratch buffers. */
+#define E2P_BLOCK_SIZE_MAX  E2P_BLOCK_SIZE_64
+
+/**
+ * @brief eeprom emulation block size (bytes per block)
+ *
+ * Internal copy synced from e2p_emu_xpi_attribute_config_t.block_size inside
+ * e2p_emulation_xpi_register_param(). Application code should set the block
+ * size via the attribute config, not by writing to this variable directly.
+ */
+extern e2p_block_size_t hpm_e2p_block_size;
+
+/**
  * @brief eeprom emulation xpi board configuration structure
  */
 typedef struct {
@@ -33,15 +60,26 @@ typedef struct {
     uint32_t opt_header;    /* option header */
     uint32_t opt0;       /* option0 */
     uint32_t opt1;      /* option1 */
-    uint32_t start_addr;    /* eeprom emulation start address */
-    uint32_t erase_size;    /* erase size */
-    uint32_t sector_cnt;    /* sector count */
+    uint32_t start_sector;    /* eeprom emulation start address */
+    uint32_t sector_cnt;      /* eeprom emulation sector count */
+    uint32_t block_size;      /* eeprom emulation block size */
+    uint32_t eeprom_size;     /* eeprom emulation size */
 } e2p_emu_xpi_attribute_config_t;
+
+/* Feature macro: enable/disable the no-write-on-value-match on all e2p drivers
+ * (e2p emulation + SPI/I2C device). Set to 0 to force every write through
+ * (emulation: even if the merged block is byte-identical; SPI/I2C: skip
+ * the read-and-compare pre-check). Default 1 (no-write-on-value-match enabled). */
+#ifndef E2P_NO_WRITE_IF_VALUE_MATCHES_EN
+#define E2P_NO_WRITE_IF_VALUE_MATCHES_EN 1
+#endif
 
 /**
  * @brief Register eeprom xpi emulation device parameter to device structure
- * @param [in] device Pointer to eeprom device structure
- * @retval status_success
+ * @param [in] device Pointer to eeprom device structure (must not be NULL)
+ * @retval status_success Parameters valid, device bound
+ * @retval status_fail Flash initialization failed
+ * @retval status_invalid_argument Any input pointer NULL or parameter out of range
  */
 hpm_stat_t e2p_emulation_xpi_register_param(hpm_eeprom_device_t *device);
 

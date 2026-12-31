@@ -6,7 +6,7 @@ Microros Publisher Performance Test
 Overview
 --------
 
-The publisher example demonstrates the message publishing function of microros nodes through XRCE-Client。
+The publisher example demonstrates the message publishing function of microros nodes through XRCE-Client.
 
 Board Setting
 -------------
@@ -22,7 +22,7 @@ ros2 install:
 
 1. Installation steps on the official website [https://docs.ros.org/en/kilted/Installation/Alternatives/Ubuntu-Development-Setup.htmls].
 
-2. Installing through APT(If necessary，change the source of ubuntu)
+2. Installing through APT(If necessary, change the source of ubuntu)
 
 .. code-block:: bash
 

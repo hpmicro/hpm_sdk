@@ -6,7 +6,7 @@ UART rx timeout
 Overview
 --------
 
-In this example project, UART can use the principle of rx fifo timeout to receives variable length data (data size less than defined BUFF_SIZE in program).
+In this example project, UART can use the principle of rx fifo timeout to receives variable length data (data size less than defined TEST_BUFFER_SIZE in program).
 
 Compared with uart_irq sample,this method can reduce the number of interrupt times triggered by reception.For example,to receive 1000 bytes,1000 interrupts are required for single-byte reception,but this method only needs 77 times.Moreover,the FIFO timeout can be used to judge whether the uart bus is idle,so as to receive data of variable length.
 If the hardware supports receiving idle detection, uart can use uart_hardware_rx_idle sample.

@@ -1,6 +1,6 @@
 /*
  * Copyright 2021 NXP
- *           2023 Hpmicro
+ * Copyright (c) 2023-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -9,8 +9,8 @@
 
 /* Vendor ID */
 #define USB_DEVICE_VID (0x34B7U)
-/* Product ID */
-#define USB_DEVICE_PID (0xFFFFU)
+/* HPM_SDK example PID range: 0x2000-0x2FFF */
+#define USB_DEVICE_PID (0x2000U)
 
 /* High Speed */
 #define USB_HS_BCD_VERSION (0x0200U)
@@ -262,7 +262,7 @@ unsigned char device_framework_full_speed[] = {
     D0(USB_DEVICE_VID),             /* idVendor lo */
     D1(USB_DEVICE_VID),             /* idVendor hi */
     D0(USB_DEVICE_PID),             /* idProduct lo */
-    D0(USB_DEVICE_PID),             /* idProduct hi */
+    D1(USB_DEVICE_PID),             /* idProduct hi */
     0x00,                           /* bcdDevice lo */
     0x01,                           /* bcdDevice hi */
     0x01,                           /* iManufacturer*/

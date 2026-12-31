@@ -4,6 +4,7 @@
 **********************************************************************
 *                                                                    *
 *            (c) 2014 - 2021 SEGGER Microcontroller GmbH             *
+*            Copyright (c) 2026 HPMicro                               *
 *                                                                    *
 *       www.segger.com     Support: support@segger.com               *
 *                                                                    *
@@ -183,12 +184,6 @@ START_FUNC _start
 
     /* Initialize FCSR */
     fscsr zero
-#endif
-
-#ifdef INIT_EXT_RAM_FOR_DATA
-    la t0, _stack_safe
-    mv sp, t0
-    call _init_ext_ram
 #endif
 
         lui     t0,     %hi(__stack_end__)

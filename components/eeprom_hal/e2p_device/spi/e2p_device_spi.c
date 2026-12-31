@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 HPMicro
+ * Copyright (c) 2025,2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -437,8 +437,56 @@ static hpm_stat_t e2p_device_spi_page_write(hpm_eeprom_device_t *device, uint32_
         }
     }
 
-    return status;
+return status;
 }
+
+#if E2P_NO_WRITE_IF_VALUE_MATCHES_EN
+/**
+ * @brief Compare existing eeprom data with new data to determine whether a
+ *        write is necessary.
+ *
+ * Reads the eeprom content at [data_addr, data_addr + len) in chunks of
+ * ``config->page_size`` bytes (matches the eeprom's natural page boundary)
+ * and compares with `data`. Sets `*changed = true` if any byte in the range
+ * already differs from `data` (i.e. a write is necessary). Sets `*changed
+ * = false` only if the entire range matches.
+ *
+ * On read failure, conservatively leaves `*changed = true` so the caller
+ * still proceeds with the write and surfaces the real error. `len == 0`
+ * short-circuits to `*changed = false` (a no-op write is always redundant).
+ *
+ * @param [in]  device   Pointer to eeprom device structure
+ * @param [in]  data_addr Data address to inspect
+ * @param [in]  len       Number of bytes to compare
+ * @param [in]  data      Pointer to the candidate write data
+ * @param [out] changed   true if existing data differs from `data`
+ */
+static void e2p_device_spi_check_changed(hpm_eeprom_device_t *device, uint32_t data_addr, uint32_t len, const uint8_t *data, bool *changed)
+{
+    e2p_device_spi_attribute_t *config = (e2p_device_spi_attribute_t *)device->config;
+    uint32_t chunk_size = config->page_size;
+    /* Sized for the largest page_size in supported_e2p_spi_device_list[] (512). */
+    uint8_t cmp_buf[512];
+    uint32_t remaining = len;
+    uint32_t cur_addr = data_addr;
+    const uint8_t *cur_data = data;
+    *changed = true;
+
+    while (remaining > 0) {
+        uint32_t chunk = (remaining < chunk_size) ? remaining : chunk_size;
+        if (e2p_device_spi_read(device, cur_addr, chunk, cmp_buf) != status_success) {
+            return;
+        }
+        if (memcmp(cmp_buf, cur_data, chunk) != 0) {
+            return;
+        }
+        remaining -= chunk;
+        cur_addr += chunk;
+        cur_data += chunk;
+    }
+    *changed = false;
+}
+#endif
 
 /**
  * @brief Write data to eeprom spi device
@@ -457,16 +505,33 @@ hpm_stat_t e2p_device_spi_write(hpm_eeprom_device_t *device, uint32_t data_addr,
 {
     e2p_device_spi_attribute_t *dev_config = device->config;
     uint8_t borrow_bits = dev_config->borrow_bits;
+    /* Address-space page boundary for borrow_bits > 0:
+     * 1-byte addr -> 256, 2-byte -> 65536, 3-byte -> 16777216. */
+    uint32_t addr_boundary = 1UL << (dev_config->addr_bytes * 8);
+
+#if E2P_NO_WRITE_IF_VALUE_MATCHES_EN
+    /* no-write-on-value-match (default on): skip the write if existing data already matches.
+     * Also handles len == 0 safely (no arithmetic underflow on
+     * data_addr + len - 1). */
+    {
+        bool changed;
+        e2p_device_spi_check_changed(device, data_addr, len, data, &changed);
+        if (!changed) {
+            return status_success;
+        }
+    }
+#endif
 
     /* no cross page and all data write on one page */
-    if (borrow_bits == 0 || (borrow_bits == 1 && data_addr < 0xFF && (data_addr + len - 1) < 0xFF)) {
+    if (borrow_bits == 0 ||
+        (borrow_bits == 1 && data_addr < addr_boundary && (data_addr + len - 1) < addr_boundary)) {
         return e2p_device_spi_page_write(device, data_addr, len, data, false);
     /* has cross page but data all write on seconnd page */
-    } else if (borrow_bits == 1 && data_addr > 0xFF && (data_addr + len - 1) > 0xFF) {
+    } else if (borrow_bits == 1 && data_addr > addr_boundary && (data_addr + len - 1) > addr_boundary) {
         return e2p_device_spi_page_write(device, data_addr, len, data, true);
     /* has cross page and data write on first and seconnd page, so write them separately */
-    } else if (borrow_bits == 1 && data_addr < 0xFF && (data_addr + len - 1) > 0xFF) {
-        uint32_t first_page_len = 0x100 - data_addr;
+    } else if (borrow_bits == 1 && data_addr < addr_boundary && (data_addr + len - 1) > addr_boundary) {
+        uint32_t first_page_len = addr_boundary - data_addr;
         hpm_stat_t status;
 
         status = e2p_device_spi_page_write(device, data_addr, first_page_len, data, false);

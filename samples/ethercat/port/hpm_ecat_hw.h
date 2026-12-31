@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 HPMicro
+ * Copyright (c) 2024,2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -13,7 +13,6 @@
 #include "ecatappl.h"
 #include "hpm_esc_drv.h"
 #include "ecat_config.h"
-#include "hpm_ecat_phy.h"
 #if defined(ESC_EEPROM_EMULATION) && ESC_EEPROM_EMULATION
 #include "hpm_ecat_e2p_emulation.h"
 #endif
@@ -30,6 +29,76 @@
 extern MEM_ADDR ESCMEM * pEsc;         /* pointer to the ESC */
 
 
+#if defined(ESC_USING_ASYNC_ACCESS) && ESC_USING_ASYNC_ACCESS
+/* ESC core registers are accessed through the asynchronous access interfaces of the ESC driver,
+ * which does not hold the bus during the access, pEsc is assigned with HPM_ESC during initialization.
+ *
+ * The async access channel is a single shared hardware resource and is NOT reentrant, every access
+ * (task context and the ESC ISRs, there is more than one ESC irq) is protected by disabling the ESC
+ * interrupts around it; other interrupts keep running.
+ */
+
+#define     HW_GetALEventRegister()                     hw_esc_async_get_al_event_locked()
+#define     HW_GetALEventRegister_Isr()                 HW_GetALEventRegister()
+
+#define     HW_EscReadDWord(DWordValue, Address) \
+    do { \
+        DISABLE_ESC_INT(); \
+        esc_async_read_word((ESC_Type *) pEsc, (Address), (uint32_t *) &(DWordValue)); \
+        ENABLE_ESC_INT(); \
+    } while (0)
+#define     HW_EscReadDWordIsr(DWordValue, Address)     HW_EscReadDWord(DWordValue, Address)
+
+#define     HW_EscReadWord(WordValue, Address) \
+    do { \
+        DISABLE_ESC_INT(); \
+        esc_async_read_half_word((ESC_Type *) pEsc, (Address), (uint16_t *) &(WordValue)); \
+        ENABLE_ESC_INT(); \
+    } while (0)
+#define     HW_EscReadWordIsr(WordValue, Address)       HW_EscReadWord(WordValue, Address)
+
+#define     HW_EscReadByte(ByteValue, Address) \
+    do { \
+        DISABLE_ESC_INT(); \
+        esc_async_read_byte((ESC_Type *) pEsc, (Address), (uint8_t *) &(ByteValue)); \
+        ENABLE_ESC_INT(); \
+    } while (0)
+#define     HW_EscReadByteIsr(ByteValue, Address)       HW_EscReadByte(ByteValue, Address)
+
+#define     HW_EscRead(pData, Address, Len)             hw_esc_async_read_locked((Address), (pData), (Len))
+#define     HW_EscReadIsr(pData, Address, Len)          HW_EscRead(pData, Address, Len)
+#define     HW_EscReadMbxMem(pData, Address, Len)       hw_esc_async_read_locked((Address), (pData), (Len))
+
+/* Write Function */
+#define     HW_EscWrite(pData, Address, Len)            hw_esc_async_write_locked((Address), (pData), (Len))
+#define     HW_EscWriteIsr(pData, Address, Len)         HW_EscWrite(pData, Address, Len)
+
+#define     HW_EscWriteDWord(DWordValue, Address) \
+    do { \
+        DISABLE_ESC_INT(); \
+        esc_async_write_word((ESC_Type *) pEsc, (Address), (DWordValue)); \
+        ENABLE_ESC_INT(); \
+    } while (0)
+#define     HW_EscWriteDWordIsr(DWordValue, Address)    HW_EscWriteDWord(DWordValue, Address)
+
+#define     HW_EscWriteMbxMem(pData, Address, Len)      hw_esc_async_write_locked((Address), (pData), (Len))
+
+#define     HW_EscWriteWord(WordValue, Address) \
+    do { \
+        DISABLE_ESC_INT(); \
+        esc_async_write_half_word((ESC_Type *) pEsc, (Address), (WordValue)); \
+        ENABLE_ESC_INT(); \
+    } while (0)
+#define     HW_EscWriteWordIsr(WordValue, Address)      HW_EscWriteWord(WordValue, Address)
+
+#define     HW_EscWriteByte(ByteValue, Address) \
+    do { \
+        DISABLE_ESC_INT(); \
+        esc_async_write_byte((ESC_Type *) pEsc, (Address), (ByteValue)); \
+        ENABLE_ESC_INT(); \
+    } while (0)
+#define     HW_EscWriteByteIsr(ByteValue, Address)      HW_EscWriteByte(ByteValue, Address)
+#else
 #define     HW_GetALEventRegister()                     ((((volatile UINT16 ESCMEM *) pEsc)[((ESC_AL_EVENT_OFFSET) >> 1)]))
 #define     HW_GetALEventRegister_Isr                   HW_GetALEventRegister
 
@@ -53,15 +122,16 @@ extern MEM_ADDR ESCMEM * pEsc;         /* pointer to the ESC */
 #endif
 
 /* Write Function */
-#define     HW_EscWrite(pData, Address, Len)            ESCMEMCPY(&((UINT32 ESCMEM *) pEsc)[((Address) >> 2)], (UINT32 *) (pData), (Len))
+#define     HW_EscWrite(pData, Address, Len)            ESCMEMCPY(&((UINT8 ESCMEM *) pEsc)[(Address)], (UINT8 *) (pData), (Len))
 #define     HW_EscWriteIsr                              HW_EscWrite
 #define     HW_EscWriteDWord(DWordValue, Address)       ((((volatile UINT32 *) pEsc)[(Address >> 2)]) = (DWordValue))
 #define     HW_EscWriteDWordIsr(DWordValue, Address)    HW_EscWriteDWord(DWordValue, Address)
-#define     HW_EscWriteMbxMem(pData, Address, Len)      ESCMBXMEMCPY(&((UINT32 ESCMEM *) pEsc)[((Address) >> 2)], (UINT32 *) (pData), (Len))
+#define     HW_EscWriteMbxMem(pData, Address, Len)      ESCMBXMEMCPY(&((UINT8 ESCMEM *) pEsc)[(Address)], (UINT8 *) (pData), (Len))
 #define     HW_EscWriteWord(WordValue, Address)         ((((volatile UINT16 *) pEsc)[((Address) >> 1)]) = (WordValue))
 #define     HW_EscWriteWordIsr(WordValue, Address)      HW_EscWriteWord(WordValue, Address)
 #define     HW_EscWriteByte(ByteValue, Address)         ((((volatile UINT8 *) pEsc)[(Address)]) = (ByteValue))
 #define     HW_EscWriteByteIsr(ByteValue, Address)      HW_EscWriteByte(ByteValue, Address)
+#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -80,6 +150,15 @@ void HW_SetLed(UINT8 RunLed, UINT8 ErrLed);
 hpm_stat_t ecat_hardware_init(ESC_Type *esc_ptr);
 
 void hw_esc_read_4bytes(void *dest, const void *src, uint16_t size);
+
+#if defined(ESC_USING_ASYNC_ACCESS) && ESC_USING_ASYNC_ACCESS
+/* ESC async access with irq protection, irq is masked per transfer to keep the irq-off window
+ * short, see hpm_ecat_hw.c for implementation
+ */
+uint16_t hw_esc_async_get_al_event_locked(void);
+void hw_esc_async_read_locked(uint32_t offset, void *buffer, uint32_t len);
+void hw_esc_async_write_locked(uint32_t offset, const void *buffer, uint32_t len);
+#endif
 
 #if defined(ESC_EEPROM_EMULATION) && ESC_EEPROM_EMULATION
 UINT16 HW_EepromReload(void);

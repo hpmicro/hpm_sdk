@@ -114,6 +114,40 @@ HPM6300EVK提供了HPM6300微控制器大部分外设的接口，包括1个SD卡
      * - I2C0.SDA
        - J28[15]
 
+- I2S引脚
+
+  .. list-table::
+     :header-rows: 1
+
+     * - 功能
+       - 位置
+     * - I2S1.MCLK
+       - J28[37]
+     * - I2S1.FCLK
+       - J28[35]
+     * - I2S1.BCLK
+       - J28[12]
+     * - I2S1.RXD0
+       - J28[38]
+     * - I2S1.TXD0
+       - J28[40]
+
+- DAO引脚
+
+  .. list-table::
+     :header-rows: 1
+
+     * - 功能
+       - 位置
+     * - 喇叭接口，左声道 DAOL_P
+       - J28[3]
+     * - 喇叭接口，左声道 DAOL_N
+       - J28[5]
+
+  .. note::
+
+     板载没有音频功放，DAO引脚直接连接喇叭，播放声音较小。
+
 - ACMP引脚
 
   .. list-table::

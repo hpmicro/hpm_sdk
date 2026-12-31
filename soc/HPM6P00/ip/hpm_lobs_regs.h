@@ -10,50 +10,50 @@
 #define HPM_LOBS_H
 
 typedef struct {
-    __RW uint32_t CTRL;                        /* 0x0: Control Register */
-    __R  uint8_t  RESERVED0[8];                /* 0x4 - 0xB: Reserved */
-    __RW uint32_t STREAMCTRL;                  /* 0xC: Stream Control Register */
-    __RW uint32_t PTACTION;                    /* 0x10: Pre-trigger Action Register */
-    __RW uint32_t STARTADDR;                   /* 0x14: Start Address Register */
-    __RW uint32_t ENDADDR;                     /* 0x18: End Address Register */
-    __R  uint8_t  RESERVED1[4];                /* 0x1C - 0x1F: Reserved */
-    __R  uint32_t CTSR;                        /* 0x20: Current Trigger State Register */
-    __R  uint32_t CCVR;                        /* 0x24: Current Counter Value Register */
-    __R  uint32_t CAVR;                        /* 0x28: Current Action Value Register */
-    __R  uint8_t  RESERVED2[4];                /* 0x2C - 0x2F: Reserved */
-    __R  uint32_t FIFOSTATE;                   /* 0x30: Fifo State Register */
-    __RW uint32_t FINALADDR;                   /* 0x34: Final Address Register */
-    __R  uint8_t  RESERVED3[24];               /* 0x38 - 0x4F: Reserved */
-    __RW uint32_t GRPSELA;                     /* 0x50: Group Select Register */
-    __RW uint32_t GRPENA;                      /* 0x54: Group Enable Register */
-    __RW uint32_t SIGSELA1;                    /* 0x58: Signal Select1 Register */
-    __R  uint8_t  RESERVED4[4];                /* 0x5C - 0x5F: Reserved */
-    __RW uint32_t SIGSELA2;                    /* 0x60: Signal Select2 Register */
-    __R  uint8_t  RESERVED5[52];               /* 0x64 - 0x97: Reserved */
-    __RW uint32_t SIGENA;                      /* 0x98: Signal Enable Register */
-    __R  uint8_t  RESERVED6[100];              /* 0x9C - 0xFF: Reserved */
+    HPM_REG_RW uint32_t CTRL;                        /* 0x0: Control Register */
+    HPM_REG_RO uint8_t  RESERVED0[8];                /* 0x4 - 0xB: Reserved */
+    HPM_REG_RW uint32_t STREAMCTRL;                  /* 0xC: Stream Control Register */
+    HPM_REG_RW uint32_t PTACTION;                    /* 0x10: Pre-trigger Action Register */
+    HPM_REG_RW uint32_t STARTADDR;                   /* 0x14: Start Address Register */
+    HPM_REG_RW uint32_t ENDADDR;                     /* 0x18: End Address Register */
+    HPM_REG_RO uint8_t  RESERVED1[4];                /* 0x1C - 0x1F: Reserved */
+    HPM_REG_RO uint32_t CTSR;                        /* 0x20: Current Trigger State Register */
+    HPM_REG_RO uint32_t CCVR;                        /* 0x24: Current Counter Value Register */
+    HPM_REG_RO uint32_t CAVR;                        /* 0x28: Current Action Value Register */
+    HPM_REG_RO uint8_t  RESERVED2[4];                /* 0x2C - 0x2F: Reserved */
+    HPM_REG_RO uint32_t FIFOSTATE;                   /* 0x30: Fifo State Register */
+    HPM_REG_RW uint32_t FINALADDR;                   /* 0x34: Final Address Register */
+    HPM_REG_RO uint8_t  RESERVED3[24];               /* 0x38 - 0x4F: Reserved */
+    HPM_REG_RW uint32_t GRPSELA;                     /* 0x50: Group Select Register */
+    HPM_REG_RW uint32_t GRPENA;                      /* 0x54: Group Enable Register */
+    HPM_REG_RW uint32_t SIGSELA1;                    /* 0x58: Signal Select1 Register */
+    HPM_REG_RO uint8_t  RESERVED4[4];                /* 0x5C - 0x5F: Reserved */
+    HPM_REG_RW uint32_t SIGSELA2;                    /* 0x60: Signal Select2 Register */
+    HPM_REG_RO uint8_t  RESERVED5[52];               /* 0x64 - 0x97: Reserved */
+    HPM_REG_RW uint32_t SIGENA;                      /* 0x98: Signal Enable Register */
+    HPM_REG_RO uint8_t  RESERVED6[100];              /* 0x9C - 0xFF: Reserved */
     struct {
-        __RW uint32_t SIGSEL;                  /* 0x100: Signal Select Register */
-        __RW uint32_t TRIGCTRL;                /* 0x104: Trigger Control Register */
-        __RW uint32_t NEXTSTATE;               /* 0x108: Next State Register */
-        __RW uint32_t ACTION;                  /* 0x10C: Action Register */
-        __R  uint8_t  RESERVED0[16];           /* 0x110 - 0x11F: Reserved */
-        __RW uint32_t COUNTCOMP;               /* 0x120: Counter Compare Register */
-        __R  uint8_t  RESERVED1[12];           /* 0x124 - 0x12F: Reserved */
-        __RW uint32_t EXTMASK;                 /* 0x130: External Mask Register */
-        __RW uint32_t EXTCOMP;                 /* 0x134: External Compare Register */
-        __R  uint8_t  RESERVED2[8];            /* 0x138 - 0x13F: Reserved */
-        __RW uint32_t SIGMASK;                 /* 0x140: Signal Mask Register */
-        __RW uint32_t COMPEN;                  /* 0x144: Compare Enable register */
-        __R  uint8_t  RESERVED3[56];           /* 0x148 - 0x17F: Reserved */
-        __RW uint32_t SIGCOMP0;                /* 0x180: Signal Compare Register0 */
-        __RW uint32_t SIGCOMP1;                /* 0x184: Signal Compare Register1 */
-        __RW uint32_t SIGCOMP2;                /* 0x188: Signal Compare Register2 */
-        __RW uint32_t SIGCOMP3;                /* 0x18C: Signal Compare Register3 */
-        __R  uint8_t  RESERVED4[112];          /* 0x190 - 0x1FF: Reserved */
+        HPM_REG_RW uint32_t SIGSEL;                  /* 0x100: Signal Select Register */
+        HPM_REG_RW uint32_t TRIGCTRL;                /* 0x104: Trigger Control Register */
+        HPM_REG_RW uint32_t NEXTSTATE;               /* 0x108: Next State Register */
+        HPM_REG_RW uint32_t ACTION;                  /* 0x10C: Action Register */
+        HPM_REG_RO uint8_t  RESERVED0[16];           /* 0x110 - 0x11F: Reserved */
+        HPM_REG_RW uint32_t COUNTCOMP;               /* 0x120: Counter Compare Register */
+        HPM_REG_RO uint8_t  RESERVED1[12];           /* 0x124 - 0x12F: Reserved */
+        HPM_REG_RW uint32_t EXTMASK;                 /* 0x130: External Mask Register */
+        HPM_REG_RW uint32_t EXTCOMP;                 /* 0x134: External Compare Register */
+        HPM_REG_RO uint8_t  RESERVED2[8];            /* 0x138 - 0x13F: Reserved */
+        HPM_REG_RW uint32_t SIGMASK;                 /* 0x140: Signal Mask Register */
+        HPM_REG_RW uint32_t COMPEN;                  /* 0x144: Compare Enable register */
+        HPM_REG_RO uint8_t  RESERVED3[56];           /* 0x148 - 0x17F: Reserved */
+        HPM_REG_RW uint32_t SIGCOMP0;                /* 0x180: Signal Compare Register0 */
+        HPM_REG_RW uint32_t SIGCOMP1;                /* 0x184: Signal Compare Register1 */
+        HPM_REG_RW uint32_t SIGCOMP2;                /* 0x188: Signal Compare Register2 */
+        HPM_REG_RW uint32_t SIGCOMP3;                /* 0x18C: Signal Compare Register3 */
+        HPM_REG_RO uint8_t  RESERVED4[112];          /* 0x190 - 0x1FF: Reserved */
     } STATE[5];
-    __R  uint8_t  RESERVED7[2480];             /* 0x600 - 0xFAF: Reserved */
-    __RW uint32_t LAR;                         /* 0xFB0: Lock Access Register */
+    HPM_REG_RO uint8_t  RESERVED7[2480];             /* 0x600 - 0xFAF: Reserved */
+    HPM_REG_RW uint32_t LAR;                         /* 0xFB0: Lock Access Register */
 } LOBS_Type;
 
 

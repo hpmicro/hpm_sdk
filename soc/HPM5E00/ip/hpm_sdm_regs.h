@@ -10,24 +10,24 @@
 #define HPM_SDM_H
 
 typedef struct {
-    __RW uint32_t CTRL;                        /* 0x0: SDM control register */
-    __RW uint32_t INT_EN;                      /* 0x4: Interrupt enable register. */
-    __R  uint32_t STATUS;                      /* 0x8: Status Registers */
-    __R  uint8_t  RESERVED0[4];                /* 0xC - 0xF: Reserved */
+    HPM_REG_RW uint32_t CTRL;                        /* 0x0: SDM control register */
+    HPM_REG_RW uint32_t INT_EN;                      /* 0x4: Interrupt enable register. */
+    HPM_REG_RO uint32_t STATUS;                      /* 0x8: Status Registers */
+    HPM_REG_RO uint8_t  RESERVED0[4];                /* 0xC - 0xF: Reserved */
     struct {
-        __RW uint32_t SDFIFOCTRL;              /* 0x10: Data FIFO Path Control Register */
-        __RW uint32_t SDCTRLP;                 /* 0x14: Data Path Control Primary Register */
-        __RW uint32_t SDCTRLE;                 /* 0x18: Data Path Control Extra Register */
-        __RW uint32_t SDST;                    /* 0x1C: Data Path Status */
-        __R  uint32_t SDATA;                   /* 0x20: Data */
-        __R  uint32_t SDFIFO;                  /* 0x24: FIFO Data */
-        __R  uint32_t SCAMP;                   /* 0x28: instant Amplitude Results */
-        __RW uint32_t SCHTL;                   /* 0x2C: Amplitude Threshold for High Limit */
-        __RW uint32_t SCHTLZ;                  /* 0x30: Amplitude Threshold for zero crossing */
-        __RW uint32_t SCLLT;                   /* 0x34: Amplitude Threshold for low limit */
-        __RW uint32_t SCCTRL;                  /* 0x38: Amplitude Path Control */
-        __RW uint32_t SCST;                    /* 0x3C: Amplitude Path Status */
-        __R  uint8_t  RESERVED0[16];           /* 0x40 - 0x4F: Reserved */
+        HPM_REG_RW uint32_t SDFIFOCTRL;              /* 0x10: Data FIFO Path Control Register */
+        HPM_REG_RW uint32_t SDCTRLP;                 /* 0x14: Data Path Control Primary Register */
+        HPM_REG_RW uint32_t SDCTRLE;                 /* 0x18: Data Path Control Extra Register */
+        HPM_REG_RW uint32_t SDST;                    /* 0x1C: Data Path Status */
+        HPM_REG_RO uint32_t SDATA;                   /* 0x20: Data */
+        HPM_REG_RO uint32_t SDFIFO;                  /* 0x24: FIFO Data */
+        HPM_REG_RO uint32_t SCAMP;                   /* 0x28: instant Amplitude Results */
+        HPM_REG_RW uint32_t SCHTL;                   /* 0x2C: Amplitude Threshold for High Limit */
+        HPM_REG_RW uint32_t SCHTLZ;                  /* 0x30: Amplitude Threshold for zero crossing */
+        HPM_REG_RW uint32_t SCLLT;                   /* 0x34: Amplitude Threshold for low limit */
+        HPM_REG_RW uint32_t SCCTRL;                  /* 0x38: Amplitude Path Control */
+        HPM_REG_RW uint32_t SCST;                    /* 0x3C: Amplitude Path Status */
+        HPM_REG_RO uint8_t  RESERVED0[16];           /* 0x40 - 0x4F: Reserved */
     } CH[4];
 } SDM_Type;
 

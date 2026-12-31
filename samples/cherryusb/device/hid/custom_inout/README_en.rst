@@ -29,6 +29,6 @@ Running the example
 
    python hid_echo.py
 
-- View  "USB HID Write" log： PC transmits 64 bytes to MCU through USB and the first byte is the output report id
+- View  "USB HID Write" log: PC transmits 64 bytes to MCU through USB and the first byte is the output report id
 
 - View "USB HID Read" log: PC receives 64 bytes to MCU through USB and the first byte is the output report id

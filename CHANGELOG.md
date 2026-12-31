@@ -1,5 +1,303 @@
 # Change Log
 
+## [1.14.0] - 2026-12-31:
+
+- Main changes since 1.13.0
+- Tested Segger Embedded Studio Version: 8.30c
+- Tested Zcc toolchain 5.0.1
+
+### Changed:
+  - soc: hpm5100/hpm5300/hpm6200: remove INIT_EXT_RAM_FOR_DATA related code in start.S.
+  - soc: ip_feature: add ADC16_NO_TRIGOUT_LEN where TRIGOUT_LEN is absent.
+  - soc: plic: protect shared interrupt configuration updates.
+  - soc: plic: guard interrupt disable and priority updates.
+  - soc: switch register headers to HPM_REG_* access qualifiers.
+  - drivers: common: retarget __I/__IO/__O aliases to HPM_REG_*.
+  - drivers: common: limit legacy access qualifiers to C sources.
+  - drivers: dhc: update to support pulse width encoding mode.
+  - drivers: dmav2: add dma_config_trigger_output() API.
+  - drivers: esc: add sync length config and async access API.
+  - drivers: esc: add feature condition of esc_config_ctrl_signal_function API.
+  - drivers: eui: add and use eui_set_current_count() API.
+  - drivers: femc: add sram wait config.
+  - drivers: inc: hpm_adc16_drv: document wdog status snapshot.
+  - drivers: inc: hpm_tsw_drv: clarify TX header sid/seqno usage.
+  - drivers: pcfg: guard optional LDO1P1 and RC24M features.
+  - drivers: sdxc add several tuning related APIs.
+  - drivers: sei: add data bits operation APIs.
+  - drivers: trgm: rename sei_posx to sei_ctrlx.
+  - drivers: trgm: support SoC-specific signal widths and capabilities.
+  - drivers: tsw: hpm_tsw_drv: set RTC increment with ns and fns.
+  - drivers: tsw: hpm_tsw_drv: select the source of one PPS channel.
+  - drivers: tsw: hpm_tsw_drv: mark TAS entries with QCH phase.
+  - drivers: uart improve the logic for oversampling logic.
+  - boards: align application XPI NOR clock options.
+  - boards: drop the legacy ENET PHY glue.
+  - boards: hpm5100evk: add DHC gptmr trig definition.
+  - boards: hpm5100evk: add dhc pinmux.
+  - boards: hpm5300evk: add BOARD_TRGM_POS_SOURCE_SEI macros.
+  - boards: hpm6200evk/hpm5100evk: align app ADC pin with ACMP INN.
+  - boards: hpm6300evk: take the RMII clock source from bd_info.
+  - boards: hpm6750evk2: drop old PHY enums from multi-port helpers.
+  - boards: hpm6750evk2: enable the PTP clock in board_enet_get_bd_info_by_idx().
+  - boards: hpm6750evk2: tune the ENET descriptor counts for iperf.
+  - boards: hpm6750evk2: provide the ENET port and PHY board glue.
+  - boards: hpm6750evk2: selectable RMII clock source.
+  - boards: hpm6e00evk: allow selecting TSW ports by PORT1/2/3.
+  - boards: hpm6e00evk: tidy the TSW PHY handling.
+  - boards: hpm6e00evk: configure TSW port GPR in PHY init.
+  - boards: hpm6e00evk: add board info for the three TSW PHYs.
+  - boards: hpm6e00evk: add the lwIP ENET port setup.
+  - boards: migrate the last two EVKs to the ENET PHY component.
+  - boards: move the EVK boards to the ENET PHY component.
+  - boards: name the PHY reset delays.
+  - components: dma_mgr: add channel reservation and specified-channel allocation APIs.
+  - components: drop the legacy ENET PHY framework.
+  - components: drop the legacy TSW PHY framework.
+  - components: enet_phy: support the ECAT board function.
+  - components: enet_phy: support MDIO address offset.
+  - components: enet_phy: vsc8541: fix the RGMII delay setup.
+  - components: enet_phy: rtl8201: selectable RMII clock source.
+  - components: enet_phy: dp83848: select the RMII interface.
+  - components: enet_phy: lan8720: handle the RMII clock source.
+  - components: enet_phy: jl1111: configure the PHY from soft reset.
+  - components: enet_phy: correct the PHY framework README.
+  - components: enet_phy: take the PHY model selection from the board environment.
+  - middleware: add lwip port and arch as separate subdirectories.
+  - middleware: eclipse_threadx: netxduo: use ENET PHY component.
+  - middleware: freertos: document FPU initialization fix.
+  - middleware: freertos: preserve HPM RISC-V port support.
+  - middleware: freertos: adapt RISC-V context to LTS.
+  - middleware: freertos: upgrade kernel sources to V11.3.1.
+  - middleware: lwip: enet_port: rework the PPS0 fixed rate encoding.
+  - middleware: lwip: remove the upstream doc directory.
+  - middleware: lwip: enet_port: correct the TFE/RFE comments.
+  - middleware: lwip: lower the PTP receive timestamp log level.
+  - middleware: lwip: arch: make LWIP_MEM_SECTION a whole attribute.
+  - middleware: lwip: enet_port: identify the port and PHY in the link log.
+  - middleware: lwip: enet_port: let the board drive ENET init, line interface and netif name.
+  - middleware: lwip: enet_port: simplify the PHY bind/poll API and complete the docs.
+  - middleware: lwip: enet_port: return PTP timestamps as enet_ll_ptp_time_t.
+  - middleware: lwip: enet_port: carry the PTP increment and Addend in the configuration.
+  - middleware: lwip: enet_port: document the PTP setup order and the digital-rollover-only helpers.
+  - middleware: lwip: enet_port: tighten the TX desc-shortage log and document the retry budget.
+  - middleware: lwip: enet_port: coalesce RX, preallocate TX copy buffers, run hot path from ILM.
+  - middleware: lwip: enet_port: force-inline the LL DMA/descriptor accessors.
+  - middleware: lwip: enet_port: add RX interrupt coalescing (RIWT) support to the DMA LL driver.
+  - middleware: lwip: lwiperf: iperf 2.1.x UDP header and send-path fixes.
+  - middleware: lwip: enet_port: merge unaligned TX copies and tidy layout.
+  - middleware: lwip: enet_port: mark enhanced descriptor words volatile.
+  - middleware: lwip: enet_port: use TCPIP_THREAD_PRIO for the event thread.
+  - middleware: lwip: enet_port: rename DMA status log macro and document RX ring size.
+  - middleware: lwip: arch: include stdio.h in the rtthread-nano cc.h.
+  - middleware: lwip: enet_port: enforce RTOS config checks and drain events.
+  - middleware: lwip: enet_port: refactor RX scan and add error diagnostic logs.
+  - middleware: lwip: arch: make freertos sem/mbox ISR-safe and align rtthread sys_msleep.
+  - middleware: lwip: rename lwip project source.
+  - middleware: lwshell: echo CRLF for CR.
+  - middleware: ptpd: v2: use the ENET port adapter and async TX stamps.
+  - middleware: ptpd: v1: use the ENET port adapter and async TX stamps.
+  - middleware: rtthread-nano: support configurable heap placement.
+  - samples: adapt TRGM signal indices and SYNT source names.
+  - samples: dma: move dmav2 samples to dma folder.
+  - samples: drivers: adc: adc16: fix in-window wdog warning text.
+  - samples: drivers: adc: store clock_get_frequency in uint32_t.
+  - samples: drivers: tsns: speed up temperature calibration.
+  - samples: ecat: add numx signal config.
+  - samples: ecat: update ecat port driver.
+  - samples: ecat: add esc async access API.
+  - samples: ethercat: use the enet_phy component.
+  - samples: ethercat: update PHY vsc8541 config.
+  - samples: ethercat: update nmii_link config and add async access API.
+  - samples: lwip: enet_ptpd: give the master a dedicated IP address.
+  - samples: lwip: enet_iperf: document the iperf 2.x test flow.
+  - samples: lwip: enet_base_demo: document the commands and tests.
+  - samples: lwip: bind the egress netif for -I.
+  - samples: lwip: trim the TCP buffers and enable DHCP in http.
+  - samples: lwip: enet_ptpd_v2: compress the lwIP options.
+  - samples: lwip: enet_ptpd_v1: compress the lwIP options.
+  - samples: lwip: enet_https_server: compress the lwIP options.
+  - samples: lwip: enet_http_server: compress the lwIP options.
+  - samples: lwip: enet_base_demo: shrink the memory footprint.
+  - samples: lwip: enet_base_demo: use lwip_conf for the port setup.
+  - samples: lwip: apps: lwip_conf: add per-port ENET setup.
+  - samples: lwip: apps: iperf: derive the UDP client rate from the PHY.
+  - samples: lwip: drop the (void) casts on calls with ignored results.
+  - samples: lwip: apps: ethtool: list every interface when no if is given.
+  - samples: lwip: apps: ethtool: reuse the PHY string helpers.
+  - samples: lwip: remove the legacy samples and the old port.
+  - samples: modbus: default to flash_xip.
+  - samples: modbus: exclude the ram debug target.
+  - samples: modbus: compress the lwIP options.
+  - samples: modbus: use the new ENET port framework for the tcp samples.
+  - samples: motor_ctrl: rename qei_init to abz_init.
+  - samples: move audio codec examples under samples/audio.
+  - samples: mp3: enable fpu in CMakeLists.txt.
+  - samples: multicore: erpc_motor: drop the lwIP section override.
+  - samples: multicore: erpc_motor: use the new ENET port framework.
+  - samples: opener: drop the lwIP section override.
+  - samples: opener: motor: use the new ENET port framework.
+  - samples: opener: blinky: use the new ENET port framework.
+  - samples: pwmv2: call fault pin initialization directly.
+  - samples: qeiv2: app.yaml: add "!ip_feature_trgm_has_no_adc_matrix" dependency for sin_togi and sincos samples.
+  - samples: qeov2: support SoC-specific position matrix interfaces.
+  - samples: rtos: eclipse_threadx: netxduo: document the PHY setup.
+  - samples: rtos: eclipse_threadx: netxduo: use ENET PHY component.
+  - samples: sei: update disconnect gptmrv2 config by using prescaler.
+  - samples: sei: bissc: rename original bissc sample to bissc_unidirectional.
+  - samples: sysctl: pllctl: change ref clk freq from 80MHz to 40MHz.
+  - samples: tfa: update tfa readme.
+  - samples: tsn: set PHY polling interval to 1s.
+  - samples: tsn: tsn_stmid_frer: set FRER msec cycles from SYS_CLK.
+  - samples: tsn: tsn_stmid_frer: remove talker TX header stream.
+  - samples: tsn: tsn_stmid_frer: send one SeqNo on CB member ports.
+  - samples: tsn: drop the HPM_TSW_RGMII guard.
+  - samples: tsn: tsn_ptp_freertos: use the ENET PHY component.
+  - samples: tsn: tsn_ethernet: use the ENET PHY component.
+  - samples: tsn: use the ENET PHY component.
+  - samples: tsn: tsn_switch: use the ENET PHY component.
+  - samples: tsn: drop the dependency on lwip/common.
+  - samples: usb: update pids in range 0x2000 to 0x2FFF.
+  - cmake: support negated IP feature dependencies.
+
+### Fixed:
+  - soc: all: sysctl: prevent clearing unrelated reset flags.
+  - soc: correct SYSCTL monitor bounds and CPU LP flag handling.
+  - soc: fix hpm6750 clock driver.
+  - soc: mcan: correct the base address for MCAN_TBSEL.
+  - soc: plic: remove register from interrupt state declarations.
+  - soc: sei: fix irq enable bit position.
+  - soc: update pll feature in hpm_soc_feature.h.
+  - drivers: adc12/adc16: fix period mode timing to input clock.
+  - drivers: can correct the TSEG1 range for CANFD.
+  - drivers: esc: fix esc_config_sync_signal_length API.
+  - drivers: gptmrv2: use the 24-bit maximum value.
+  - drivers: gptmrv2: correct prescaler configuration and readback.
+  - drivers: inc: hpm_tsw_drv: fix incorrect STMID active MAC vid type.
+  - drivers: inc: hpm_adc16_drv: fix build without TRIGMUX TRIG_CMPT.
+  - drivers: pcfg: avoid DCDC voltage overshoot during duty updates.
+  - drivers: pwmv2: allow cross-period events on fixed IP.
+  - drivers: sdm: fix sdm_set_channel_sampling_mode API.
+  - drivers: spi: reject zero data bit width.
+  - drivers: spi: validate phase pointers before transfer setup.
+  - drivers: spi: check null control initialization arguments.
+  - drivers: sysctl: fix SYSCTL monitor reads and wakeup IRQ indexing.
+  - boards: all: fix clock initialization after changing peripheral instance macros.
+  - boards: hold the PHY reset low for 10 ms.
+  - boards: hpm5100evk: move UART break signal to PC06.
+  - boards: hpm6750evk2: settle the RTL8201 before the MDIO address scan.
+  - boards: pmp: fix the supervisor mode issue.
+  - boards: refine the board_init_pmp function.
+  - components: adc_v2: fix 16-bit sequence DMA buffer length.
+  - components: adc_v2: fix sequence DMA stop index above 4095.
+  - components: eeprom_hal: eeprom_emulation: fix eeprom issue.
+  - components: enet_phy: keep the 1000BASE-T registers off a 100M PHY.
+  - components: enet_phy: jl1111: correct the reset note.
+  - components: enet_phy: fix doxygen documentation warnings.
+  - components: plb: guard TRGM filter config by TRGM_SOC_HAS_FILTER.
+  - components: smbus: fix CN/EN README section titles.
+  - components: smbus: add missing hpm_csr_drv.h include for hpm_csr_get_core_mcycle().
+  - middleware: cmsis: correct RTOS kernel version encoding.
+  - middleware: esp_hosted_mcu: guard GPIOY configuration.
+  - middleware: freertos: fix fpu context bug.
+  - middleware: freertos: clear GPTMR state before starting tick.
+  - middleware: freertos: balance co-routine trace hooks.
+  - middleware: freertos: keep t1 intact across the SystemView exit trace.
+  - middleware: hpm_math: remove obsolete C++ macro cleanup.
+  - middleware: lwip: fix the SEGGER Embedded Studio build.
+  - middleware: lwip: enet_port: limit the RX scan to a fixed frame count per call.
+  - middleware: lwip: enet_port: fix the PTP field writes and argument checks.
+  - middleware: lwip: enet_port: set OWN of the first TX descriptor last.
+  - middleware: lwip: enet_port: release TX descriptors before tx frame check.
+  - middleware: lwip: enet_port: refill RX descriptors before the stack call.
+  - middleware: mquickjs: guard GPIOY configuration.
+  - middleware: segger_sysview: use FreeRTOS idle task getter.
+  - middleware: threadx: fix gptmrv2 low power timer overflow.
+  - middleware: tsn: fix gPTP frequency correction and offset adjust.
+  - middleware: usbx: release endpoints for reconnection.
+  - samples: add flash_dfu_release to excluded targets in app.yaml.
+  - samples: correct demo documentation warnings.
+  - samples: ethercat: fix HW_EscWrite access alignment.
+  - samples: lwip: enet_iperf: tune the lwIP pools for throughput.
+  - samples: lwip: enet_ptpd: align the startup logs of the rtos variants.
+  - samples: lwip: enet_ptpd: only poll ptpd while the link is up.
+  - samples: lwip: restore lwipopts_checksum.h for its users.
+  - samples: lwip: apps: fix the pbuf chain in the echo servers.
+  - samples: lwip: apps: ping: route by destination subnet when -I is omitted.
+  - samples: netx web samples: improve access speed.
+  - samples: netxduo: ping: exclude the RAM build targets.
+  - samples: rdc: route DAC excitation through the board DAC0.
+  - samples: rdc: compensate filtered zero-crossing captures.
+  - samples: rdc: track mechanical angle through winding nulls.
+  - samples: rdc: align rectification with the measured zero crossing.
+  - samples: ucos-iii: align task names with their roles.
+  - samples: ucos-iii: standardize stacks to 256 elements.
+  - docs: correct GPTMR input capture spelling.
+  - docs: fix docs check warnings.
+  - docs: fix ucos-iii samples's doc.
+  - docs: spi: correct API examples and transfer parameters.
+
+### Added:
+  - soc: HPM6E00: add TSW SYS_CLK name.
+  - drivers: adc16: hpm_adc16_drv: add trigger-output length config.
+  - drivers: adc16: hpm_adc16_drv: add in-window watchdog option.
+  - drivers: common: register access qualifiers usable in C and C++.
+  - drivers: i2c: support multiple slave addresses.
+  - drivers: i2c: add i2c_get_data_register_address API.
+  - drivers: i2c: add enable and disable APIs.
+  - drivers: inc: hpm_adc16_drv: add trigout source and stop_pos get.
+  - drivers: spi: add slave MISO default level control.
+  - drivers: tsw: add port monitor APIs and TSN common helpers.
+  - drivers: tsw: hpm_tsw_drv: add QCH channel config and enable.
+  - drivers: tsw: hpm_tsw_drv: add port tagging register APIs.
+  - drivers: tsw: hpm_tsw_drv: add VID lookup and VLAN port APIs.
+  - components: adc_v2: add clock sample-rate and period calc helpers.
+  - components: bissc: support BiSS-C CDM and CDS protocol.
+  - components: enet_phy: add initial dp83826 driver.
+  - components: enet_phy: vsc8541: initial driver.
+  - components: enet_phy: add register access at a given MDIO address.
+  - components: enet_phy: add string and name helpers for the link state.
+  - components: enet_phy: add PHY framework.
+  - components: plb: add cs_ready_wait component for femc async wait mode.
+  - components: smbus: add full SMBus ARP Master implementation.
+  - components: smbus: add process call APIs.
+  - components: smbus: add quick command APIs.
+  - components: smbus: add hpm_smbus_master_scl_timeout_reset api.
+  - middleware: add the F32 and Q31 audio processing pipeline.
+  - middleware: freertos: add support for configTICK_TYPE_WIDTH_IN_BITS.
+  - middleware: hpm_kws: add streaming command recognition.
+  - middleware: lwip: arch: freertos: add a task-return hook.
+  - middleware: lwip: enet_port: add PTP timestamp support for RX and TX frames.
+  - middleware: lwip: pbuf: add LWIP_PBUF_CUSTOM_DATA options.
+  - middleware: lwip: enet_port: implement the PTP LL API.
+  - middleware: lwip: enet_port: PTP LL API and SSINC/Addend computation.
+  - middleware: lwip: enet_port: handle unaligned TX segments.
+  - middleware: lwip: enet_port: add lwIP ENET netif adapter and low-level ENET driver.
+  - middleware: lwip: arch: add sys abstraction layer for baremetal/freertos/rtthread-nano.
+  - middleware: lwshell: import LwSHELL.
+  - samples: add a live audio mixer with serial presets.
+  - samples: add real-time Mandarin command recognition.
+  - samples: bissc: add supported CDM and CDS bissc sample.
+  - samples: dhc: add dhc samples.
+  - samples: dmav2: add dmav2 trigger output sample.
+  - samples: drivers: adc: adc16: add optional channel WDOG config.
+  - samples: lwip: enet_iperf: add a standalone iperf sample.
+  - samples: lwip: add the enet_ptpd_v2 samples.
+  - samples: lwip: add the enet_ptpd_v1 samples.
+  - samples: lwip: add the enet_https_server sample.
+  - samples: lwip: add the enet_http_server sample.
+  - samples: lwip: enet_base_demo: add the ENET base demo on five variants.
+  - samples: lwip: apps: add the enet_base_demo command library.
+  - samples: memstress: ramstress: add address alias test.
+  - samples: plb: add sample for using plb cs_ready_wait component.
+  - samples: pllctlv2: add pllctlv2 clk_out sample.
+  - samples: sysctl: pllctl: add basic, clk_out, spreadspectrum samples.
+  - samples: tsn: tsn_cqf: add cyclic queuing and forwarding sample.
+  - samples: tsn: tsw_phy_common: add per-port PHY init and link query.
+  - samples: tsn: tsn_stmid_frer: add VLAN feature support.
+  - samples: tsn: tsn_stmid_frer: map SYS_CLK name from SoC.
+
+
 ## [1.13.0] - 2026-09-30:
 
 - Main changes since 1.12.1
@@ -1230,7 +1528,7 @@
   - boards: bump up vcore to 1275mv and update to OD freq.
   - boards: Change the naming of trgmux-related macros.
   - boards: openocd: update flash option in board config.
-  - boards: hpm5300,hpm6p00,hpm5300 change default flash freq to 100mhz.
+  - boards: hpm5300,hpm6p00,hpm5300 change default flash freq to 100MHz.
   - boards: hpm6p00evk: update flash config as sip part is used.
   - boards: adc16: adjust pinmux to be the same as ACMP pin for auto test.
   - boards: hpm6p00evk update soc name and on-board flash size.
@@ -1351,7 +1649,7 @@
   - drivers: fix ewdg ot_int_ticks never read build error.
   - drivers: pdgo: fix turnoff clock source comment.
   - drivers: tsw: fix function error of API tsw_tsync_update_data.
-  - boards: hpm6p00evk: decrease femc clock from 166MHz to 133Mhz and decrease femc DQ pins driver strength.
+  - boards: hpm6p00evk: decrease femc clock from 166MHz to 133MHz and decrease femc DQ pins driver strength.
   - boards: hpm6750evkmini: fix lcdc timing to hpw.
   - boards: hpm6p00evk: improve femc DQ pins speed and driver strength.
   - boards: hpm6p00evk: boards: Fix foc demo not working.
@@ -2202,7 +2500,7 @@
   - cmake: toolchain: add ar option to remove timestamp
   - cmake: toolchain: suppress output while querying spec
   - cmake: lld: update link option for zcc
-  - cmake/scripts/soc: support b ext convertion to tools
+  - cmake/scripts/soc: support b ext conversion to tools
   - cmake: sdk_app_src_glob: modify to recursive
 
 ### Fixed:
@@ -2635,7 +2933,7 @@
   - samples: bldc_foc: change adc buffer size from 40 words to 48 words
   - samples: remove explicitly c++ standard setting.
   - samples: driver: cam: set default cmake build type
-  - samples: lwip: update to Class C static IP adress
+  - samples: lwip: update to Class C static IP address
   - samples: tinyuf2: remove unnecessary cache ops.
   - samples: lwip: lwip_tcpecho_freertos: optimization for API call in a thread-safe way
   - samples: lwip: lwip_ptp: v1: slave: update static ip
@@ -3027,7 +3325,7 @@
   - soc: reset.c: __dso_handle needs to be declared for nds toolchain.
   - soc: fix max buffer length in sequence mode for ADC
   - soc: HPM6750: enet soc drv: fix set clock delay settings
-  - soc:hpm6360:sdxc Correct clock divider settting issue
+  - soc:hpm6360:sdxc Correct clock divider setting issue
   - drivers: pla: missing Union Field
   - drivers: spi: fix the problem of CMD and ADDR configuration order
   - drivers: i2c: fix clock frequency error rate problem

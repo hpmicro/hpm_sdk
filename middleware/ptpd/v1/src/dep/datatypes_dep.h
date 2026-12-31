@@ -50,4 +50,25 @@ typedef struct
     BufQueue      generalQ;
 } NetPath;
 
+/**
+ * @brief State of a per-pbuf hardware timestamp
+ */
+typedef enum {
+    TS_STATE_NONE = 0,   /**< not decided yet: the frame is still in flight */
+    TS_STATE_VALID,      /**< the driver captured a timestamp */
+    TS_STATE_LOST        /**< decided, but there is no usable timestamp */
+} ts_state_t;
+
+/**
+ * @brief Pending transmit-timestamp slot
+ *
+ * Holds a frame whose transmit timestamp has not come back yet. The pbuf is the
+ * one handed over by netSendEvent() on success, so ptpd owns one reference to
+ * it until netTsDrop() gives it back.
+ */
+typedef struct {
+    struct pbuf        *pbuf;       /**< non-NULL = slot busy, ptpd holds a reference */
+    UInteger16          sequenceId; /**< sequenceId the frame was packed with */
+} PtpTxPending;
+
 #endif

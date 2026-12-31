@@ -28,6 +28,9 @@ void gptmr_channel_get_default_config(GPTMRV2_Type *ptr, gptmr_channel_config_t 
     config->enable_monitor = false;
     config->enable_shadow = false;
     config->prescaler = 1;
+#if defined(HPM_IP_FEATURE_GPTMRV2_CAP_SAME_ADDR) && (HPM_IP_FEATURE_GPTMRV2_CAP_SAME_ADDR == 1)
+    config->capture_same_addr = false;
+#endif
     gptmr_channel_get_default_monitor_config(ptr, &config->monitor_config);
 }
 
@@ -57,7 +60,8 @@ hpm_stat_t gptmr_channel_config(GPTMRV2_Type *ptr,
         v |= GPTMRV2_CHANNEL_CR_DMAEN_MASK
             | GPTMRV2_CHANNEL_CR_DMASEL_SET(config->dma_request_event);
     }
-    /* Prescaler: 0 = no division (timer clock), 1 = divide-by-2, N = divide-by-(N+1) */
+    /* The PRE_DIV register field is programmed with prescaler - 1. A prescaler of 1 means no clock division 2 means divide-by-2,
+       and N means divide-by-N */
     ptr->CHANNEL[ch_index].BURST_CFG = GPTMRV2_CHANNEL_BURST_CFG_PRE_DIV_SET(config->prescaler - 1);
     v |= GPTMRV2_CHANNEL_CR_CAPMODE_SET(config->mode)
         | GPTMRV2_CHANNEL_CR_DBGPAUSE_SET(config->debug_mode)
@@ -68,15 +72,18 @@ hpm_stat_t gptmr_channel_config(GPTMRV2_Type *ptr,
     v |= GPTMRV2_CHANNEL_CR_CNT_MODE_SET(config->counter_mode);
     v |= GPTMRV2_CHANNEL_CR_OPMODE_SET(config->enable_opmode);
     v |= GPTMRV2_CHANNEL_CR_SHADOW_EN_SET(config->enable_shadow);
+#if defined(HPM_IP_FEATURE_GPTMRV2_CAP_SAME_ADDR) && (HPM_IP_FEATURE_GPTMRV2_CAP_SAME_ADDR == 1)
+    v |= GPTMRV2_CHANNEL_CR_CAP_SAME_ADDR_SET(config->capture_same_addr);
+#endif
     for (uint8_t i = GPTMR_CH_CMP_COUNT; i > 0; i--) {
         tmp_value = config->cmp[i - 1];
-        if ((tmp_value > 0)  && (tmp_value != 0xFFFFFFFFu)) {
+        if ((tmp_value > 0)  && (tmp_value != 0xFFFFFFUL)) {
             tmp_value--;
         }
         ptr->CHANNEL[ch_index].CMP[i - 1] = GPTMRV2_CHANNEL_CMP_CMP_SET(tmp_value);
     }
     tmp_value = config->reload;
-    if ((tmp_value > 0) && (tmp_value != 0xFFFFFFFFu)) {
+    if ((tmp_value > 0) && (tmp_value != 0xFFFFFFUL)) {
         tmp_value--;
     }
     ptr->CHANNEL[ch_index].RLD = GPTMRV2_CHANNEL_RLD_RLD_SET(tmp_value);
@@ -110,7 +117,7 @@ hpm_stat_t gptmr_channel_monitor_config(GPTMRV2_Type *ptr, uint8_t ch_index, gpt
         gptmr_channel_set_monitor_type(ptr, ch_index, config->monitor_type);
         gptmr_update_cmp(ptr, ch_index, 0, config->min_value);
         gptmr_update_cmp(ptr, ch_index, 1, config->max_value);
-        gptmr_channel_config_update_reload(ptr, ch_index, 0xFFFFFFFF);
+        gptmr_channel_config_update_reload(ptr, ch_index, 0xFFFFFFUL);
         gptmr_channel_set_capmode(ptr, ch_index, gptmr_work_mode_measure_width);
         gptmr_channel_reset_count(ptr, ch_index);
         gptmr_channel_enable_monitor(ptr, ch_index);
@@ -154,3 +161,57 @@ hpm_stat_t gptmr_channel_burst_mode_start_counter(GPTMRV2_Type *ptr, uint8_t ch_
     }
     return stat;
 }
+
+#if defined(HPM_IP_FEATURE_GPTMRV2_QEI_MODE) && (HPM_IP_FEATURE_GPTMRV2_QEI_MODE == 1)
+hpm_stat_t gptmr_config_qei_mode(GPTMRV2_Type *ptr, gptmr_qei_config_t *qei_config)
+{
+    uint8_t channel_index;
+
+    if ((ptr == NULL) || (qei_config == NULL)) {
+        return status_invalid_argument;
+    }
+
+    channel_index = (qei_config->channel_pair == gptmr_qei_channel_pair_23) ? 2U : 0U;
+    /* Configure the same phase-count period for both channels in the pair. */
+    gptmr_stop_counter(ptr, channel_index);
+    gptmr_stop_counter(ptr, channel_index + 1U);
+
+    if (qei_config->channel_pair == gptmr_qei_channel_pair_23) {
+        ptr->GCR = (ptr->GCR & ~GPTMRV2_GCR_QEI_TYPE23_MASK) | GPTMRV2_GCR_QEI_TYPE23_SET(qei_config->mode);
+    } else {
+        ptr->GCR = (ptr->GCR & ~GPTMRV2_GCR_QEI_TYPE01_MASK) | GPTMRV2_GCR_QEI_TYPE01_SET(qei_config->mode);
+    }
+
+    /* QEI channels use the external input as their counting clock. */
+    gptmr_channel_set_counter_mode(ptr, channel_index, gptmr_counter_mode_external);
+    gptmr_channel_set_counter_mode(ptr, channel_index + 1U, gptmr_counter_mode_external);
+    gptmr_channel_config_update_reload(ptr, channel_index, qei_config->phmax);
+    gptmr_channel_config_update_reload(ptr, channel_index + 1U, qei_config->phmax);
+    gptmr_channel_reset_count(ptr, channel_index);
+    gptmr_channel_reset_count(ptr, channel_index + 1U);
+
+    gptmr_start_counter(ptr, channel_index);
+    gptmr_start_counter(ptr, channel_index + 1U);
+
+    return status_success;
+}
+
+uint32_t gptmr_get_qei_phcnt(GPTMRV2_Type *ptr, gptmr_qei_channel_pair_t channel_pair)
+{
+    uint8_t channel_index;
+    uint32_t count0;
+    uint32_t count1;
+    uint32_t phmax;
+    uint32_t phcnt;
+
+    channel_index = (channel_pair == gptmr_qei_channel_pair_23) ? 2U : 0U;
+    count0 = gptmr_channel_get_counter(ptr, channel_index, gptmr_counter_type_normal);
+    count1 = gptmr_channel_get_counter(ptr, channel_index + 1U, gptmr_counter_type_normal);
+    phmax = gptmr_channel_get_reload(ptr, channel_index) + 1U;
+
+    /* In all QEI modes, the lower-numbered channel counts forward rotation. */
+    phcnt = (count0 >= count1) ? (count0 - count1) : (phmax - (count1 - count0));
+
+    return phcnt;
+}
+#endif

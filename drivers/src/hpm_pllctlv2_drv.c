@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2025 HPMicro
+ * Copyright (c) 2022-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -86,16 +86,19 @@ void pllctlv2_enable_spread_spectrum(PLLCTLV2_Type *ptr, pllctlv2_pll_t pll, uin
     }
 }
 
-void pllctlv2_set_postdiv(PLLCTLV2_Type *ptr, pllctlv2_pll_t pll, pllctlv2_clk_t clk, pllctlv2_div_t div_value)
+hpm_stat_t pllctlv2_set_postdiv(PLLCTLV2_Type *ptr, pllctlv2_pll_t pll, pllctlv2_clk_t clk, pllctlv2_div_t div_value)
 {
-    if ((ptr != NULL) && (pll < PLLCTL_SOC_PLL_MAX_COUNT)) {
+    hpm_stat_t status = status_invalid_argument;
+    if ((ptr != NULL) && (pll < PLLCTL_SOC_PLL_MAX_COUNT) && ((uint32_t) clk < PLLCTL_SOC_PLL_DIV_COUNT(pll))) {
         ptr->PLL[pll].DIV[clk] =
             (ptr->PLL[pll].DIV[clk] & ~PLLCTLV2_PLL_DIV_DIV_MASK) | PLLCTLV2_PLL_DIV_DIV_SET(div_value);
 
         while (!pllctlv2_pll_clk_is_stable(ptr, pll, clk)) {
             NOP();
         }
+        status = status_success;
     }
+    return status;
 }
 
 uint32_t pllctlv2_get_pll_freq_in_hz(PLLCTLV2_Type *ptr, pllctlv2_pll_t pll)
@@ -134,7 +137,7 @@ uint32_t pllctlv2_get_pll_freq_in_hz(PLLCTLV2_Type *ptr, pllctlv2_pll_t pll)
 uint32_t pllctlv2_get_pll_postdiv_freq_in_hz(PLLCTLV2_Type *ptr, pllctlv2_pll_t pll, pllctlv2_clk_t clk)
 {
     uint32_t postdiv_freq = 0;
-    if ((ptr != NULL) && (pll < PLLCTL_SOC_PLL_MAX_COUNT)) {
+    if ((ptr != NULL) && (pll < PLLCTL_SOC_PLL_MAX_COUNT) && ((uint32_t) clk < PLLCTL_SOC_PLL_DIV_COUNT(pll))) {
         uint32_t postdiv = PLLCTLV2_PLL_DIV_DIV_GET(ptr->PLL[pll].DIV[clk]);
         uint32_t pll_freq = pllctlv2_get_pll_freq_in_hz(ptr, pll);
         postdiv_freq = (uint32_t) (pll_freq / (100 + postdiv * 100 / 5U) * 100);

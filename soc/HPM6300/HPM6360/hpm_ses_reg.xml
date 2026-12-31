@@ -2207,7 +2207,7 @@
       <BitField name="INTERRUPT" start="1" size="1"/>
     </Register>
     <Register name="INTEN" start="+0x2000" size="0x4">
-      <BitField name="INTERRUPT" start="0" size="1"/>
+      <BitField name="INTERRUPT" start="1" size="1"/>
     </Register>
     <Register name="CLAIM" start="+0x200004" size="0x4">
       <BitField name="INTERRUPT_ID" start="0" size="1"/>
@@ -3342,6 +3342,9 @@
     <Register name="SEQ_DMA_ADDR" start="+0x804" size="0x4">
       <BitField name="TAR_ADDR" start="2" size="30"/>
     </Register>
+    <Register name="SEQ_WR_ADDR" start="+0x808" size="0x4">
+      <BitField name="SEQ_WR_POINTER" start="0" size="12"/>
+    </Register>
     <Register name="SEQ_DMA_CFG" start="+0x80c" size="0x4">
       <BitField name="STOP_POS" start="16" size="12"/>
       <BitField name="DMA_RST" start="13" size="1"/>
@@ -3975,6 +3978,9 @@
     <Register name="SEQ_DMA_ADDR" start="+0x804" size="0x4">
       <BitField name="TAR_ADDR" start="2" size="30"/>
     </Register>
+    <Register name="SEQ_WR_ADDR" start="+0x808" size="0x4">
+      <BitField name="SEQ_WR_POINTER" start="0" size="12"/>
+    </Register>
     <Register name="SEQ_DMA_CFG" start="+0x80c" size="0x4">
       <BitField name="STOP_POS" start="16" size="12"/>
       <BitField name="DMA_RST" start="13" size="1"/>
@@ -4607,6 +4613,9 @@
     </Register>
     <Register name="SEQ_DMA_ADDR" start="+0x804" size="0x4">
       <BitField name="TAR_ADDR" start="2" size="30"/>
+    </Register>
+    <Register name="SEQ_WR_ADDR" start="+0x808" size="0x4">
+      <BitField name="SEQ_WR_POINTER" start="0" size="12"/>
     </Register>
     <Register name="SEQ_DMA_CFG" start="+0x80c" size="0x4">
       <BitField name="STOP_POS" start="16" size="12"/>
@@ -14274,6 +14283,7 @@
     <Register name="CTRL" start="+0x0" size="0x4">
       <BitField name="BTO" start="24" size="5"/>
       <BitField name="CTO" start="16" size="8"/>
+      <BitField name="WAIT_POL" start="6" size="1"/>
       <BitField name="DQS" start="2" size="1"/>
       <BitField name="DIS" start="1" size="1"/>
       <BitField name="RST" start="0" size="1"/>
@@ -14355,6 +14365,8 @@
       <BitField name="ADVH" start="11" size="1"/>
       <BitField name="ADVP" start="10" size="1"/>
       <BitField name="ADM" start="8" size="2"/>
+      <BitField name="WAITSP" start="3" size="1"/>
+      <BitField name="WAITEN" start="2" size="1"/>
       <BitField name="PORTSZ" start="0" size="1"/>
     </Register>
     <Register name="SRCTRL1" start="+0x74" size="0x4">
@@ -14366,6 +14378,9 @@
       <BitField name="AS" start="8" size="4"/>
       <BitField name="CEH" start="4" size="4"/>
       <BitField name="CES" start="0" size="4"/>
+    </Register>
+    <Register name="SRCTRL4" start="+0x78" size="0x4">
+      <BitField name="CEITV" start="24" size="4"/>
     </Register>
     <Register name="SADDR" start="+0x90" size="0x4">
       <BitField name="SA" start="0" size="32"/>
@@ -23363,12 +23378,6 @@
       <BitField name="ENABLE" start="28" size="1"/>
       <BitField name="DIV" start="0" size="6"/>
     </Register>
-    <Register name="PLL_PLL1_DIV_DIV2" start="+0x148" size="0x4">
-      <BitField name="BUSY" start="31" size="1"/>
-      <BitField name="RESPONSE" start="29" size="1"/>
-      <BitField name="ENABLE" start="28" size="1"/>
-      <BitField name="DIV" start="0" size="6"/>
-    </Register>
     <Register name="PLL_PLL2_MFI" start="+0x180" size="0x4">
       <BitField name="BUSY" start="31" size="1"/>
       <BitField name="RESPONSE" start="29" size="1"/>
@@ -23408,12 +23417,6 @@
       <BitField name="DIV" start="0" size="6"/>
     </Register>
     <Register name="PLL_PLL2_DIV_DIV1" start="+0x1c4" size="0x4">
-      <BitField name="BUSY" start="31" size="1"/>
-      <BitField name="RESPONSE" start="29" size="1"/>
-      <BitField name="ENABLE" start="28" size="1"/>
-      <BitField name="DIV" start="0" size="6"/>
-    </Register>
-    <Register name="PLL_PLL2_DIV_DIV2" start="+0x1c8" size="0x4">
       <BitField name="BUSY" start="31" size="1"/>
       <BitField name="RESPONSE" start="29" size="1"/>
       <BitField name="ENABLE" start="28" size="1"/>

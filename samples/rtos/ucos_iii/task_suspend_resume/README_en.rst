@@ -16,7 +16,7 @@ No special settings are required
 Running the example
 -------------------
 
-When the example runs successfully, task float will suspend led0_task when the nummer is 0.11, task float will resume led0_task when the number is 0.30, following message is displayed in the terminal:
+When the example runs successfully, the control task will suspend led0_task when the nummer is 0.11, the control task will resume led0_task when the number is 0.30, following message is displayed in the terminal:
 
 .. code-block:: console
 

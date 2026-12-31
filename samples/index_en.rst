@@ -8,7 +8,7 @@ Samples
     :numbered:
 
 
-    audio_codec/index_en
+    audio/index_en
     brownout/README_en
     canopen/index_en
     cherryrb/README_en
@@ -21,15 +21,16 @@ Samples
     dual_panel/README_en
     eeprom_emulation/index_en
     ethercat/index_en
-    freemaster/README_en
     hello_world/README_en
     hpm_math/index_en
     hpm_log/README_en
     i2c_components/index_en
     i2s_emulation/README_en
     image/index_en
+    keyword_recognition/README_en
     lvgl/index_en
     lwip/index_en
+    lwshell/README_en
     mbedtls/README_en
     memstress/index_en
     microros/index_en

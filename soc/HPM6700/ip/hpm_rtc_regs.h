@@ -10,16 +10,16 @@
 #define HPM_RTC_H
 
 typedef struct {
-    __RW uint32_t SECOND;                      /* 0x0: Second counter */
-    __R  uint32_t SUBSEC;                      /* 0x4: Sub-second counter */
-    __RW uint32_t SEC_SNAP;                    /* 0x8: Second counter snap shot */
-    __RW uint32_t SUB_SNAP;                    /* 0xC: Sub-second counter snap shot */
-    __RW uint32_t ALARM0;                      /* 0x10: RTC alarm0 */
-    __RW uint32_t ALARM0_INC;                  /* 0x14: Alarm0 incremental */
-    __RW uint32_t ALARM1;                      /* 0x18: RTC alarm1 */
-    __RW uint32_t ALARM1_INC;                  /* 0x1C: Alarm1 incremental */
-    __RW uint32_t ALARM_FLAG;                  /* 0x20: RTC alarm flag */
-    __RW uint32_t ALARM_EN;                    /* 0x24: RTC alarm enable */
+    HPM_REG_RW uint32_t SECOND;                      /* 0x0: Second counter */
+    HPM_REG_RO uint32_t SUBSEC;                      /* 0x4: Sub-second counter */
+    HPM_REG_RW uint32_t SEC_SNAP;                    /* 0x8: Second counter snap shot */
+    HPM_REG_RW uint32_t SUB_SNAP;                    /* 0xC: Sub-second counter snap shot */
+    HPM_REG_RW uint32_t ALARM0;                      /* 0x10: RTC alarm0 */
+    HPM_REG_RW uint32_t ALARM0_INC;                  /* 0x14: Alarm0 incremental */
+    HPM_REG_RW uint32_t ALARM1;                      /* 0x18: RTC alarm1 */
+    HPM_REG_RW uint32_t ALARM1_INC;                  /* 0x1C: Alarm1 incremental */
+    HPM_REG_RW uint32_t ALARM_FLAG;                  /* 0x20: RTC alarm flag */
+    HPM_REG_RW uint32_t ALARM_EN;                    /* 0x24: RTC alarm enable */
 } RTC_Type;
 
 

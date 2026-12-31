@@ -23,4 +23,7 @@ When the project runs correctly, and the serial port terminal will output the fo
    hello world
 
 If you manually input "hello hpmicro" through the keyboard at this time, the serial port terminal will output the following information:
-> hello hpmicro
+
+.. code-block:: console
+
+   hello hpmicro

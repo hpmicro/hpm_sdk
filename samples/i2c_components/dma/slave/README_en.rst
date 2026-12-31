@@ -1,6 +1,6 @@
 .. _i2c_component_slave_dma:
 
-FULL_DUPLEX_SPI_SLAVE_DMA
+I2C_COMPONENT_SLAVE_DMA
 ==================================================
 
 Overview
@@ -10,7 +10,7 @@ Overview
 
 - For register memory access in the slave device, the I2C slave first reads data from a register address, then performs read and write operations on the data.
 
-- For pure data transfers (without register addressing), the I2C master first reads data, then writes data, and compares the read and written data to ensure consistency.
+- For pure data transfers (without register addressing), the I2C master first writes data, then reads data, and compares the read and written data to ensure consistency.
 
 Tips
 ----

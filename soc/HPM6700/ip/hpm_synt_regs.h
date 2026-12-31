@@ -10,12 +10,12 @@
 #define HPM_SYNT_H
 
 typedef struct {
-    __RW uint32_t GCR;                         /* 0x0: Global control register */
-    __RW uint32_t RLD;                         /* 0x4: Counter reload register */
-    __R  uint8_t  RESERVED0[4];                /* 0x8 - 0xB: Reserved */
-    __R  uint32_t CNT;                         /* 0xC: Counter */
-    __R  uint8_t  RESERVED1[16];               /* 0x10 - 0x1F: Reserved */
-    __RW uint32_t CMP[4];                      /* 0x20 - 0x2C: Comparator */
+    HPM_REG_RW uint32_t GCR;                         /* 0x0: Global control register */
+    HPM_REG_RW uint32_t RLD;                         /* 0x4: Counter reload register */
+    HPM_REG_RO uint8_t  RESERVED0[4];                /* 0x8 - 0xB: Reserved */
+    HPM_REG_RO uint32_t CNT;                         /* 0xC: Counter */
+    HPM_REG_RO uint8_t  RESERVED1[16];               /* 0x10 - 0x1F: Reserved */
+    HPM_REG_RW uint32_t CMP[4];                      /* 0x20 - 0x2C: Comparator */
 } SYNT_Type;
 
 

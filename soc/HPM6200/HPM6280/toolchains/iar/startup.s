@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2024 HPMicro
+ * Copyright (c) 2023-2024,2026 HPMicro
  * SPDX-License-Identifier: BSD-3-Clause
  */
 #include "hpm_csr_regs.h"
@@ -49,14 +49,6 @@ __iar_cstart_init_fpu:
     csrrs t0, mstatus, t0
     /* Initialize FCSR */
     fscsr zero
-#endif
-
-#ifdef INIT_EXT_RAM_FOR_DATA
-    EXTERN _init_ext_ram
-__iar_cstart_init_ext_ram:
-    la t0, SFE(SAFESTACK)
-    mv sp, t0
-    call _init_ext_ram
 #endif
 
 __iar_cstart_init_stack:

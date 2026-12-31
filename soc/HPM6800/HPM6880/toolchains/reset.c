@@ -98,6 +98,8 @@ __attribute__((weak)) void c_startup(void)
 {
     extern uint8_t __bss_start__[], __bss_end__[];
     extern uint8_t __tdata_start__[], __tdata_end__[];
+    extern uint8_t __tbss_start__[] __attribute__((weak));
+    extern uint8_t __tbss_end__[] __attribute__((weak));
     extern uint8_t __data_start__[], __data_end__[];
     extern uint8_t __ramfunc_start__[], __ramfunc_end__[];
     extern uint8_t __noncacheable_bss_start__[], __noncacheable_bss_end__[];
@@ -114,6 +116,11 @@ __attribute__((weak)) void c_startup(void)
 
     /* bss section */
     section_clear(__bss_start__, __bss_end__);
+
+    /* Older custom linker scripts may omit the TLS BSS bounds. */
+    if (__tbss_start__ && __tbss_end__) {
+        section_clear(__tbss_start__, __tbss_end__);
+    }
 
     /* noncacheable bss section */
     section_clear(__noncacheable_bss_start__, __noncacheable_bss_end__);

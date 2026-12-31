@@ -16,24 +16,24 @@ No special settings are required
 Running the example
 -------------------
 
-When the example runs successfully, task float will delete led0_task when the nummer is 0.11, task float will create led0_task when the number is 0.30, the led0_task's print number will start by 1, following message is displayed in the terminal:
+When the example runs successfully, the control task will delete worker_task when the nummer is 0.11, the control task will create worker_task when the number is 0.30, the worker_task's print number will start by 1, following message is displayed in the terminal:
 
 .. code-block:: console
 
-   led0_task loop for 1 times
+   worker_task loop for 1 times
    float_num: 0.0200
    float_num: 0.0300
    float_num: 0.0400
    float_num: 0.0500
-   led0_task loop for 2 times
+   worker_task loop for 2 times
    float_num: 0.0600
    float_num: 0.0700
    float_num: 0.0800
-   led0_task loop for 3 times
+   worker_task loop for 3 times
    float_num: 0.0900
    float_num: 0.1000
    float_num: 0.1100
-   delete led task
+   delete worker task
    float_num: 0.1200
    float_num: 0.1300
    float_num: 0.1400
@@ -53,21 +53,21 @@ When the example runs successfully, task float will delete led0_task when the nu
    float_num: 0.2800
    float_num: 0.2900
    float_num: 0.3000
-   create led task
-   led0_task loop for 1 times
+   create worker task
+   worker_task loop for 1 times
    float_num: 0.0100
    float_num: 0.0200
    float_num: 0.0300
-   led0_task loop for 2 times
+   worker_task loop for 2 times
    float_num: 0.0400
    float_num: 0.0500
    float_num: 0.0600
-   led0_task loop for 3 times
+   worker_task loop for 3 times
    float_num: 0.0700
    float_num: 0.0800
    float_num: 0.0900
-   led0_task loop for 4 times
+   worker_task loop for 4 times
    float_num: 0.1000
    float_num: 0.1100
-   delete led task
+   delete worker task
 

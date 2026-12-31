@@ -10,30 +10,30 @@
 #define HPM_UART_H
 
 typedef struct {
-    __R  uint8_t  RESERVED0[4];                /* 0x0 - 0x3: Reserved */
-    __RW uint32_t IDLE_CFG;                    /* 0x4: Idle Configuration Register */
-    __R  uint8_t  RESERVED1[8];                /* 0x8 - 0xF: Reserved */
-    __RW uint32_t CFG;                         /* 0x10: Configuration Register */
-    __RW uint32_t OSCR;                        /* 0x14: Over Sample Control Register */
-    __R  uint8_t  RESERVED2[8];                /* 0x18 - 0x1F: Reserved */
+    HPM_REG_RO uint8_t  RESERVED0[4];                /* 0x0 - 0x3: Reserved */
+    HPM_REG_RW uint32_t IDLE_CFG;                    /* 0x4: Idle Configuration Register */
+    HPM_REG_RO uint8_t  RESERVED1[8];                /* 0x8 - 0xF: Reserved */
+    HPM_REG_RW uint32_t CFG;                         /* 0x10: Configuration Register */
+    HPM_REG_RW uint32_t OSCR;                        /* 0x14: Over Sample Control Register */
+    HPM_REG_RO uint8_t  RESERVED2[8];                /* 0x18 - 0x1F: Reserved */
     union {
-        __R  uint32_t RBR;                     /* 0x20: Receiver Buffer Register (when DLAB = 0) */
-        __W  uint32_t THR;                     /* 0x20: Transmitter Holding Register (when DLAB = 0) */
-        __RW uint32_t DLL;                     /* 0x20: Divisor Latch LSB (when DLAB = 1) */
+        HPM_REG_RO uint32_t RBR;                     /* 0x20: Receiver Buffer Register (when DLAB = 0) */
+        HPM_REG_WO uint32_t THR;                     /* 0x20: Transmitter Holding Register (when DLAB = 0) */
+        HPM_REG_RW uint32_t DLL;                     /* 0x20: Divisor Latch LSB (when DLAB = 1) */
     };
     union {
-        __RW uint32_t IER;                     /* 0x24: Interrupt Enable Register (when DLAB = 0) */
-        __RW uint32_t DLM;                     /* 0x24: Divisor Latch MSB (when DLAB = 1) */
+        HPM_REG_RW uint32_t IER;                     /* 0x24: Interrupt Enable Register (when DLAB = 0) */
+        HPM_REG_RW uint32_t DLM;                     /* 0x24: Divisor Latch MSB (when DLAB = 1) */
     };
     union {
-        __RW uint32_t IIR;                     /* 0x28: Interrupt Identification Register */
-        __W  uint32_t FCR;                     /* 0x28: FIFO Control Register */
+        HPM_REG_RW uint32_t IIR;                     /* 0x28: Interrupt Identification Register */
+        HPM_REG_WO uint32_t FCR;                     /* 0x28: FIFO Control Register */
     };
-    __RW uint32_t LCR;                         /* 0x2C: Line Control Register */
-    __RW uint32_t MCR;                         /* 0x30: Modem Control Register ( */
-    __R  uint32_t LSR;                         /* 0x34: Line Status Register */
-    __R  uint32_t MSR;                         /* 0x38: Modem Status Register */
-    __RW uint32_t GPR;                         /* 0x3C: GPR Register */
+    HPM_REG_RW uint32_t LCR;                         /* 0x2C: Line Control Register */
+    HPM_REG_RW uint32_t MCR;                         /* 0x30: Modem Control Register ( */
+    HPM_REG_RO uint32_t LSR;                         /* 0x34: Line Status Register */
+    HPM_REG_RO uint32_t MSR;                         /* 0x38: Modem Status Register */
+    HPM_REG_RW uint32_t GPR;                         /* 0x3C: GPR Register */
 } UART_Type;
 
 

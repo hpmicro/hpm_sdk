@@ -13,7 +13,6 @@ This chapter describes the board-related configuration
    hpm6200evk/README_en
    hpm6300evk/README_en
    hpm6750evk2/README_en
-   hpm6750evkmini/README_en
    hpm6800evk/README_en
    hpm6e00evk/README_en
    hpm6p00evk/README_en
@@ -55,11 +54,6 @@ This chapter describes the board-related configuration
         Click :ref:`hpm6750evk2_pins` to view pin details
 
         Click :ref:`hpm6750evk2_buttons` to view button details
-
-    .. tab:: HPM6750EVKMINI
-        Click :ref:`hpm6750evkmini_pins` to view pin details
-
-        Click :ref:`hpm6750evkmini_buttons` to view button details
 
     .. tab:: HPM6800EVK
         Click :ref:`hpm6800evk_pins` to view pin details

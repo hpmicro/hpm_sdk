@@ -512,10 +512,10 @@
 #define HPM_TRGM3_OUTPUT_SRC_ACMP3_WIN                     (0x3DUL)  /* Comparator 3 window mode input */
 #define HPM_TRGM3_OUTPUT_SRC_PTPC_CAP0                     (0x3EUL)  /* PTPC input capture 0 */
 #define HPM_TRGM3_OUTPUT_SRC_PTPC_CAP1                     (0x3FUL)  /* PTPC input capture 1 */
-#define HPM_TRGM3_OUTPUT_SRC_SDFM_TRG12                    (0x40UL)  /* SDM triggers input 12 */
-#define HPM_TRGM3_OUTPUT_SRC_SDFM_TRG13                    (0x41UL)  /* SDM triggers input 13 */
-#define HPM_TRGM3_OUTPUT_SRC_SDFM_TRG14                    (0x42UL)  /* SDM triggers input 14 */
-#define HPM_TRGM3_OUTPUT_SRC_SDFM_TRG15                    (0x43UL)  /* SDM triggers input 15 */
+#define HPM_TRGM3_OUTPUT_SRC_SDM_TRG12                     (0x40UL)  /* SDM triggers input 12 */
+#define HPM_TRGM3_OUTPUT_SRC_SDM_TRG13                     (0x41UL)  /* SDM triggers input 13 */
+#define HPM_TRGM3_OUTPUT_SRC_SDM_TRG14                     (0x42UL)  /* SDM triggers input 14 */
+#define HPM_TRGM3_OUTPUT_SRC_SDM_TRG15                     (0x43UL)  /* SDM triggers input 15 */
 
 /* trgm0_filter mux definitions */
 #define HPM_TRGM0_FILTER_SRC_PWM0_IN0                      (0x0UL)   /* PWM timer 0 capture Input 0 */

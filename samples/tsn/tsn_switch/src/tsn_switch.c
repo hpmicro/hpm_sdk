@@ -7,8 +7,8 @@
 
 #include "board.h"
 #include "hpm_tsw_drv.h"
-#include "hpm_tsw_phy_adaptive_glue.h"
-#include "hpm_tsw_phy_adaptive_util.h"
+#include "hpm_enet_phy.h"
+#include "tsw_phy_common.h"
 
 #ifndef DEST_MAC0
 #define DEST_MAC0 (0x982cbcb19f17)
@@ -34,11 +34,7 @@ uint8_t mac2[] = {0x98, 0x2c, 0xbc, 0xb1, 0x9f, 0x18};
 uint8_t mac3[] = {0x98, 0x2c, 0xbc, 0xb1, 0x9f, 0x19};
 
 static uint32_t sys_tick = 0;
-static tsw_phy_status_t last_status[] = {
-    {.tsw_phy_link = tsw_phy_link_unknown},
-    {.tsw_phy_link = tsw_phy_link_unknown},
-    {.tsw_phy_link = tsw_phy_link_unknown},
-};
+static hpm_enet_phy_dev_t *tsw_phy[BOARD_TSW_PORT_NUM];
 
 static const uint8_t dest_port[] = {tsw_dst_port_1, tsw_dst_port_2, tsw_dst_port_3};
 
@@ -72,27 +68,77 @@ static void print_tsn_switch_port_info(void)
     }
 }
 
-void tsw_self_adaptive_port_speed(void)
+static tsw_port_speed_t tsw_speed_map(hpm_enet_phy_speed_t speed)
 {
-    for (uint8_t i = 0; i < BOARD_TSW_PORT_NUM; i++) {
-        tsw_phy_adaptive_binding_t binding = {
-            .last = &last_status[i],
-            .tsw_base = BOARD_TSW,
-            .tsw_port = i,
-            .frame_dst_port = dest_port[i],
-            .log_prefix = NULL,
-            .print_port_banner = true,
-            .notify_netif = false,
-        };
-        enet_phy_status_t enet_status = {0};
-        tsw_phy_status_t status = {0};
+    switch (speed) {
+    case HPM_ENET_PHY_SPEED_10M:
+        return tsw_port_speed_10mbps;
+    case HPM_ENET_PHY_SPEED_100M:
+        return tsw_port_speed_100mbps;
+    case HPM_ENET_PHY_SPEED_1000M:
+        return tsw_port_speed_1000mbps;
+    default:
+        return tsw_port_speed_100mbps;
+    }
+}
 
-        if (board_get_tsw_phy_status(i, &enet_status) != status_success) {
+static void tsw_phy_link_cb(hpm_enet_phy_dev_t *phydev, void *priv,
+                            hpm_enet_phy_link_event_t event,
+                            hpm_enet_phy_speed_t speed,
+                            hpm_enet_phy_duplex_t duplex)
+{
+    uint8_t port = (uint8_t)phydev->bd_info.port;
+    uint8_t addr = (uint8_t)phydev->bd_info.phy_addr;
+
+    (void)priv;
+
+    if (event == HPM_ENET_PHY_LINK_DOWN) {
+        printf("Port%u(%s@%u): link down\n",
+               port + 1U, hpm_enet_phy_get_name(phydev), addr);
+        tsw_clear_unknown_frame_action(BOARD_TSW, dest_port[port]);
+        tsw_clear_broadcast_frame_action(BOARD_TSW, dest_port[port]);
+        return;
+    }
+
+    printf("Port%u(%s@%u): link up, %s, %s\n", port + 1U,
+           hpm_enet_phy_get_name(phydev), addr,
+           hpm_enet_phy_speed_str(speed), hpm_enet_phy_duplex_str(duplex));
+
+    if (duplex != HPM_ENET_PHY_DUPLEX_FULL) {
+        printf("Error: PHY is in half duplex now, but TSW MAC supports only full duplex mode!\n");
+        return;
+    }
+
+    tsw_set_port_speed(BOARD_TSW, port, tsw_speed_map(speed));
+    tsw_set_unknown_frame_action(BOARD_TSW, dest_port[port]);
+    tsw_set_broadcast_frame_action(BOARD_TSW, dest_port[port]);
+}
+
+static void tsw_switch_phy_init(void)
+{
+    for (uint8_t idx = 0; idx < BOARD_TSW_PORT_NUM; idx++) {
+        hpm_enet_phy_bd_info_t bd_info;
+        hpm_stat_t stat;
+
+        stat = board_tsw_phy_get_bd_info_by_idx(idx, &bd_info);
+        if (stat != status_success) {
+            printf("TSN PHY %u: bd_info failed\n", idx + 1U);
             continue;
         }
 
-        tsw_phy_adaptive_enet_to_tsw_status(&enet_status, &status);
-        tsw_phy_adaptive_binding_poll(&binding, &status);
+        tsw_phy[idx] = hpm_enet_phy_create(&bd_info);
+        if (tsw_phy[idx] == NULL) {
+            printf("TSN PHY %u: create failed\n", idx + 1U);
+            continue;
+        }
+
+        printf("Port%u(%s@%u): id=0x%08lx\n", idx + 1U,
+               hpm_enet_phy_get_name(tsw_phy[idx]),
+               (uint32_t)tsw_phy[idx]->bd_info.phy_addr,
+               (unsigned long)tsw_phy[idx]->phy_id);
+
+        hpm_enet_phy_register_adjust_link(tsw_phy[idx], tsw_phy_link_cb, (void *)(uintptr_t)idx);
+        hpm_enet_phy_poll_start(tsw_phy[idx]);
     }
 }
 
@@ -101,7 +147,7 @@ void sys_timer_callback(void)
     sys_tick++;
 
     if (sys_tick % (2000 * APP_TIMER_INTERVAL) == 0) {
-        tsw_self_adaptive_port_speed();
+        tsw_phy_timer_isr();
     }
 }
 
@@ -110,12 +156,6 @@ int main(void)
     board_init();
 
     board_init_tsw_pins(APP_TSW);
-
-    board_init_tsw_smi();
-
-    board_reset_tsw_phy(APP_TSW, TSW_TSNPORT_PORT1);
-    board_reset_tsw_phy(APP_TSW, TSW_TSNPORT_PORT2);
-    board_reset_tsw_phy(APP_TSW, TSW_TSNPORT_PORT3);
 
     printf("This is a TSN switch demo\n");
 
@@ -127,15 +167,18 @@ int main(void)
     tsw_ep_set_mac_addr(APP_TSW, TSW_TSNPORT_PORT2, mac2, true);
     tsw_ep_set_mac_addr(APP_TSW, TSW_TSNPORT_PORT3, mac3, true);
 
-    /* Set MAC Mode */
-    tsw_ep_set_mac_mode(APP_TSW, TSW_TSNPORT_PORT1, tsw_mac_mode_mii);
-    tsw_ep_set_mac_mode(APP_TSW, TSW_TSNPORT_PORT2, tsw_mac_mode_mii);
-    tsw_ep_set_mac_mode(APP_TSW, TSW_TSNPORT_PORT3, tsw_mac_mode_gmii);
+    /* Set MAC Mode, port number and interface come from the board info */
+    for (uint8_t idx = 0; idx < BOARD_TSW_PORT_NUM; idx++) {
+        hpm_enet_phy_bd_info_t bd_info;
 
-    /* Set port speed and PHY interface */
-    tsw_port_gpr(APP_TSW, TSW_TSNPORT_PORT1, tsw_port_speed_100mbps,  tsw_port_phy_itf_mii, 0, 0);
-    tsw_port_gpr(APP_TSW, TSW_TSNPORT_PORT2, tsw_port_speed_100mbps,  tsw_port_phy_itf_mii, 0, 0);
-    tsw_port_gpr(APP_TSW, TSW_TSNPORT_PORT3, tsw_port_speed_1000mbps, tsw_port_phy_itf_rgmii, 0, 0);
+        if (board_tsw_phy_get_bd_info_by_idx(idx, &bd_info) != status_success) {
+            continue;
+        }
+
+        tsw_ep_set_mac_mode(APP_TSW, bd_info.port,
+                            bd_info.if_type == HPM_ENET_PHY_INTERFACE_RGMII ?
+                            tsw_mac_mode_gmii : tsw_mac_mode_mii);
+    }
 
     /* Enable All MACs(TX/RX) */
     tsw_ep_enable_all_mac_ctrl(APP_TSW, tsw_mac_type_emac);
@@ -165,11 +208,7 @@ int main(void)
     tsw_enable_store_forward_mode(APP_TSW, TSW_TSNPORT_PORT2);
     tsw_enable_store_forward_mode(APP_TSW, TSW_TSNPORT_PORT3);
 
-    if (board_init_tsw_phy(BOARD_TSW_PHY_SMI) == status_success) {
-        printf("TSW PHY init passed !\n");
-    } else {
-        printf("TSW PHY init failed !\n");
-    }
+    tsw_switch_phy_init();
 
     /* Start a board timer */
     board_timer_create(APP_TIMER_INTERVAL, sys_timer_callback);
@@ -182,10 +221,8 @@ int main(void)
     print_tsn_switch_port_info();
     printf("\n======================================================================================================================================\n");
 
-    tsw_self_adaptive_port_speed();
-
     while (1) {
-
+        tsw_phy_poll();
     }
 
     return 0;

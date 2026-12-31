@@ -28,7 +28,7 @@ UART
 
   - 支持硬件流控
 
-  - 接收和发送内置最大32字节的硬件FIFO缓存，具体深度可参考每个SOC的 `hpm_soc_feature.h` 的 `UART_SOC_FIFO_SIZE` 宏定义 或者使用 `hpm_uart_drv.h` 中的 `uart_intr_tx_slot_avail` API接口获取。
+  - 接收和发送内置最大32字节的硬件FIFO缓存，具体深度可参考每个SOC的 `hpm_soc_feature.h` 的 `UART_SOC_FIFO_SIZE` 宏定义 或者使用 `hpm_uart_drv.h` 中的 `uart_get_fifo_size` API接口获取。
 
 uart初始化
 ------------
@@ -318,7 +318,7 @@ uart初始化
           - uart_config_t *
           - 指向UART配置结构体的指针，包含波特率/数据位/停止位等参数
 
-    - 默认参数值是：波特率为115200，数据位为8位，停止位为1位，无奇偶校验，使能FIFO，关闭DMA, 对于支持接收和发送空闲的soc， 使能接收空闲检测，关闭发送空闲检测。
+    - 默认参数值是：波特率为115200，数据位为8位，停止位为1位，无奇偶校验，使能FIFO，关闭DMA, 对于支持接收和发送空闲的soc， 关闭接收空闲检测和发送空闲检测。
 
 
   .. code-block:: c
@@ -362,7 +362,7 @@ uart初始化
 
   - 示例：
 
-    - 使用默认配置初始化UART0，波特率为11520，0数据位为8位，停止位为1位，无奇偶校验。
+    - 使用默认配置初始化UART0，波特率为115200，数据位为8位，停止位为1位，无奇偶校验。
 
         .. code-block:: c
 
@@ -427,7 +427,7 @@ uart发送
               * - status_timeout
                 - 发送超时
 
-  - **注意**：该API接口会阻塞等待FIFO发送完成。
+  - **注意**：该API接口等待TX FIFO可写后写入一个字节，不等待该字节在线路上发送完成。
 
   - 示例：
 
@@ -476,9 +476,9 @@ uart发送
                 - 描述
               * - status_success
                 - 发送成功
-              * - status_timeout
-                - 发送超时
-  - **注意**：该API接口会阻塞等待FIFO发送完成。
+              * - status_fail
+                - 某个字节未能写入TX FIFO
+  - **注意**：该API接口逐字节等待TX FIFO可写并写入数据，写入最后一个字节后返回，不等待所有数据在线路上发送完成。
 
   - 示例：
 
@@ -504,7 +504,7 @@ uart发送
 
   .. code-block:: c
 
-        void uart_write_byte(UART_Type *ptr, uint8_t c)
+        void uart_write_byte(UART_Type *ptr, uint8_t c);
 
   - 参数说明：
 
@@ -534,12 +534,12 @@ uart发送
         void uart0_isr(void)
         {
             uint8_t irq_id = uart_get_irq_id(TEST_UART);
-            if (irq_id & uart_intr_id_tx_slot_avail) {
+            if (irq_id == uart_intr_id_tx_slot_avail) {
 
                 /* 关闭发送FIFO空中断 */
                 uart_disable_irq(HPM_UART0, uart_intr_tx_slot_avail);
                 /* 继续往FIFO塞入数据 */
-                send_size = (tx_fifo_size <= (UART_TX_SEND_SIZE - tx_buffer_index)) ? tx_fifo_size : (UART_TX_SEND_SIZE - tx_buffer_index);
+                uint8_t send_size = (tx_fifo_size <= (UART_TX_SEND_SIZE - tx_buffer_index)) ? tx_fifo_size : (UART_TX_SEND_SIZE - tx_buffer_index);
                 while (send_size--) {
                     uart_write_byte(HPM_UART0, tx_buffer[tx_buffer_index]);
                     tx_buffer_index++;
@@ -557,7 +557,7 @@ uart发送
             /* 关闭发送FIFO空中断 */
             uart_disable_irq(HPM_UART0, uart_intr_tx_slot_avail);
             /* 获取FIFO大小 */
-            tx_fifo_size = uart_get_fifo_size(HPM_UART0, uart_intr_tx_slot_avail);
+            tx_fifo_size = uart_get_fifo_size(HPM_UART0);
 
             send_size = (tx_fifo_size <= UART_TX_SEND_SIZE) ? tx_fifo_size : UART_TX_SEND_SIZE;
 
@@ -571,7 +571,7 @@ uart发送
             uart_enable_irq(HPM_UART0, uart_intr_tx_slot_avail);
         }
 
-  - **注意**： `uart_intr_tx_slot_avail` 中断指的是发送FIFO缓存为空中断，并不代表数据已经移位到发送移位寄存器。如果需要知道实际数据已经移位发送了，可以使用 `uart_enable_rxline_idle_detection` API开启使用发送空闲中断。
+  - **注意**： `uart_intr_tx_slot_avail` 中断指的是发送FIFO缓存为空中断，并不代表数据已经移位到发送移位寄存器。需要等待TX FIFO和发送移位寄存器均为空时，可调用 `uart_flush` 并检查返回状态。对于支持 `HPM_IP_FEATURE_UART_TX_IDLE_DETECT` 的SOC，可使用 `uart_init_txline_idle_detection` 配置发送空闲检测。
 
 DMA方式发送
 """"""""""""""""
@@ -1010,7 +1010,7 @@ CTS硬件流控
 
     .. code-block:: c
 
-            void uart_disable_irq(UART_Type *ptr, uint32_t irq_mask)
+            void uart_disable_irq(UART_Type *ptr, uint32_t irq_mask);
 
     - 参数说明：
 

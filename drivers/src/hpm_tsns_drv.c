@@ -1,11 +1,53 @@
 /*
- * Copyright (c) 2022 HPMicro
+ * Copyright (c) 2022,2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
  */
 
 #include "hpm_tsns_drv.h"
+
+static hpm_stat_t tsns_wait_bandgap(TSNS_Type *ptr)
+{
+    uint32_t age;
+    uint32_t cycles;
+    uint32_t timeout;
+
+    age = tsns_get_temp_age(ptr);
+    cycles = TSNS_BANDGAP_SETTLE_US * (TSNS_TIME_BASE_FREQ / 1000000UL);
+    timeout = TSNS_BANDGAP_WAIT_TIMEOUT;
+    while (timeout > 0U) {
+        if ((tsns_get_temp_age(ptr) - age) >= cycles) {
+            break;
+        }
+        timeout--;
+    }
+    if (timeout == 0U) {
+        return status_timeout;
+    }
+    return status_success;
+}
+
+hpm_stat_t tsns_prepare_trigger_mode(TSNS_Type *ptr)
+{
+    tsns_enable_trigger_mode(ptr);
+    tsns_enable(ptr);
+    return tsns_wait_bandgap(ptr);
+}
+
+hpm_stat_t tsns_start_continuous_mode(TSNS_Type *ptr, uint32_t validity_ms)
+{
+    hpm_stat_t stat;
+
+    tsns_enable(ptr);
+    stat = tsns_wait_bandgap(ptr);
+    if (stat != status_success) {
+        return stat;
+    }
+    tsns_set_validity(ptr, tsns_validity_cycles_from_ms(validity_ms));
+    tsns_enable_continuous_mode(ptr);
+    return status_success;
+}
 
 void tsns_configure_low_limit_event(TSNS_Type *ptr, int32_t low, tsns_event_t e)
 {

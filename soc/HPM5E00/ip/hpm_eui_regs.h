@@ -10,56 +10,56 @@
 #define HPM_EUI_H
 
 typedef struct {
-    __RW uint32_t CTRL;                        /* 0x0: Control Register */
-    __RW uint32_t DIV_CFG;                     /* 0x4:  */
-    __RW uint32_t PAD_CFG;                     /* 0x8:  */
-    __RW uint32_t POL_CFG;                     /* 0xC:  */
-    __RW uint32_t OUT_CFG;                     /* 0x10:  */
-    __RW uint32_t IN_CFG;                      /* 0x14:  */
-    __R  uint8_t  RESERVED0[8];                /* 0x18 - 0x1F: Reserved */
-    __W  uint32_t IRQ_STS;                     /* 0x20:  */
-    __RW uint32_t IRQ_EN;                      /* 0x24:  */
-    __R  uint8_t  RESERVED1[24];               /* 0x28 - 0x3F: Reserved */
-    __R  uint32_t DATA_IN0;                    /* 0x40:  */
-    __R  uint32_t DATA_IN1;                    /* 0x44:  */
-    __R  uint32_t DATA_IN2;                    /* 0x48:  */
-    __R  uint32_t DATA_IN3;                    /* 0x4C:  */
-    __R  uint32_t DATA_IN4;                    /* 0x50:  */
-    __R  uint32_t DATA_IN5;                    /* 0x54:  */
-    __R  uint32_t DATA_IN6;                    /* 0x58:  */
-    __R  uint32_t DATA_IN7;                    /* 0x5C:  */
-    __R  uint8_t  RESERVED2[32];               /* 0x60 - 0x7F: Reserved */
-    __RW uint32_t DAB_CTRL;                    /* 0x80:  */
-    __R  uint8_t  RESERVED3[12];               /* 0x84 - 0x8F: Reserved */
-    __RW uint32_t DCD_CTRL;                    /* 0x90:  */
-    __R  uint8_t  RESERVED4[12];               /* 0x94 - 0x9F: Reserved */
-    __RW uint32_t DEF_CTRL;                    /* 0xA0:  */
-    __R  uint8_t  RESERVED5[12];               /* 0xA4 - 0xAF: Reserved */
-    __RW uint32_t DGH_CTRL;                    /* 0xB0:  */
-    __R  uint8_t  RESERVED6[76];               /* 0xB4 - 0xFF: Reserved */
-    __RW uint32_t DA_00;                       /* 0x100:  */
-    __RW uint32_t DA_01;                       /* 0x104:  */
-    __R  uint8_t  RESERVED7[56];               /* 0x108 - 0x13F: Reserved */
-    __RW uint32_t DB_00;                       /* 0x140:  */
-    __RW uint32_t DB_01;                       /* 0x144:  */
-    __R  uint8_t  RESERVED8[56];               /* 0x148 - 0x17F: Reserved */
-    __RW uint32_t DC_00;                       /* 0x180:  */
-    __RW uint32_t DC_01;                       /* 0x184:  */
-    __R  uint8_t  RESERVED9[56];               /* 0x188 - 0x1BF: Reserved */
-    __RW uint32_t DD_00;                       /* 0x1C0:  */
-    __RW uint32_t DD_01;                       /* 0x1C4:  */
-    __R  uint8_t  RESERVED10[56];              /* 0x1C8 - 0x1FF: Reserved */
-    __RW uint32_t DE_00;                       /* 0x200:  */
-    __RW uint32_t DE_01;                       /* 0x204:  */
-    __R  uint8_t  RESERVED11[56];              /* 0x208 - 0x23F: Reserved */
-    __RW uint32_t DF_00;                       /* 0x240:  */
-    __RW uint32_t DF_01;                       /* 0x244:  */
-    __R  uint8_t  RESERVED12[56];              /* 0x248 - 0x27F: Reserved */
-    __RW uint32_t DG_00;                       /* 0x280:  */
-    __RW uint32_t DG_01;                       /* 0x284:  */
-    __R  uint8_t  RESERVED13[56];              /* 0x288 - 0x2BF: Reserved */
-    __RW uint32_t DH_00;                       /* 0x2C0:  */
-    __RW uint32_t DH_01;                       /* 0x2C4:  */
+    HPM_REG_RW uint32_t CTRL;                        /* 0x0: Control Register */
+    HPM_REG_RW uint32_t DIV_CFG;                     /* 0x4:  */
+    HPM_REG_RW uint32_t PAD_CFG;                     /* 0x8:  */
+    HPM_REG_RW uint32_t POL_CFG;                     /* 0xC:  */
+    HPM_REG_RW uint32_t OUT_CFG;                     /* 0x10:  */
+    HPM_REG_RW uint32_t IN_CFG;                      /* 0x14:  */
+    HPM_REG_RO uint8_t  RESERVED0[8];                /* 0x18 - 0x1F: Reserved */
+    HPM_REG_WO uint32_t IRQ_STS;                     /* 0x20:  */
+    HPM_REG_RW uint32_t IRQ_EN;                      /* 0x24:  */
+    HPM_REG_RO uint8_t  RESERVED1[24];               /* 0x28 - 0x3F: Reserved */
+    HPM_REG_RO uint32_t DATA_IN0;                    /* 0x40:  */
+    HPM_REG_RO uint32_t DATA_IN1;                    /* 0x44:  */
+    HPM_REG_RO uint32_t DATA_IN2;                    /* 0x48:  */
+    HPM_REG_RO uint32_t DATA_IN3;                    /* 0x4C:  */
+    HPM_REG_RO uint32_t DATA_IN4;                    /* 0x50:  */
+    HPM_REG_RO uint32_t DATA_IN5;                    /* 0x54:  */
+    HPM_REG_RO uint32_t DATA_IN6;                    /* 0x58:  */
+    HPM_REG_RO uint32_t DATA_IN7;                    /* 0x5C:  */
+    HPM_REG_RO uint8_t  RESERVED2[32];               /* 0x60 - 0x7F: Reserved */
+    HPM_REG_RW uint32_t DAB_CTRL;                    /* 0x80:  */
+    HPM_REG_RO uint8_t  RESERVED3[12];               /* 0x84 - 0x8F: Reserved */
+    HPM_REG_RW uint32_t DCD_CTRL;                    /* 0x90:  */
+    HPM_REG_RO uint8_t  RESERVED4[12];               /* 0x94 - 0x9F: Reserved */
+    HPM_REG_RW uint32_t DEF_CTRL;                    /* 0xA0:  */
+    HPM_REG_RO uint8_t  RESERVED5[12];               /* 0xA4 - 0xAF: Reserved */
+    HPM_REG_RW uint32_t DGH_CTRL;                    /* 0xB0:  */
+    HPM_REG_RO uint8_t  RESERVED6[76];               /* 0xB4 - 0xFF: Reserved */
+    HPM_REG_RW uint32_t DA_00;                       /* 0x100:  */
+    HPM_REG_RW uint32_t DA_01;                       /* 0x104:  */
+    HPM_REG_RO uint8_t  RESERVED7[56];               /* 0x108 - 0x13F: Reserved */
+    HPM_REG_RW uint32_t DB_00;                       /* 0x140:  */
+    HPM_REG_RW uint32_t DB_01;                       /* 0x144:  */
+    HPM_REG_RO uint8_t  RESERVED8[56];               /* 0x148 - 0x17F: Reserved */
+    HPM_REG_RW uint32_t DC_00;                       /* 0x180:  */
+    HPM_REG_RW uint32_t DC_01;                       /* 0x184:  */
+    HPM_REG_RO uint8_t  RESERVED9[56];               /* 0x188 - 0x1BF: Reserved */
+    HPM_REG_RW uint32_t DD_00;                       /* 0x1C0:  */
+    HPM_REG_RW uint32_t DD_01;                       /* 0x1C4:  */
+    HPM_REG_RO uint8_t  RESERVED10[56];              /* 0x1C8 - 0x1FF: Reserved */
+    HPM_REG_RW uint32_t DE_00;                       /* 0x200:  */
+    HPM_REG_RW uint32_t DE_01;                       /* 0x204:  */
+    HPM_REG_RO uint8_t  RESERVED11[56];              /* 0x208 - 0x23F: Reserved */
+    HPM_REG_RW uint32_t DF_00;                       /* 0x240:  */
+    HPM_REG_RW uint32_t DF_01;                       /* 0x244:  */
+    HPM_REG_RO uint8_t  RESERVED12[56];              /* 0x248 - 0x27F: Reserved */
+    HPM_REG_RW uint32_t DG_00;                       /* 0x280:  */
+    HPM_REG_RW uint32_t DG_01;                       /* 0x284:  */
+    HPM_REG_RO uint8_t  RESERVED13[56];              /* 0x288 - 0x2BF: Reserved */
+    HPM_REG_RW uint32_t DH_00;                       /* 0x2C0:  */
+    HPM_REG_RW uint32_t DH_01;                       /* 0x2C4:  */
 } EUI_Type;
 
 

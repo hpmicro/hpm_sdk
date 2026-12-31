@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 HPMicro
+ * Copyright (c) 2021-2024,2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -218,7 +218,7 @@ static inline bool i2c_fifo_is_empty(I2C_Type *ptr)
  * @param [in] ptr I2C base address
  * @retval bool value
  *  @arg true: receive data if master mode, send data in slave mode
- *  @arg false: send data if master mode, reveive data in slave mode
+ *  @arg false: send data if master mode, receive data in slave mode
  *
  */
 static inline bool i2c_is_writing(I2C_Type *ptr)
@@ -390,7 +390,7 @@ hpm_stat_t i2c_init_master(I2C_Type *ptr,
  * @brief I2C master write data to specific address of certain slave device
  *
  * @details Write to certain I2C device at specific address within that device
- * @note the sum of addr_size_in_byte and size_in_byte should not not greater than I2C_SOC_TRANSFER_COUNT_MAX
+ * @note the sum of addr_size_in_byte and size_in_byte must not exceed I2C_SOC_TRANSFER_COUNT_MAX
  *
  * @param [in] ptr I2C base address
  * @param [in] device_address I2C slave address
@@ -411,7 +411,7 @@ hpm_stat_t i2c_master_address_write(I2C_Type *ptr,
  * @brief I2C master read data from specific address of certain slave device
  *
  * @details Read fram certain I2C device at specific address within that device
- * @note both addr_size_in_byte and size_in_byte should not not greater than I2C_SOC_TRANSFER_COUNT_MAX
+ * @note both addr_size_in_byte and size_in_byte must not exceed I2C_SOC_TRANSFER_COUNT_MAX
  *
  * @param [in] ptr I2C base address
  * @param [in] device_address I2C slave address
@@ -432,7 +432,7 @@ hpm_stat_t i2c_master_address_read(I2C_Type *ptr,
  * @brief I2C master write data to certain slave device
  *
  * @details Write data to I2C device
- * @note size should not not greater than I2C_SOC_TRANSFER_COUNT_MAX
+ * @note size must not exceed I2C_SOC_TRANSFER_COUNT_MAX
  *
  * @param [in] ptr I2C base address
  * @param [in] device_address I2C slave address
@@ -449,7 +449,7 @@ hpm_stat_t i2c_master_write(I2C_Type *ptr,
  * @brief I2C master start write data by DMA
  *
  * @details Write data to I2C device by DMA
- * @note size should not not greater than I2C_SOC_TRANSFER_COUNT_MAX
+ * @note size must not exceed I2C_SOC_TRANSFER_COUNT_MAX
  *
  * @param [in] i2c_ptr I2C base address
  * @param [in] device_address I2C slave address
@@ -462,7 +462,7 @@ hpm_stat_t i2c_master_start_dma_write(I2C_Type *i2c_ptr, const uint16_t device_a
  * @brief I2C master start read data by DMA
  *
  * @details Read data to I2C device by DMA
- * @note size should not not greater than I2C_SOC_TRANSFER_COUNT_MAX
+ * @note size must not exceed I2C_SOC_TRANSFER_COUNT_MAX
  *
  * @param [in] i2c_ptr I2C base address
  * @param [in] device_address I2C slave address
@@ -475,7 +475,7 @@ hpm_stat_t i2c_master_start_dma_read(I2C_Type *i2c_ptr, const uint16_t device_ad
  * @brief I2C master read data from certain slave device
  *
  * @details Read data from I2C device
- * @note size should not not greater than I2C_SOC_TRANSFER_COUNT_MAX
+ * @note size must not exceed I2C_SOC_TRANSFER_COUNT_MAX
  *
  * @param [in] ptr I2C base address
  * @param [in] device_address I2C slave address
@@ -505,7 +505,7 @@ hpm_stat_t i2c_init_slave(I2C_Type *ptr, uint32_t src_clk_in_hz,
  * @brief I2C slave read data
  *
  * @details Read data at slave mode
- * @note size should not not greater than I2C_SOC_TRANSFER_COUNT_MAX
+ * @note size must not exceed I2C_SOC_TRANSFER_COUNT_MAX
  *
  * @param [in] ptr I2C base address
  * @param [in] buf pointer of the buffer to store data read from device
@@ -518,7 +518,7 @@ hpm_stat_t i2c_slave_read(I2C_Type *ptr, uint8_t *buf, const uint32_t size);
  * @brief I2C slave write data
  *
  * @details Write data at slave mode.
- * @note size should not not greater than I2C_SOC_TRANSFER_COUNT_MAX
+ * @note size must not exceed I2C_SOC_TRANSFER_COUNT_MAX
  *
  * @param [in] ptr I2C base address
  * @param [in] buf pointer of the buffer to store data sent from device
@@ -533,6 +533,25 @@ hpm_stat_t i2c_slave_write(I2C_Type *ptr, uint8_t *buf, const uint32_t size);
  * @param [in] ptr I2C base address
  */
 void i2c_reset(I2C_Type *ptr);
+
+/**
+ * @brief Enable the I2C controller
+ * @param [in] ptr I2C base address
+ */
+static inline void i2c_enable(I2C_Type *ptr)
+{
+    ptr->SETUP |= I2C_SETUP_IICEN_MASK;
+}
+
+/**
+ * @brief Disable the I2C controller
+ * @param [in] ptr I2C base address
+ * @note Finish the current transaction before disabling the controller.
+ */
+static inline void i2c_disable(I2C_Type *ptr)
+{
+    ptr->SETUP &= ~I2C_SETUP_IICEN_MASK;
+}
 
 /**
  * @brief Enable i2c DMA
@@ -569,7 +588,7 @@ hpm_stat_t i2c_slave_dma_transfer(I2C_Type *ptr,  const uint32_t size);
  * @brief I2C write byte into FIFO
  *
  * @param ptr [in] ptr I2C base address
- * @param data [in] byte to ne sent
+ * @param data [in] byte to be sent
  */
 static inline void i2c_write_byte(I2C_Type *ptr, uint8_t data)
 {
@@ -577,7 +596,7 @@ static inline void i2c_write_byte(I2C_Type *ptr, uint8_t data)
 }
 
 /**
- * @brief I2C read byte into FIFO
+ * @brief I2C read byte from FIFO
  *
  * @param ptr [in] ptr I2C base address
  * @return uint8_t read byte
@@ -585,6 +604,16 @@ static inline void i2c_write_byte(I2C_Type *ptr, uint8_t data)
 static inline uint8_t i2c_read_byte(I2C_Type *ptr)
 {
     return (uint8_t)I2C_DATA_DATA_GET(ptr->DATA);
+}
+
+/**
+ * @brief Get the I2C data register address for DMA transfers
+ * @param [in] ptr I2C base address
+ * @return Address of the DATA register
+ */
+static inline uint32_t i2c_get_data_register_address(I2C_Type *ptr)
+{
+    return (uint32_t)(uintptr_t)&ptr->DATA;
 }
 
 /**
@@ -626,7 +655,7 @@ hpm_stat_t i2c_master_seq_transmit_check_ack(I2C_Type *ptr, const uint16_t devic
                                    uint8_t *buf, const uint32_t size, i2c_seq_transfer_opt_t opt, bool ack_check);
 
 /**
- * @brief sequential transmit in master I2C mode an amount of data and checks ACK in blocking, but does not check for ACK signals.
+ * @brief sequential transmit in master I2C mode in blocking mode without checking ACK signals.
  *
  * @param [in] ptr ptr I2C base address
  * @param [in] device_address I2C slave address
@@ -642,7 +671,7 @@ hpm_stat_t i2c_master_seq_transmit_check_ack(I2C_Type *ptr, const uint16_t devic
  *
  * @param [in] ptr ptr I2C base address
  * @param [in] device_address I2C slave address
- * @param [in] buf pointer of the buffer to store data sent from device
+ * @param [out] buf pointer of the buffer to store received data
  * @param [in] size size of data to be sent in bytes
  * @param [in] opt I2c sequential transfer options
  * @retval hpm_stat_t status_success if receive is completed without any error
@@ -726,6 +755,35 @@ static inline void i2c_master_set_slave_address(I2C_Type *ptr, uint16_t address)
 {
     ptr->ADDR = I2C_ADDR_ADDR_SET(address);
 }
+
+#if defined(HPM_IP_FEATURE_I2C_SUPPORT_SLAVE_MULTI_ADDR) && (HPM_IP_FEATURE_I2C_SUPPORT_SLAVE_MULTI_ADDR == 1)
+/**
+ * @brief Configure one address slot in I2C slave mode
+ * @param [in] ptr I2C base address
+ * @param [in] index Address slot: 0 for the primary address, 1 or 2 for optional addresses
+ * @param [in] address Address field value, 0 to 0x3FF
+ * @param [in] enable Enable matching for this slot; slot 0 cannot be disabled
+ * @retval status_success Address and enable state were configured
+ * @retval status_invalid_argument Invalid slot, address or request to disable slot 0
+ * @note Slave mode only. Configure while the bus is idle. Other slots are preserved.
+ *       SETUP.ADDRESSING selects the width for all slots. In 7-bit mode,
+ *       hardware ignores the upper three bits of each 10-bit address field.
+ */
+hpm_stat_t i2c_slave_configure_address(I2C_Type *ptr, uint8_t index,
+                                     uint16_t address, bool enable);
+
+/**
+ * @brief Read the address field and enable state of one I2C slave address slot
+ * @param [in] ptr I2C base address
+ * @param [in] index Address slot, 0 to 2
+ * @param [out] address Full 10-bit address field value
+ * @param [out] enable Matching enable state; slot 0 always reports true
+ * @retval status_success Address and enable state were read
+ * @retval status_invalid_argument Invalid slot or NULL output pointer
+ */
+hpm_stat_t i2c_slave_get_address_config(I2C_Type *ptr, uint8_t index,
+                                      uint16_t *address, bool *enable);
+#endif
 
 /**
  * @brief Enable start phase at the transaction

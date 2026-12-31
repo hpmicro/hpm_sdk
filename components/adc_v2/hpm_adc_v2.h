@@ -266,8 +266,8 @@ typedef struct {
 /** @brief ADC period-mode configuration (maps to @c adc12_prd_config_t / @c adc16_prd_config_t). */
 typedef struct {
     uint8_t ch;            /**< Channel for period conversion. */
-    uint8_t prescale;      /**< Prescaler: 0 = 1×PRD, 1 = 2×PRD, 2 = 4×PRD. */
-    uint8_t period_count;  /**< Reload value = actual period − 1. */
+    uint8_t prescale;      /**< Divide ADC input clock by 2^prescale (0..31). */
+    uint8_t period_count;  /**< PRD field; 0 disables. Counter runs from 0 through PRD. */
 } adc_v2_prd_config_t;
 
 /** @brief ADC sequence queue entry. */
@@ -446,15 +446,16 @@ hpm_stat_t hpm_adc_v2_set_sequence_config(adc_v2_handle_t handle, adc_v2_seq_con
 hpm_stat_t hpm_adc_v2_set_preempt_config(adc_v2_handle_t handle, adc_v2_pmt_config_t *config);
 
 /**
- * @brief Set sequence DMA stop position offset (SEQ_DMA_CFG STOP_POS).
+ * @brief Set sequence DMA stop position offset.
  * @note Available on ADC12 and ADC16 regardless of @ref HPM_ADC_V2_HAS_SEQ_STOP_POS_INT.
  *       That macro gates only @ref adc_v2_event_seq_stop_pos IRQ notification, not this register write.
  *       Same field can also be set via @c stop_pos in @ref hpm_adc_v2_init_seq_dma.
+ *       ADC16 writes @c STOP_POS_HIGH when the SoC provides it. ADC12 keeps the low 12 bits.
  *
  * @param[in] handle ADC instance handle.
  * @param[in] stop_pos Stop position offset.
  */
-void hpm_adc_v2_set_seq_stop_pos(adc_v2_handle_t handle, uint16_t stop_pos);
+void hpm_adc_v2_set_seq_stop_pos(adc_v2_handle_t handle, uint32_t stop_pos);
 
 /**
  * @brief Configure preemption-mode DMA start address.
@@ -469,7 +470,8 @@ void hpm_adc_v2_init_pmt_dma(adc_v2_handle_t handle, uint32_t addr);
  * @brief Configure sequence-mode DMA.
  * @note @p config->start_addr must be system-visible (same as @ref hpm_adc_v2_init_pmt_dma).
  *       On ADC16 with @c dma_seq16bit enabled, set @c buff_len_in_2bytes in @p config;
- *       on ADC12 only @c buff_len_in_4bytes is used.
+ *       otherwise set @c buff_len_in_4bytes. Call @ref hpm_adc_v2_init before this function.
+ *       On ADC12 only @c buff_len_in_4bytes is used.
  *
  * @param[in] handle ADC instance handle.
  * @param[in] config DMA configuration pointer.
@@ -585,6 +587,62 @@ hpm_stat_t hpm_adc_v2_get_oneshot_result(adc_v2_handle_t handle, uint8_t ch, uin
  * @return status_success or status_invalid_argument.
  */
 hpm_stat_t hpm_adc_v2_get_prd_result(adc_v2_handle_t handle, uint8_t ch, uint16_t *result);
+
+/**
+ * @brief Calculate clock divider so conversion clock is at most @p target_conv_hz.
+ *
+ * Dispatches to @c adc12_calc_clock_divider / @c adc16_calc_clock_divider. The
+ * returned divider is the same semantic value as @c clock_div in @ref adc_v2_config_t.
+ *
+ * @param[in] handle ADC instance handle.
+ * @param[in] input_hz ADC input clock in Hz.
+ * @param[in] target_conv_hz Conversion-clock ceiling in Hz.
+ * @param[out] div Calculated divider.
+ * @return status_success or status_invalid_argument.
+ */
+hpm_stat_t hpm_adc_v2_calc_clock_divider(adc_v2_handle_t handle, uint32_t input_hz, uint32_t target_conv_hz, uint32_t *div);
+
+/**
+ * @brief Get conversion clocks for one sample from @ref adc_v2_resolution_bits_t.
+ *
+ * ADC12 uses @c adc12_get_convert_cycles; ADC16 uses the hardware resolution enum
+ * value as convert clocks.
+ *
+ * @param[in] handle ADC instance handle.
+ * @param[in] resolution_bits Semantic resolution (@ref adc_v2_resolution_bits_t).
+ * @param[out] convert_cycles Conversion clocks for one sample.
+ * @return status_success or status_invalid_argument.
+ */
+hpm_stat_t hpm_adc_v2_get_convert_cycles(adc_v2_handle_t handle, uint8_t resolution_bits, uint32_t *convert_cycles);
+
+/**
+ * @brief Calculate sample rate from conversion clock and sample timing.
+ *
+ * fs = conv_hz / (sample_cycle + convert_cycles). @p convert_cycles comes from
+ * @ref hpm_adc_v2_get_convert_cycles using @p resolution_bits.
+ *
+ * @param[in] handle ADC instance handle.
+ * @param[in] conv_hz Conversion clock in Hz (after adc_clk_div).
+ * @param[in] sample_cycle SAMPLE_CFG sample_cycle (shift already applied).
+ * @param[in] resolution_bits Semantic resolution (@ref adc_v2_resolution_bits_t).
+ * @param[out] fs_hz Calculated sample rate in Hz.
+ * @return status_success or status_invalid_argument.
+ */
+hpm_stat_t hpm_adc_v2_calc_sample_rate(adc_v2_handle_t handle, uint32_t conv_hz, uint32_t sample_cycle, uint8_t resolution_bits, uint32_t *fs_hz);
+
+/**
+ * @brief Calculate period-mode prescale and period_count for a target period.
+ *
+ * Dispatches to @c adc12_calc_prd_config / @c adc16_calc_prd_config. Period uses
+ * ADC input clock (before adc_clk_div). @c ch in @p cfg is left unchanged.
+ *
+ * @param[in] handle ADC instance handle.
+ * @param[in] input_clk_hz ADC input clock in Hz (before adc_clk_div).
+ * @param[in] target_period_ns Target period in nanoseconds.
+ * @param[in,out] cfg Period config; @c prescale and @c period_count are filled.
+ * @return status_success or status_invalid_argument.
+ */
+hpm_stat_t hpm_adc_v2_calc_prd_config(adc_v2_handle_t handle, uint32_t input_clk_hz, uint64_t target_period_ns, adc_v2_prd_config_t *cfg);
 
 /**
  * @brief Software-trigger sequence conversion.

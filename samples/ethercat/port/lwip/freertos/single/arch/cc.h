@@ -31,7 +31,7 @@
  */
 
 /*
- * Copyright (c) 2025 HPMicro
+ * Copyright (c) 2025-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -92,7 +92,7 @@
 #define LWIP_PLATFORM_ASSERT(x) printf(x)
 
 #ifndef LWIP_MEM_SECTION
-#define LWIP_MEM_SECTION ".fast_ram.non_init"
+#define LWIP_MEM_SECTION __attribute__ ((section(".fast_ram.non_init")))
 #endif
 
 #endif /* __CC_H__ */

@@ -37,7 +37,7 @@ default_irq_handler
     IRQ_DEFAULT_HANDLER 15 /* ADC0 IRQ handler */
     IRQ_DEFAULT_HANDLER 16 /* ADC1 IRQ handler */
     IRQ_DEFAULT_HANDLER 17 /* ADC2 IRQ handler */
-    IRQ_DEFAULT_HANDLER 18 /* SDFM IRQ handler */
+    IRQ_DEFAULT_HANDLER 18 /* SDM IRQ handler */
     IRQ_DEFAULT_HANDLER 19 /* DAC0 IRQ handler */
     IRQ_DEFAULT_HANDLER 20 /* DAC1 IRQ handler */
     IRQ_DEFAULT_HANDLER 21 /* ACMP[0] IRQ handler */
@@ -142,7 +142,7 @@ __vector_table
     IRQ_HANDLER 15 /* ADC0 IRQ handler */
     IRQ_HANDLER 16 /* ADC1 IRQ handler */
     IRQ_HANDLER 17 /* ADC2 IRQ handler */
-    IRQ_HANDLER 18 /* SDFM IRQ handler */
+    IRQ_HANDLER 18 /* SDM IRQ handler */
     IRQ_HANDLER 19 /* DAC0 IRQ handler */
     IRQ_HANDLER 20 /* DAC1 IRQ handler */
     IRQ_HANDLER 21 /* ACMP[0] IRQ handler */
@@ -262,7 +262,7 @@ __vector_table:
     IRQ_HANDLER 15 /* ADC0 IRQ handler */
     IRQ_HANDLER 16 /* ADC1 IRQ handler */
     IRQ_HANDLER 17 /* ADC2 IRQ handler */
-    IRQ_HANDLER 18 /* SDFM IRQ handler */
+    IRQ_HANDLER 18 /* SDM IRQ handler */
     IRQ_HANDLER 19 /* DAC0 IRQ handler */
     IRQ_HANDLER 20 /* DAC1 IRQ handler */
     IRQ_HANDLER 21 /* ACMP[0] IRQ handler */
@@ -374,7 +374,7 @@ default_irq_s_handler
     IRQ_DEFAULT_S_HANDLER 15 /* ADC0 IRQ handler */
     IRQ_DEFAULT_S_HANDLER 16 /* ADC1 IRQ handler */
     IRQ_DEFAULT_S_HANDLER 17 /* ADC2 IRQ handler */
-    IRQ_DEFAULT_S_HANDLER 18 /* SDFM IRQ handler */
+    IRQ_DEFAULT_S_HANDLER 18 /* SDM IRQ handler */
     IRQ_DEFAULT_S_HANDLER 19 /* DAC0 IRQ handler */
     IRQ_DEFAULT_S_HANDLER 20 /* DAC1 IRQ handler */
     IRQ_DEFAULT_S_HANDLER 21 /* ACMP[0] IRQ handler */
@@ -479,7 +479,7 @@ __vector_s_table
     IRQ_S_HANDLER 15 /* ADC0 IRQ handler */
     IRQ_S_HANDLER 16 /* ADC1 IRQ handler */
     IRQ_S_HANDLER 17 /* ADC2 IRQ handler */
-    IRQ_S_HANDLER 18 /* SDFM IRQ handler */
+    IRQ_S_HANDLER 18 /* SDM IRQ handler */
     IRQ_S_HANDLER 19 /* DAC0 IRQ handler */
     IRQ_S_HANDLER 20 /* DAC1 IRQ handler */
     IRQ_S_HANDLER 21 /* ACMP[0] IRQ handler */
@@ -599,7 +599,7 @@ __vector_s_table:
     IRQ_S_HANDLER 15 /* ADC0 IRQ handler */
     IRQ_S_HANDLER 16 /* ADC1 IRQ handler */
     IRQ_S_HANDLER 17 /* ADC2 IRQ handler */
-    IRQ_S_HANDLER 18 /* SDFM IRQ handler */
+    IRQ_S_HANDLER 18 /* SDM IRQ handler */
     IRQ_S_HANDLER 19 /* DAC0 IRQ handler */
     IRQ_S_HANDLER 20 /* DAC1 IRQ handler */
     IRQ_S_HANDLER 21 /* ACMP[0] IRQ handler */

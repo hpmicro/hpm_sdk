@@ -10,7 +10,7 @@
 #define HPM_BGPR_H
 
 typedef struct {
-    __RW uint32_t GPR[8];                      /* 0x0 - 0x1C: Generic control */
+    HPM_REG_RW uint32_t GPR[8];                      /* 0x0 - 0x1C: Generic control */
 } BGPR_Type;
 
 

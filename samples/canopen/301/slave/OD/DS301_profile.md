@@ -2,8 +2,6 @@ CANopen device documentation
 ============================
 **New Product**
 
-
-
 |              |                                |
 | ------------ | ------------------------------ |
 | Project File | DS301_profile.xpd              |

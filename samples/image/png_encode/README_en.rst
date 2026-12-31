@@ -37,7 +37,7 @@ Store picture size
 Running the example
 -------------------
 
-- Configure storage in CMakeLists.txt，default is PNG_USE_SDCARD.
+- Configure storage in CMakeLists.txt. The default is PNG_USE_SDCARD.
 
 - Connect camera senor, LCD pannel and storage to board
 

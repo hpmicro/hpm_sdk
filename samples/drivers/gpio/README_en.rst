@@ -141,8 +141,6 @@ GPIO Controller
 
 - These macros allow quick identification of port/pin configuration. For example, ``IOC_PAD_PA26`` has port number GPIO_GET_PORT_INDEX(IOC_PAD_PA26) and pin index GPIO_GET_PIN_INDEX(IOC_PAD_PA26).
 
-
-
 Configuring IO Modes
 """"""""""""""""""""""""
 

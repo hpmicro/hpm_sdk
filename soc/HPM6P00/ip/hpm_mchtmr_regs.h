@@ -10,8 +10,8 @@
 #define HPM_MCHTMR_H
 
 typedef struct {
-    __RW uint64_t MTIME;                       /* 0x0: Machine Time */
-    __RW uint64_t MTIMECMP;                    /* 0x8: Machine Time Compare */
+    HPM_REG_RW uint64_t MTIME;                       /* 0x0: Machine Time */
+    HPM_REG_RW uint64_t MTIMECMP;                    /* 0x8: Machine Time Compare */
 } MCHTMR_Type;
 
 

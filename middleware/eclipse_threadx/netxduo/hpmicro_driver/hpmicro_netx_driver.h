@@ -9,6 +9,7 @@
 
 #include "board.h"
 #include "hpm_enet_drv.h"
+#include "hpm_enet_phy.h"
 #include "hpmicro_netx_conf.h"
 #include "hpmicro_enet_adapter.h"
 #include "nx_api.h"
@@ -34,19 +35,6 @@
 #define NX_DRIVER_ERROR 90
 
 /* Exported Macros------------------------------------------------------------*/
-#if defined(HPM_ENET_RGMII) && HPM_ENET_RGMII
-#define ENET_INF_TYPE enet_inf_rgmii
-#define ENET BOARD_ENET_RGMII
-#elif defined(HPM_ENET_RMII) && HPM_ENET_RMII
-#define ENET_INF_TYPE enet_inf_rmii
-#define ENET BOARD_ENET_RMII
-#elif defined(HPM_ENET_MII) && HPM_ENET_MII
-#define ENET_INF_TYPE enet_inf_mii
-#define ENET BOARD_ENET_RMII
-#else
-#define ENET_INF_TYPE enet_inf_rmii
-#define ENET BOARD_ENET_RMII
-#endif
 
 /* Exported Variables ------------------------------------------------------*/
 extern uint8_t mac[];
@@ -60,6 +48,9 @@ extern uint8_t mac[];
     }
 
 typedef struct NX_DRIVER_INFORMATION_STRUCT {
+    /* ENET port of this driver instance, taken from the PHY bd_info. */
+    ENET_Type *base;
+
     /* NetX IP instance that this driver is attached to.  */
     NX_IP *nx_driver_information_ip_ptr;
 
@@ -113,11 +104,15 @@ typedef struct NX_DRIVER_INFORMATION_STRUCT {
 
     UINT current_rx_packet_index;
 
+    /* Interface type and PHY of this port, both come from the PHY bd_info. */
+    enet_inf_type_t itf;
+    hpm_enet_phy_dev_t *phydev;
+    bool link_up;
+
     /****** DRIVER SPECIFIC ****** End of part/vendor specific driver information area.  */
 
 } NX_DRIVER_INFORMATION;
 
-VOID sys_timer_callback(VOID);
 VOID _nx_driver_hpm(NX_IP_DRIVER *driver_req_ptr);
 UINT nx_ipv4addr_aton(const CHAR *cp, UINT *addr);
 #endif /* _HPMICRO_NETX_DRIVER_H_ */

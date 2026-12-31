@@ -94,11 +94,11 @@ API 说明
      * 阻塞等待接收完成
      * 适用场景：简单的数据接收，不需要中断处理
 
-2. 非阻塞式传输接口
+2. 帧头和数据传输接口
 
    - ``hpm_uart_lin_master_send_head``: 发送帧头
-     * 功能：发送同步间隔、同步字段和 PID
-     * 将数据写入FIFO后即返回
+     * 功能：通过GPIO延时产生同步间隔，再将同步字段和PID写入FIFO
+     * 产生同步间隔时会阻塞，写入帧头字节后返回
 
    - ``hpm_uart_lin_master_send_data``: 发送数据和校验和
      * 功能：将数据和校验和写入 UART FIFO
@@ -162,13 +162,15 @@ API 说明
 
 .. code-block:: c
 
-    /* 在主循环中发起传输 */
+    /* 在主循环中发起传输；UART和中断控制器已提前配置。 */
+    uart_lin_send_complete = false;
     uart_lin_config.id = TEST_MASTER_SEND_ID;
     uart_lin_config.data.buff = send_data;
     uart_lin_config.data.length = TEST_MASTER_SEND_DATA_LENGTH;
     uart_lin_config.data.enhance_checksum = TEST_MASTER_SEND_ENHANCE_CHECKSUM;
     hpm_uart_lin_master_send_head(&uart_lin_config);
     hpm_uart_lin_master_send_data(&uart_lin_config);
+    uart_enable_irq(TEST_UART, uart_intr_tx_slot_avail);
 
     /* 在中断处理函数中 */
     void uart_isr(void)
@@ -206,6 +208,14 @@ API 说明
         .fifo_enable = true,
     };
 
+    /* 数据阶段的RX阈值高于最大9字节响应长度，使用RX超时中断接收。 */
+    uart_fifo_ctrl_t fifo_ctrl_data = {
+        .tx_fifo_level = uart_tx_fifo_trg_not_full,
+        .rx_fifo_level = uart_rx_fifo_trg_gt_three_quarters,
+        .dma_enable = false,
+        .fifo_enable = true,
+    };
+
     /* 在中断中处理接收到的帧头 */
     void uart_lin_check_head_and_respond(UART_Type *ptr, uint8_t *head_buff)
     {
@@ -215,8 +225,11 @@ API 说明
         /* 检查同步字段和 PID */
         if (0x55 != head_buff[0] ||
             pid != hpm_uart_lin_calculate_protected_id(id)) {
+            uart_disable_irq(ptr, uart_intr_rx_data_avail_or_timeout);
             return;
         }
+
+        uart_config_fifo_ctrl(ptr, &fifo_ctrl_data);
 
         switch (id) {
         case TEST_SLAVE_RECEIVE_ID:
@@ -227,6 +240,7 @@ API 说明
             uart_lin_config.data.enhance_checksum = TEST_SLAVE_RECEIVE_ENHANCE_CHECKSUM;
             break;
         case TEST_SLAVE_SEND_ID:
+            uart_disable_irq(ptr, uart_intr_rx_data_avail_or_timeout);
             /* 配置发送参数并发送数据 */
             uart_lin_config.pid = pid;
             uart_lin_config.data.buff = send_data;
@@ -234,6 +248,9 @@ API 说明
             uart_lin_config.data.enhance_checksum = TEST_SLAVE_SEND_ENHANCE_CHECKSUM;
             hpm_uart_lin_slave_send_data(&uart_lin_config);
             uart_enable_irq(ptr, uart_intr_tx_slot_avail);
+            break;
+        default:
+            uart_disable_irq(ptr, uart_intr_rx_data_avail_or_timeout);
             break;
         }
     }
@@ -254,7 +271,7 @@ API 说明
         }
 
         /* 接收并处理帧头 */
-        if (irq_id == uart_intr_id_rx_data_avail) {
+        if ((irq_id == uart_intr_id_rx_data_avail) && (head_index < 2)) {
             if (uart_check_status(TEST_UART, uart_stat_data_ready)) {
                 head_buff[head_index++] = uart_read_byte(TEST_UART);
             }

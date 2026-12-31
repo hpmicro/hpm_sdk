@@ -11,24 +11,24 @@
 
 typedef struct {
     struct {
-        __RW uint32_t CR;                      /* 0x0: Control Register */
-        __RW uint32_t CMP[2];                  /* 0x4 - 0x8: Comparator register 0 */
-        __RW uint32_t RLD;                     /* 0xC: Reload register */
-        __RW uint32_t CNTUPTVAL;               /* 0x10: Counter update value register */
-        __RW uint32_t BURST_CFG;               /* 0x14: burst_cfg */
-        __R  uint32_t BURST_COUNT;             /* 0x18: burst_count */
-        __R  uint8_t  RESERVED0[4];            /* 0x1C - 0x1F: Reserved */
-        __R  uint32_t CAPPOS;                  /* 0x20: Capture rising edge register */
-        __R  uint32_t CAPNEG;                  /* 0x24: Capture falling edge register */
-        __R  uint32_t CAPPRD;                  /* 0x28: PWM period measure register */
-        __R  uint32_t CAPDTY;                  /* 0x2C: PWM duty cycle measure register */
-        __R  uint32_t CNT;                     /* 0x30: Counter */
-        __R  uint8_t  RESERVED1[12];           /* 0x34 - 0x3F: Reserved */
+        HPM_REG_RW uint32_t CR;                      /* 0x0: Control Register */
+        HPM_REG_RW uint32_t CMP[2];                  /* 0x4 - 0x8: Comparator register 0 */
+        HPM_REG_RW uint32_t RLD;                     /* 0xC: Reload register */
+        HPM_REG_RW uint32_t CNTUPTVAL;               /* 0x10: Counter update value register */
+        HPM_REG_RW uint32_t BURST_CFG;               /* 0x14: burst_cfg */
+        HPM_REG_RO uint32_t BURST_COUNT;             /* 0x18: burst_count */
+        HPM_REG_RO uint8_t  RESERVED0[4];            /* 0x1C - 0x1F: Reserved */
+        HPM_REG_RO uint32_t CAPPOS;                  /* 0x20: Capture rising edge register */
+        HPM_REG_RO uint32_t CAPNEG;                  /* 0x24: Capture falling edge register */
+        HPM_REG_RO uint32_t CAPPRD;                  /* 0x28: PWM period measure register */
+        HPM_REG_RO uint32_t CAPDTY;                  /* 0x2C: PWM duty cycle measure register */
+        HPM_REG_RO uint32_t CNT;                     /* 0x30: Counter */
+        HPM_REG_RO uint8_t  RESERVED1[12];           /* 0x34 - 0x3F: Reserved */
     } CHANNEL[4];
-    __R  uint8_t  RESERVED0[256];              /* 0x100 - 0x1FF: Reserved */
-    __RW uint32_t SR;                          /* 0x200: Status register */
-    __RW uint32_t IRQEN;                       /* 0x204: Interrupt request enable register */
-    __W  uint32_t GCR;                         /* 0x208: Global control register */
+    HPM_REG_RO uint8_t  RESERVED0[256];              /* 0x100 - 0x1FF: Reserved */
+    HPM_REG_RW uint32_t SR;                          /* 0x200: Status register */
+    HPM_REG_RW uint32_t IRQEN;                       /* 0x204: Interrupt request enable register */
+    HPM_REG_WO uint32_t GCR;                         /* 0x208: Global control register */
 } GPTMR_Type;
 
 
@@ -273,6 +273,7 @@ typedef struct {
 /*
  * BURST_CFG (RW)
  *
+ * Burst configuration register: The counter stops after completing this number of cycles, and can be used to output a specified number of pulses.
  */
 #define GPTMR_CHANNEL_BURST_CFG_BURST_CFG_MASK (0xFFFFU)
 #define GPTMR_CHANNEL_BURST_CFG_BURST_CFG_SHIFT (0U)
@@ -283,6 +284,7 @@ typedef struct {
 /*
  * BURST_COUNT (RO)
  *
+ * Current burst count: Increments by 1 every time the counter hits the reload value.
  */
 #define GPTMR_CHANNEL_BURST_COUNT_BURST_COUNT_MASK (0xFFFFU)
 #define GPTMR_CHANNEL_BURST_COUNT_BURST_COUNT_SHIFT (0U)

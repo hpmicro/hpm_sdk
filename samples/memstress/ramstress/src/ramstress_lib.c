@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 HPMicro
+ * Copyright (c) 2022-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -22,6 +22,56 @@ static uint32_t interface_random32(void)
 {
     return (uint32_t)rand();
 }
+
+int ramstress_algo_address_alias(uint32_t *buf1, uint32_t *buf2, uint32_t size)
+{
+    uint32_t base = (uint32_t)buf1;
+    uint32_t total_bytes = size * 8U; /* buf1 and buf2 are two halves */
+    uint32_t stride;
+    uint32_t idx;
+
+    (void)buf2;
+    RAMSTRESS_LOG("address_alias: base 0x%08X, range 0x%X\n", base, total_bytes);
+
+    for (stride = 1024U; stride <= total_bytes / 2U; stride <<= 1) {
+        uint32_t hit = 0;
+
+        for (idx = 0; idx < 2U; idx++) {
+            uint32_t offset = (idx == 0U) ? 0U : (stride - 4U);
+            volatile uint32_t *p0 = (volatile uint32_t *)(base + offset);
+            volatile uint32_t *p1 = (volatile uint32_t *)(base + offset + stride);
+            uint32_t val0 = ~((uint32_t)p1); /* value bound to p1 */
+            uint32_t val1 = ~((uint32_t)p0); /* value bound to p0 */
+
+            *p0 = val0;
+            *p1 = val1;
+
+            /* p0 holding the value written to p1 proves the two share one cell */
+            if (*p0 == val1) {
+                RAMSTRESS_LOG("FAILURE: 0x%08X and 0x%08X share one cell\n",
+                              (uint32_t)p0, (uint32_t)p1);
+                RAMSTRESS_LOG("         write 0x%08X = 0x%08X, write 0x%08X = 0x%08X, read 0x%08X = 0x%08X\n",
+                              (uint32_t)p0, val0, (uint32_t)p1, val1, (uint32_t)p0, *p0);
+                hit++;
+            } else if (idx == 0U) {
+                break; /* no alias at this stride */
+            }
+        }
+
+        if (hit != 0U) {
+            RAMSTRESS_LOG("[algo_address_alias] stride 0x%X\n", stride);
+            if (hit == 2U) {
+                RAMSTRESS_LOG("note: the whole 0x%X block is duplicated\n", stride);
+            } else {
+                RAMSTRESS_LOG("note: tail of the block is independent\n");
+            }
+            return -1;
+        }
+    }
+
+    return 0;
+}
+
 
 int ramstress_algo_fill_selfaddress(uint32_t *buf1, uint32_t *buf2, uint32_t size)
 {
@@ -72,6 +122,8 @@ static int ramstress_compare_buffer_result(volatile uint32_t *buf1, volatile uin
             RAMSTRESS_LOG("FAILURE: %X[at: %p] ! %X[at: %p]\n", *buf1, buf1, *buf2, buf2);
             return -1;
         }
+        buf1++;
+        buf2++;
     }
 
     return 0;
@@ -478,6 +530,7 @@ int ramstress_algo_16bits(uint32_t *buf1, uint32_t *buf2, uint32_t size)
 }
 
 const struct ramfunc_list func_lists[] = {
+    {1, "algo_address_alias", ramstress_algo_address_alias},
     {1, "algo_fill_selfaddress", ramstress_algo_fill_selfaddress},
     {1, "algo_random", ramstress_algo_random},
     {1, "algo_or", ramstress_algo_or},

@@ -357,6 +357,18 @@ uint32_t pllctl_get_pll_freq_in_hz(PLLCTL_Type *ptr, uint8_t pll)
     return freq;
 }
 
+uint32_t pllctl_get_pll_postdiv_freq_in_hz(PLLCTL_Type *ptr, uint8_t pll, uint8_t div_index)
+{
+    uint16_t div;
+    uint32_t pll_freq = pllctl_get_pll_freq_in_hz(ptr, pll);
+
+    if ((pll_freq == 0U) || (pllctl_get_div(ptr, pll, div_index, &div) != status_success)) {
+        return 0U;
+    }
+
+    return pll_freq / div;
+}
+
 hpm_stat_t pllctl_pll_ss_enable(PLLCTL_Type *ptr, uint8_t pll,
                                                 uint8_t spread, uint8_t div,
                                                 bool down_spread)

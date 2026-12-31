@@ -16,7 +16,7 @@
 typedef struct {
     SPI_Type *spi_ptr;
     clock_name_t spi_clock_name;
-#if USE_DMA_MGR
+#if SPI_USE_DMA_MGR
     uint8_t tx_dmamux_src;
     uint8_t rx_dmamux_src;
     dma_resource_t txdma_resource;
@@ -31,7 +31,7 @@ static hpm_spi_cfg_t spi_dma_cfg_table[] = {
     {
         .spi_ptr = HPM_SPI0,
         .spi_clock_name = clock_spi0,
-#if USE_DMA_MGR
+#if SPI_USE_DMA_MGR
         .tx_dmamux_src = HPM_DMA_SRC_SPI0_TX,
         .rx_dmamux_src = HPM_DMA_SRC_SPI0_RX,
         .rx_dma_complete = NULL,
@@ -44,7 +44,7 @@ static hpm_spi_cfg_t spi_dma_cfg_table[] = {
     {
         .spi_ptr = HPM_SPI1,
         .spi_clock_name = clock_spi1,
-#if USE_DMA_MGR
+#if SPI_USE_DMA_MGR
         .tx_dmamux_src = HPM_DMA_SRC_SPI1_TX,
         .rx_dmamux_src = HPM_DMA_SRC_SPI1_RX,
         .rx_dma_complete = NULL,
@@ -57,7 +57,7 @@ static hpm_spi_cfg_t spi_dma_cfg_table[] = {
     {
         .spi_ptr = HPM_SPI2,
         .spi_clock_name = clock_spi2,
-#if USE_DMA_MGR
+#if SPI_USE_DMA_MGR
         .tx_dmamux_src = HPM_DMA_SRC_SPI2_TX,
         .rx_dmamux_src = HPM_DMA_SRC_SPI2_RX,
         .rx_dma_complete = NULL,
@@ -70,7 +70,7 @@ static hpm_spi_cfg_t spi_dma_cfg_table[] = {
     {
         .spi_ptr = HPM_SPI3,
         .spi_clock_name = clock_spi3,
-#if USE_DMA_MGR
+#if SPI_USE_DMA_MGR
         .tx_dmamux_src = HPM_DMA_SRC_SPI3_TX,
         .rx_dmamux_src = HPM_DMA_SRC_SPI3_RX,
         .rx_dma_complete = NULL,
@@ -83,7 +83,7 @@ static hpm_spi_cfg_t spi_dma_cfg_table[] = {
     {
         .spi_ptr = HPM_SPI4,
         .spi_clock_name = clock_spi4,
-#if USE_DMA_MGR
+#if SPI_USE_DMA_MGR
         .tx_dmamux_src = HPM_DMA_SRC_SPI4_TX,
         .rx_dmamux_src = HPM_DMA_SRC_SPI4_RX,
         .rx_dma_complete = NULL,
@@ -96,7 +96,7 @@ static hpm_spi_cfg_t spi_dma_cfg_table[] = {
     {
         .spi_ptr = HPM_SPI5,
         .spi_clock_name = clock_spi5,
-#if USE_DMA_MGR
+#if SPI_USE_DMA_MGR
         .tx_dmamux_src = HPM_DMA_SRC_SPI5_TX,
         .rx_dmamux_src = HPM_DMA_SRC_SPI5_RX,
         .rx_dma_complete = NULL,
@@ -109,7 +109,7 @@ static hpm_spi_cfg_t spi_dma_cfg_table[] = {
     {
         .spi_ptr = HPM_SPI6,
         .spi_clock_name = clock_spi6,
-#if USE_DMA_MGR
+#if SPI_USE_DMA_MGR
         .tx_dmamux_src = HPM_DMA_SRC_SPI6_TX,
         .rx_dmamux_src = HPM_DMA_SRC_SPI6_RX,
         .rx_dma_complete = NULL,
@@ -122,7 +122,7 @@ static hpm_spi_cfg_t spi_dma_cfg_table[] = {
     {
         .spi_ptr = HPM_SPI7,
         .spi_clock_name = clock_spi7,
-#if USE_DMA_MGR
+#if SPI_USE_DMA_MGR
         .tx_dmamux_src = HPM_DMA_SRC_SPI7_TX,
         .rx_dmamux_src = HPM_DMA_SRC_SPI7_RX,
         .rx_dma_complete = NULL,
@@ -135,7 +135,7 @@ static hpm_spi_cfg_t spi_dma_cfg_table[] = {
     {
         .spi_ptr = HPM_SPI8,
         .spi_clock_name = clock_spi8,
-#if USE_DMA_MGR
+#if SPI_USE_DMA_MGR
         .tx_dmamux_src = HPM_DMA_SRC_SPI8_TX,
         .rx_dmamux_src = HPM_DMA_SRC_SPI8_RX,
         .rx_dma_complete = NULL,
@@ -148,7 +148,7 @@ static hpm_spi_cfg_t spi_dma_cfg_table[] = {
     {
         .spi_ptr = HPM_SPI9,
         .spi_clock_name = clock_spi9,
-#if USE_DMA_MGR
+#if SPI_USE_DMA_MGR
         .tx_dmamux_src = HPM_DMA_SRC_SPI9_TX,
         .rx_dmamux_src = HPM_DMA_SRC_SPI9_RX,
         .rx_dma_complete = NULL,
@@ -161,7 +161,7 @@ static hpm_spi_cfg_t spi_dma_cfg_table[] = {
     {
         .spi_ptr = HPM_SPI10,
         .spi_clock_name = clock_spi10,
-#if USE_DMA_MGR
+#if SPI_USE_DMA_MGR
         .tx_dmamux_src = HPM_DMA_SRC_SPI10_TX,
         .rx_dmamux_src = HPM_DMA_SRC_SPI10_RX,
         .rx_dma_complete = NULL,
@@ -1147,7 +1147,20 @@ hpm_stat_t hpm_spi_transmit_setup_dma(SPI_Type *ptr, uint32_t size)
     return stat;
 }
 
-#if USE_DMA_MGR
+#if SPI_USE_DMA_MGR
+static hpm_stat_t hpm_spi_request_rx_dma_resource(SPI_Type *ptr, dma_resource_t *resource)
+{
+#if defined(SPI_SOC_SPI0_RX_DMA_REQUIRE_HDMA_CH0_WORKAROUND) && \
+    (SPI_SOC_SPI0_RX_DMA_REQUIRE_HDMA_CH0_WORKAROUND == 1)
+    if (ptr == HPM_SPI0) {
+        return dma_mgr_request_specified_resource_with_channel(resource, HPM_HDMA, 0);
+    }
+#else
+    (void)ptr;
+#endif
+    return dma_mgr_request_resource(resource);
+}
+
 void dma_channel_tc_callback(DMA_Type *ptr, uint32_t channel, void *user_data)
 {
     hpm_spi_cfg_t *obj = (hpm_spi_cfg_t *)user_data;
@@ -1165,6 +1178,7 @@ void dma_channel_tc_callback(DMA_Type *ptr, uint32_t channel, void *user_data)
 
 hpm_stat_t hpm_spi_dma_mgr_install_callback(SPI_Type *ptr, spi_dma_complete_cb tx_complete, spi_dma_complete_cb rx_complete)
 {
+    hpm_stat_t stat;
     dma_mgr_chn_conf_t chg_config;
     dma_resource_t *resource = NULL;
     hpm_spi_cfg_t *obj = hpm_spi_get_cfg_obj(ptr);
@@ -1176,7 +1190,8 @@ hpm_stat_t hpm_spi_dma_mgr_install_callback(SPI_Type *ptr, spi_dma_complete_cb t
     chg_config.dst_width = DMA_MGR_TRANSFER_WIDTH_BYTE;
     /* spi rx dma config */
     resource = &obj->rxdma_resource;
-    if (dma_mgr_request_resource(resource) == status_success) {
+    stat = hpm_spi_request_rx_dma_resource(ptr, resource);
+    if (stat == status_success) {
         chg_config.src_mode = DMA_MGR_HANDSHAKE_MODE_HANDSHAKE;
         chg_config.src_addr_ctrl = DMA_MGR_ADDRESS_CONTROL_FIXED;
         chg_config.src_addr = (uint32_t)&ptr->DATA;
@@ -1190,11 +1205,12 @@ hpm_stat_t hpm_spi_dma_mgr_install_callback(SPI_Type *ptr, spi_dma_complete_cb t
         dma_mgr_enable_dma_irq_with_priority(resource, 1);
         obj->rx_dma_complete = rx_complete;
     } else {
-        return status_fail;
+        return stat;
     }
      /* spi tx dma config */
     resource = &obj->txdma_resource;
-    if (dma_mgr_request_resource(resource) == status_success) {
+    stat = dma_mgr_request_resource(resource);
+    if (stat == status_success) {
         chg_config.src_mode = DMA_MGR_HANDSHAKE_MODE_NORMAL;
         chg_config.src_addr_ctrl = DMA_MGR_ADDRESS_CONTROL_INCREMENT;
         chg_config.dst_mode = DMA_MGR_HANDSHAKE_MODE_HANDSHAKE;
@@ -1208,7 +1224,10 @@ hpm_stat_t hpm_spi_dma_mgr_install_callback(SPI_Type *ptr, spi_dma_complete_cb t
         dma_mgr_enable_dma_irq_with_priority(resource, 1);
         obj->tx_dma_complete = tx_complete;
     } else {
-        return status_fail;
+        dma_mgr_release_resource(&obj->rxdma_resource);
+        obj->rxdma_resource = (dma_resource_t){0};
+        obj->rx_dma_complete = NULL;
+        return stat;
     }
     return status_success;
 }
@@ -1346,6 +1365,7 @@ dma_resource_t *hpm_spi_get_rx_dma_resource(SPI_Type *ptr)
 
 hpm_stat_t hpm_spi_rx_dma_mgr_install_custom_callback(SPI_Type *ptr, dma_mgr_chn_cb_t complete, void *user_data)
 {
+    hpm_stat_t stat;
     dma_mgr_chn_conf_t chg_config;
     dma_resource_t *resource = NULL;
     hpm_spi_cfg_t *obj = hpm_spi_get_cfg_obj(ptr);
@@ -1357,7 +1377,8 @@ hpm_stat_t hpm_spi_rx_dma_mgr_install_custom_callback(SPI_Type *ptr, dma_mgr_chn
     chg_config.dst_width = DMA_MGR_TRANSFER_WIDTH_BYTE;
     /* spi rx dma config */
     resource = &obj->rxdma_resource;
-    if (dma_mgr_request_resource(resource) == status_success) {
+    stat = hpm_spi_request_rx_dma_resource(ptr, resource);
+    if (stat == status_success) {
         chg_config.src_mode = DMA_MGR_HANDSHAKE_MODE_HANDSHAKE;
         chg_config.src_addr_ctrl = DMA_MGR_ADDRESS_CONTROL_FIXED;
         chg_config.src_addr = (uint32_t)&ptr->DATA;
@@ -1371,7 +1392,7 @@ hpm_stat_t hpm_spi_rx_dma_mgr_install_custom_callback(SPI_Type *ptr, dma_mgr_chn
         dma_mgr_enable_dma_irq_with_priority(resource, 1);
         return status_success;
     } else {
-        return status_fail;
+        return stat;
     }
 }
 

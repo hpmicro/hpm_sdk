@@ -10,8 +10,8 @@
 #define HPM_MONO_H
 
 typedef struct {
-    __RW uint32_t MONOL;                       /* 0x0: Low part of monotonic counter */
-    __RW uint32_t MONOH;                       /* 0x4: High part of monotonic counter */
+    HPM_REG_RW uint32_t MONOL;                       /* 0x0: Low part of monotonic counter */
+    HPM_REG_RW uint32_t MONOH;                       /* 0x4: High part of monotonic counter */
 } MONO_Type;
 
 

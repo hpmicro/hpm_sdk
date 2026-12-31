@@ -10,28 +10,28 @@
 #define HPM_DMAV2_H
 
 typedef struct {
-    __R  uint8_t  RESERVED0[4];                /* 0x0 - 0x3: Reserved */
-    __R  uint32_t IDMISC;                      /* 0x4: ID Misc */
-    __R  uint8_t  RESERVED1[8];                /* 0x8 - 0xF: Reserved */
-    __R  uint32_t DMACFG;                      /* 0x10: DMAC Configuration Register */
-    __W  uint32_t DMACTRL;                     /* 0x14: DMAC Control Register */
-    __W  uint32_t CHABORT;                     /* 0x18: Channel Abort Register */
-    __R  uint8_t  RESERVED2[8];                /* 0x1C - 0x23: Reserved */
-    __RW uint32_t INTHALFSTS;                  /* 0x24: Harlf Complete Interrupt Status */
-    __W  uint32_t INTTCSTS;                    /* 0x28: Trans Complete Interrupt Status Register */
-    __W  uint32_t INTABORTSTS;                 /* 0x2C: Abort Interrupt Status Register */
-    __W  uint32_t INTERRSTS;                   /* 0x30: Error Interrupt Status Register */
-    __R  uint32_t CHEN;                        /* 0x34: Channel Enable Register */
-    __R  uint8_t  RESERVED3[8];                /* 0x38 - 0x3F: Reserved */
+    HPM_REG_RO uint8_t  RESERVED0[4];                /* 0x0 - 0x3: Reserved */
+    HPM_REG_RO uint32_t IDMISC;                      /* 0x4: ID Misc */
+    HPM_REG_RO uint8_t  RESERVED1[8];                /* 0x8 - 0xF: Reserved */
+    HPM_REG_RO uint32_t DMACFG;                      /* 0x10: DMAC Configuration Register */
+    HPM_REG_WO uint32_t DMACTRL;                     /* 0x14: DMAC Control Register */
+    HPM_REG_WO uint32_t CHABORT;                     /* 0x18: Channel Abort Register */
+    HPM_REG_RO uint8_t  RESERVED2[8];                /* 0x1C - 0x23: Reserved */
+    HPM_REG_RW uint32_t INTHALFSTS;                  /* 0x24: Harlf Complete Interrupt Status */
+    HPM_REG_WO uint32_t INTTCSTS;                    /* 0x28: Trans Complete Interrupt Status Register */
+    HPM_REG_WO uint32_t INTABORTSTS;                 /* 0x2C: Abort Interrupt Status Register */
+    HPM_REG_WO uint32_t INTERRSTS;                   /* 0x30: Error Interrupt Status Register */
+    HPM_REG_RO uint32_t CHEN;                        /* 0x34: Channel Enable Register */
+    HPM_REG_RO uint8_t  RESERVED3[8];                /* 0x38 - 0x3F: Reserved */
     struct {
-        __RW uint32_t CTRL;                    /* 0x40: Channel  Control Register */
-        __RW uint32_t TRANSIZE;                /* 0x44: Channel Transfer Size Register */
-        __RW uint32_t SRCADDR;                 /* 0x48: Channel  Source Address Low Part Register */
-        __RW uint32_t CHANREQCTRL;             /* 0x4C: Channel  DMA Request Control Register */
-        __RW uint32_t DSTADDR;                 /* 0x50: Channel  Destination Address Low Part Register */
-        __RW uint32_t SWAPTABLE;               /* 0x54: swap table register */
-        __RW uint32_t LLPOINTER;               /* 0x58: Channel  Linked List Pointer Low Part Register */
-        __R  uint8_t  RESERVED0[4];            /* 0x5C - 0x5F: Reserved */
+        HPM_REG_RW uint32_t CTRL;                    /* 0x40: Channel  Control Register */
+        HPM_REG_RW uint32_t TRANSIZE;                /* 0x44: Channel Transfer Size Register */
+        HPM_REG_RW uint32_t SRCADDR;                 /* 0x48: Channel  Source Address Low Part Register */
+        HPM_REG_RW uint32_t CHANREQCTRL;             /* 0x4C: Channel  DMA Request Control Register */
+        HPM_REG_RW uint32_t DSTADDR;                 /* 0x50: Channel  Destination Address Low Part Register */
+        HPM_REG_RW uint32_t SWAPTABLE;               /* 0x54: swap table register */
+        HPM_REG_RW uint32_t LLPOINTER;               /* 0x58: Channel  Linked List Pointer Low Part Register */
+        HPM_REG_RO uint8_t  RESERVED0[4];            /* 0x5C - 0x5F: Reserved */
     } CHCTRL[32];
 } DMAV2_Type;
 

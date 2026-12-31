@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 HPMicro
+ * Copyright (c) 2024-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -142,11 +142,11 @@ uint32_t sysctl_monitor_measure_frequency(SYSCTL_Type *ptr,
 {
     uint32_t frequency = 0;
     monitor_config_t monitor = { 0 };
-    sysctl_monitor_get_default_config(ptr, &monitor);
-    monitor.target = target;
-    monitor.enable_output = enable_output;
-    sysctl_monitor_init(ptr, monitor_index, &monitor);
     if (monitor_index < SYSCTL_SOC_MONITOR_SLICE_COUNT) {
+        sysctl_monitor_get_default_config(ptr, &monitor);
+        monitor.target = target;
+        monitor.enable_output = enable_output;
+        sysctl_monitor_init(ptr, monitor_index, &monitor);
         frequency = sysctl_monitor_get_current_result(ptr, monitor_index);
     }
     return frequency;

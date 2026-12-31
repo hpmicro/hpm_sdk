@@ -2722,7 +2722,7 @@
       <BitField name="INTERRUPT" start="1" size="1"/>
     </Register>
     <Register name="INTEN" start="+0x2000" size="0x4">
-      <BitField name="INTERRUPT" start="0" size="1"/>
+      <BitField name="INTERRUPT" start="1" size="1"/>
     </Register>
     <Register name="CLAIM" start="+0x200004" size="0x4">
       <BitField name="INTERRUPT_ID" start="0" size="1"/>
@@ -3857,6 +3857,9 @@
     <Register name="SEQ_DMA_ADDR" start="+0x804" size="0x4">
       <BitField name="TAR_ADDR" start="2" size="30"/>
     </Register>
+    <Register name="SEQ_WR_ADDR" start="+0x808" size="0x4">
+      <BitField name="SEQ_WR_POINTER" start="0" size="12"/>
+    </Register>
     <Register name="SEQ_DMA_CFG" start="+0x80c" size="0x4">
       <BitField name="STOP_POS" start="16" size="12"/>
       <BitField name="DMA_RST" start="13" size="1"/>
@@ -4490,6 +4493,9 @@
     <Register name="SEQ_DMA_ADDR" start="+0x804" size="0x4">
       <BitField name="TAR_ADDR" start="2" size="30"/>
     </Register>
+    <Register name="SEQ_WR_ADDR" start="+0x808" size="0x4">
+      <BitField name="SEQ_WR_POINTER" start="0" size="12"/>
+    </Register>
     <Register name="SEQ_DMA_CFG" start="+0x80c" size="0x4">
       <BitField name="STOP_POS" start="16" size="12"/>
       <BitField name="DMA_RST" start="13" size="1"/>
@@ -5122,6 +5128,9 @@
     </Register>
     <Register name="SEQ_DMA_ADDR" start="+0x804" size="0x4">
       <BitField name="TAR_ADDR" start="2" size="30"/>
+    </Register>
+    <Register name="SEQ_WR_ADDR" start="+0x808" size="0x4">
+      <BitField name="SEQ_WR_POINTER" start="0" size="12"/>
     </Register>
     <Register name="SEQ_DMA_CFG" start="+0x80c" size="0x4">
       <BitField name="STOP_POS" start="16" size="12"/>
@@ -41660,12 +41669,6 @@
       <BitField name="ENABLE" start="28" size="1"/>
       <BitField name="DIV" start="0" size="6"/>
     </Register>
-    <Register name="PLL_PLL1_DIV_DIV2" start="+0x148" size="0x4">
-      <BitField name="BUSY" start="31" size="1"/>
-      <BitField name="RESPONSE" start="29" size="1"/>
-      <BitField name="ENABLE" start="28" size="1"/>
-      <BitField name="DIV" start="0" size="6"/>
-    </Register>
     <Register name="PLL_PLL2_MFI" start="+0x180" size="0x4">
       <BitField name="BUSY" start="31" size="1"/>
       <BitField name="RESPONSE" start="29" size="1"/>
@@ -41705,12 +41708,6 @@
       <BitField name="DIV" start="0" size="6"/>
     </Register>
     <Register name="PLL_PLL2_DIV_DIV1" start="+0x1c4" size="0x4">
-      <BitField name="BUSY" start="31" size="1"/>
-      <BitField name="RESPONSE" start="29" size="1"/>
-      <BitField name="ENABLE" start="28" size="1"/>
-      <BitField name="DIV" start="0" size="6"/>
-    </Register>
-    <Register name="PLL_PLL2_DIV_DIV2" start="+0x1c8" size="0x4">
       <BitField name="BUSY" start="31" size="1"/>
       <BitField name="RESPONSE" start="29" size="1"/>
       <BitField name="ENABLE" start="28" size="1"/>

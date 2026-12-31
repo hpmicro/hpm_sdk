@@ -10,14 +10,14 @@
 #define HPM_LCB_H
 
 typedef struct {
-    __RW uint32_t CTRL;                        /* 0x0: control register */
-    __R  uint8_t  RESERVED0[96];               /* 0x4 - 0x63: Reserved */
-    __R  uint32_t PHY_STAT;                    /* 0x64: LVDS RX PHY Status register */
-    __RW uint32_t PHY_POW_CTRL[2];             /* 0x68 - 0x6C: LVDS0 PHY power control register */
-    __RW uint32_t PHY_D_CTRL[4];               /* 0x70 - 0x7C: LVDS0 PHY Data Channel RX0 Setting */
-    __RW uint32_t PHY_CK_CTRL[2];              /* 0x80 - 0x84: LVDS0 PHY CK Channel Setting */
-    __RW uint32_t PHY_ADJ_CTRL[2];             /* 0x88 - 0x8C: LVDS0 PHY ADJ Setting */
-    __RW uint32_t PHY_SU_CTRL[2];              /* 0x90 - 0x94: LVDS0 PHY SU CTRL */
+    HPM_REG_RW uint32_t CTRL;                        /* 0x0: control register */
+    HPM_REG_RO uint8_t  RESERVED0[96];               /* 0x4 - 0x63: Reserved */
+    HPM_REG_RO uint32_t PHY_STAT;                    /* 0x64: LVDS RX PHY Status register */
+    HPM_REG_RW uint32_t PHY_POW_CTRL[2];             /* 0x68 - 0x6C: LVDS0 PHY power control register */
+    HPM_REG_RW uint32_t PHY_D_CTRL[4];               /* 0x70 - 0x7C: LVDS0 PHY Data Channel RX0 Setting */
+    HPM_REG_RW uint32_t PHY_CK_CTRL[2];              /* 0x80 - 0x84: LVDS0 PHY CK Channel Setting */
+    HPM_REG_RW uint32_t PHY_ADJ_CTRL[2];             /* 0x88 - 0x8C: LVDS0 PHY ADJ Setting */
+    HPM_REG_RW uint32_t PHY_SU_CTRL[2];              /* 0x90 - 0x94: LVDS0 PHY SU CTRL */
 } LCB_Type;
 
 

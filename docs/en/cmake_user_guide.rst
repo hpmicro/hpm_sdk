@@ -192,6 +192,26 @@ Setting Up Your Project
           auto_start_gdb_server: true
           gdb_server_port: 3333
 
+Application dependencies
+------------------------
+
+The ``dependency`` list in ``app.yaml`` requires every entry to match. Within an
+entry, ``||`` accepts any matching term. Terms can name an IP, a board feature,
+or an ``ip_feature_`` macro whose corresponding ``HPM_IP_FEATURE_`` value is 1.
+Prefix an IP feature with ``!`` to require its absence. Quote entries beginning
+with ``!`` so YAML reads them as strings.
+
+.. code-block:: yaml
+
+   dependency:
+     - qeiv2
+     - "!ip_feature_trgm_has_no_adc_matrix"
+
+This example excludes SoCs defining ``HPM_IP_FEATURE_TRGM_HAS_NO_ADC_MATRIX``
+as 1. Other SoCs pass this condition and must still satisfy ``qeiv2``.
+CMake rejects unsupported board/sample combinations during configuration.
+``scripts/build_all.sh`` uses the same filter to skip these combinations.
+
 Building Your Project
 =====================
 
@@ -200,11 +220,11 @@ Building Your Project
 .. code-block:: bash
 
    # Configure and build
-   cmake -B build -S . -DBOARD=hpm6750evkmini
+   cmake -B build -S . -DBOARD=hpm6750evk2
    cmake --build build
 
    # Or in one step
-   cmake -B build -S . -DBOARD=hpm6750evkmini && cmake --build build
+   cmake -B build -S . -DBOARD=hpm6750evk2 && cmake --build build
 
 **Build Configuration:**
 
@@ -230,10 +250,10 @@ The SDK uses two different build type concepts:
    .. code-block:: bash
 
       # Debug compilation
-      cmake -B build -S . -DBOARD=hpm6750evkmini -DCMAKE_BUILD_TYPE=debug
+      cmake -B build -S . -DBOARD=hpm6750evk2 -DCMAKE_BUILD_TYPE=debug
 
       # Release compilation
-      cmake -B build -S . -DBOARD=hpm6750evkmini -DCMAKE_BUILD_TYPE=release
+      cmake -B build -S . -DBOARD=hpm6750evk2 -DCMAKE_BUILD_TYPE=release
 
 2. **Linker Type (HPM_BUILD_TYPE):**
 
@@ -257,14 +277,14 @@ The SDK uses two different build type concepts:
    .. code-block:: bash
 
       # Flash XIP execution
-      cmake -B build -S . -DBOARD=hpm6750evkmini -DHPM_BUILD_TYPE=flash_xip
+      cmake -B build -S . -DBOARD=hpm6750evk2 -DHPM_BUILD_TYPE=flash_xip
 
 3. **Combined Example:**
 
    .. code-block:: bash
 
       # Release compilation with flash XIP execution
-      cmake -B build -S . -DBOARD=hpm6750evkmini -DCMAKE_BUILD_TYPE=release -DHPM_BUILD_TYPE=flash_xip
+      cmake -B build -S . -DBOARD=hpm6750evk2 -DCMAKE_BUILD_TYPE=release -DHPM_BUILD_TYPE=flash_xip
 
 Advanced Configuration
 **********************
@@ -302,7 +322,7 @@ The output file names are:
 .. code-block:: bash
 
    # Set custom application name
-   cmake -B build -S . -DBOARD=hpm6750evkmini -DAPP_NAME=my_custom_app
+   cmake -B build -S . -DBOARD=hpm6750evk2 -DAPP_NAME=my_custom_app
 
 **Output Files:**
 
@@ -318,7 +338,7 @@ The `APP_NAME` affects the following output files:
 .. code-block:: bash
 
    # Release compilation with flash XIP execution and custom app name
-   cmake -B build -S . -DBOARD=hpm6750evkmini -DCMAKE_BUILD_TYPE=release -DHPM_BUILD_TYPE=flash_xip -DAPP_NAME=my_custom_app
+   cmake -B build -S . -DBOARD=hpm6750evk2 -DCMAKE_BUILD_TYPE=release -DHPM_BUILD_TYPE=flash_xip -DAPP_NAME=my_custom_app
 
 Segger Embedded Studio (SES) Advanced Customization
 ====================================================
@@ -412,7 +432,7 @@ The SDK provides extensive customization options for Segger Embedded Studio proj
    # GDB Server configuration
    set(SES_GDB_SERVER_TYPE "Custom")
    set(SES_GDB_SERVER_COMMAND "openocd")
-   set(SES_GDB_SERVER_ARGS "-f board/hpm6750evkmini.cfg")
+   set(SES_GDB_SERVER_ARGS "-f probes/cmsis_dap.cfg -f soc/hpm6750-single-core.cfg -f boards/hpm6750evk2.cfg")
    set(SES_GDB_SERVER_PORT "3333")
    
    # J-Link configuration
@@ -437,14 +457,14 @@ The SDK provides extensive customization options for Segger Embedded Studio proj
 .. code-block:: bash
 
    # Configure SES via command line
-   cmake -B build -S . -DBOARD=hpm6750evkmini \
+   cmake -B build -S . -DBOARD=hpm6750evk2 \
          -DSES_TOOLCHAIN_VARIANT="Standard" \
          -DSES_COMPILER_VARIANT="gcc" \
          -DSES_ASSEMBLER_VARIANT="SEGGER" \
          -DSES_LINKER_VARIANT="SEGGER" \
          -DSES_DEBUG_TARGET_CONNECTION="GDB Server" \
          -DSES_GDB_SERVER_COMMAND="openocd" \
-         -DSES_GDB_SERVER_ARGS="-f board/hpm6750evkmini.cfg"
+         -DSES_GDB_SERVER_ARGS="-f probes/cmsis_dap.cfg -f soc/hpm6750-single-core.cfg -f boards/hpm6750evk2.cfg"
 
 **Generated SES Project Structure:**
 
@@ -742,7 +762,7 @@ For dual-core applications, the SDK supports linked projects through a hierarchi
       cd core0
       
       # Build both cores (Core1 image + Core0 with embedded Core1)
-      cmake -B build -S . -DBOARD=hpm6750evkmini
+      cmake -B build -S . -DBOARD=hpm6750evk2
       cmake --build build
 
    **Build Output Structure:**
@@ -776,12 +796,12 @@ For dual-core applications, the SDK supports linked projects through a hierarchi
    .. code-block:: bash
 
       # Build Core0 only (Core1 generates empty placeholder)
-      cmake -B build -S . -DBOARD=hpm6750evkmini -DDISABLE_LINKED_PROJECT_BUILD=ON
+      cmake -B build -S . -DBOARD=hpm6750evk2 -DDISABLE_LINKED_PROJECT_BUILD=ON
       cmake --build build
 
       # Build Core1 standalone (for testing)
       cd ../core1
-      cmake -B build -S . -DBOARD=hpm6750evkmini -DHPM_BUILD_TYPE=sec_core_img
+      cmake -B build -S . -DBOARD=hpm6750evk2 -DHPM_BUILD_TYPE=sec_core_img
       cmake --build build
 
 5. **Linked Project Build Control**
@@ -829,15 +849,15 @@ For dual-core applications, the SDK supports linked projects through a hierarchi
    .. code-block:: bash
 
       # Normal build (both cores)
-      cmake -B build -S . -DBOARD=hpm6750evkmini
+      cmake -B build -S . -DBOARD=hpm6750evk2
       cmake --build build
 
       # Build core0 only (core1 generates placeholder file with error macro)
-      cmake -B build -S . -DBOARD=hpm6750evkmini -DDISABLE_LINKED_PROJECT_BUILD=ON
+      cmake -B build -S . -DBOARD=hpm6750evk2 -DDISABLE_LINKED_PROJECT_BUILD=ON
       cmake --build build
 
       # Later, when core1 is ready, build normally
-      cmake -B build -S . -DBOARD=hpm6750evkmini
+      cmake -B build -S . -DBOARD=hpm6750evk2
       cmake --build build
 
    **Example Placeholder File Content:**
@@ -945,7 +965,7 @@ The SDK uses a component-based architecture:
 
 - **Drivers**: gpio, uart, spi, i2c, adc, pwm, etc.
 - **Middleware**: freertos, lwip, fatfs, etc.
-- **Components**: ppi, plb, i2c, spi, i2s_over_spi, pmbus, smbus, serial_nor, uart_lin, dma_mgr, tsw_phy, touch, sccb, segment_led, panel, log, jpeg, ipc_event_mgr, enet_phy, eeprom_emulation, debug_console, codec, camera, usb, etc.
+- **Components**: ppi, plb, i2c, spi, i2s_over_spi, pmbus, smbus, serial_nor, uart_lin, dma_mgr, touch, sccb, segment_led, panel, log, jpeg, ipc_event_mgr, enet_phy, eeprom_emulation, debug_console, codec, camera, usb, etc.
 - **Utilities**: sbrk, ffssi, swap, crc32, size_utils, etc.
 
 **Adding Components:**
@@ -955,7 +975,7 @@ Components are reusable software modules that provide specific functionality. Th
 - **Communication**: i2c, spi, uart_lin, smbus, pmbus, serial_nor
 - **Display & Interface**: panel, segment_led, camera, codec
 - **System Services**: dma_mgr, ipc_event_mgr, log, debug_console
-- **Specialized Hardware**: tsw_phy, enet_phy, eeprom_emulation
+- **Specialized Hardware**: enet_phy, eeprom_emulation
 - **Protocol Support**: ppi, plb, i2s_over_spi, sccb, touch, jpeg
 
 **Utilities:**
@@ -977,10 +997,10 @@ Build Optimization
 .. code-block:: bash
 
    # Debug build (default)
-   cmake -B build -S . -DBOARD=hpm6750evkmini -DCMAKE_BUILD_TYPE=debug
+   cmake -B build -S . -DBOARD=hpm6750evk2 -DCMAKE_BUILD_TYPE=debug
 
    # Release build
-   cmake -B build -S . -DBOARD=hpm6750evkmini -DCMAKE_BUILD_TYPE=release
+   cmake -B build -S . -DBOARD=hpm6750evk2 -DCMAKE_BUILD_TYPE=release
 
 **Custom Compiler Flags:**
 
@@ -1179,13 +1199,13 @@ The SDK automatically appends required extensions:
 .. code-block:: bash
 
    # Pass extra flags via command line
-   cmake -B build -S . -DBOARD=hpm6750evkmini -DEXTRA_C_FLAGS="-fstack-protector-strong" -DEXTRA_LD_FLAGS="-Wl,--gc-sections" -DEXTRA_AS_FLAGS="-Wa,--no-warn" -DEXTRA_LD_SYMBOLS="--defsym=__heap_size__=0x8000"
+   cmake -B build -S . -DBOARD=hpm6750evk2 -DEXTRA_C_FLAGS="-fstack-protector-strong" -DEXTRA_LD_FLAGS="-Wl,--gc-sections" -DEXTRA_AS_FLAGS="-Wa,--no-warn" -DEXTRA_LD_SYMBOLS="--defsym=__heap_size__=0x8000"
    
    # Configure memory sizes via command line
-   cmake -B build -S . -DBOARD=hpm6750evkmini -DHEAP_SIZE=0x8000 -DSTACK_SIZE=0x2000
+   cmake -B build -S . -DBOARD=hpm6750evk2 -DHEAP_SIZE=0x8000 -DSTACK_SIZE=0x2000
    
    # Configure RISC-V architecture and ABI via command line
-   cmake -B build -S . -DBOARD=hpm6750evkmini -DRV_ARCH="rv32imac_zicsr_zifencei" -DRV_ABI="ilp32"
+   cmake -B build -S . -DBOARD=hpm6750evk2 -DRV_ARCH="rv32imac_zicsr_zifencei" -DRV_ABI="ilp32"
 
 **Nano Specs Configuration:**
 
@@ -1237,7 +1257,7 @@ To disable nano.specs and use the full standard library implementations:
 .. code-block:: bash
 
    # Disable nano.specs via command line
-   cmake -B build -S . -DBOARD=hpm6750evkmini -DHPM_SDK_LD_NO_NANO_SPECS=1
+   cmake -B build -S . -DBOARD=hpm6750evk2 -DHPM_SDK_LD_NO_NANO_SPECS=1
 
 **Custom Target Triplet Configuration:**
 
@@ -1297,7 +1317,7 @@ When you set `CUSTOM_TARGET_TRIPLET`, the SDK uses this value to construct the c
 .. code-block:: bash
 
    # Set custom target triplet via command line
-   cmake -B build -S . -DBOARD=hpm6750evkmini -DCUSTOM_TARGET_TRIPLET="riscv32-hpmicro-elf"
+   cmake -B build -S . -DBOARD=hpm6750evk2 -DCUSTOM_TARGET_TRIPLET="riscv32-hpmicro-elf"
 
 **Toolchain Compatibility:**
 
@@ -1344,7 +1364,7 @@ The SDK supports multiple IDEs through the `generate_ide_projects()` function in
 .. code-block:: bash
 
    # Configure and build the project
-   cmake -B build -S . -DBOARD=hpm6750evkmini
+   cmake -B build -S . -DBOARD=hpm6750evk2
    cmake --build build
 
 **Generated IDE Projects:**
@@ -1496,10 +1516,10 @@ Configuration Management
    .. code-block:: bash
 
       # Development
-      cmake -B build -S . -DBOARD=hpm6750evkmini -DCMAKE_BUILD_TYPE=debug
+      cmake -B build -S . -DBOARD=hpm6750evk2 -DCMAKE_BUILD_TYPE=debug
 
       # Production
-      cmake -B build -S . -DBOARD=hpm6750evkmini -DCMAKE_BUILD_TYPE=release
+      cmake -B build -S . -DBOARD=hpm6750evk2 -DCMAKE_BUILD_TYPE=release
 
 
 Debugging
@@ -1509,7 +1529,7 @@ Debugging
 
    .. code-block:: bash
 
-      cmake -B build -S . -DBOARD=hpm6750evkmini -DCMAKE_BUILD_TYPE=debug
+      cmake -B build -S . -DBOARD=hpm6750evk2 -DCMAKE_BUILD_TYPE=debug
 
 2. **Use IDE Debugging**
 
@@ -1561,7 +1581,7 @@ There are two scenarios to consider:
    ls boards/
 
    # Use correct board name from SDK
-   cmake -B build -S . -DBOARD=hpm6750evkmini
+   cmake -B build -S . -DBOARD=hpm6750evk2
 
 **Scenario 2: Using Custom Boards**
 
@@ -1582,7 +1602,7 @@ There are two scenarios to consider:
    export PATH=$PATH:/path/to/toolchain/bin
 
    # Or specify in CMake
-   cmake -B build -S . -DBOARD=hpm6750evkmini -DTOOLCHAIN_PATH=/path/to/toolchain
+   cmake -B build -S . -DBOARD=hpm6750evk2 -DTOOLCHAIN_PATH=/path/to/toolchain
 
 **Multi-core Build Issues**
 
@@ -1593,14 +1613,14 @@ By default, multi-core Core0 projects depend on successful compilation of Core1 
    # Check linked project configuration
    # Ensure SEC_CORE_IMG_C_ARRAY_OUTPUT is set correctly
    # Use DISABLE_LINKED_PROJECT_BUILD to bypass Core1 compilation on Windows
-   cmake -B build -S . -DBOARD=hpm6750evkmini -DDISABLE_LINKED_PROJECT_BUILD=ON
+   cmake -B build -S . -DBOARD=hpm6750evk2 -DDISABLE_LINKED_PROJECT_BUILD=ON
 
 **IDE Project Generation Fails**
 
 .. code-block:: bash
 
    # Use supported generator
-   cmake -B build -S . -DBOARD=hpm6750evkmini -G "Unix Makefiles"
+   cmake -B build -S . -DBOARD=hpm6750evk2 -G "Unix Makefiles"
 
 Debugging Build Issues
 ======================
@@ -1609,7 +1629,7 @@ Debugging Build Issues
 
    .. code-block:: bash
 
-      cmake -B build -S . -DBOARD=hpm6750evkmini --debug-output
+      cmake -B build -S . -DBOARD=hpm6750evk2 --debug-output
       cmake --build build --verbose
 
 2. **Check CMake Cache**
@@ -1623,7 +1643,7 @@ Debugging Build Issues
 
    .. code-block:: bash
 
-      cmake -B build -S . -DBOARD=hpm6750evkmini -L
+      cmake -B build -S . -DBOARD=hpm6750evk2 -L
 
 Examples
 ********
@@ -1675,7 +1695,7 @@ Basic GPIO Application
 
 .. code-block:: bash
 
-   cmake -B build -S . -DBOARD=hpm6750evkmini
+   cmake -B build -S . -DBOARD=hpm6750evk2
    cmake --build build
 
 UART Communication Example
@@ -1731,7 +1751,7 @@ Multi-core Example
 .. code-block:: bash
 
    cd core0
-   cmake -B build -S . -DBOARD=hpm6750evkmini
+   cmake -B build -S . -DBOARD=hpm6750evk2
    cmake --build build
 
 Conclusion

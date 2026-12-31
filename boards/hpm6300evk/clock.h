@@ -22,6 +22,7 @@ void init_board_clock_source(void);
 void init_uart0_clock(void);
 void init_uart1_clock(void);
 void init_uart2_clock(void);
+void init_puart_clock(void);
 void init_i2c0_clock(void);
 void init_i2c1_clock(void);
 void init_i2c2_clock(void);

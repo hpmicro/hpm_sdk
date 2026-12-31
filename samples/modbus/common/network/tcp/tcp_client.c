@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: BSD-3-Clause
  *
  */
-#include "netconf.h"
+#include "network.h"
 #include "lwip/tcp.h"
 #include "hpm_common.h"
 #include "hpm_clock_drv.h"

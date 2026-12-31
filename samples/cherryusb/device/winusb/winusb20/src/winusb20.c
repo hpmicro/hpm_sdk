@@ -17,11 +17,11 @@
 #define WINUSB_OUT_EP 0x01
 
 #if DOUBLE_WINUSB == 0
-    #define USBD_PID_WINUSB20 0x1236
+    #define USBD_PID_WINUSB20 0x2236
     #define USB_CONFIG_SIZE (9 + 9 + 7 + 7)
     #define INTF_NUM 1
 #else
-    #define USBD_PID_WINUSB20 0x1237
+    #define USBD_PID_WINUSB20 0x2237
     #define WINUSB_IN_EP2  0x82
     #define WINUSB_OUT_EP2 0x02
     #define USB_CONFIG_SIZE (9 + 9 + 7 + 7 + 9 + 7 + 7)

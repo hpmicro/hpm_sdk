@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2026 HPMicro
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ */
 /*!
  * Copyright (C) Fraunhofer-Institut for Photonic Microsystems (IPMS)
  * Maria-Reiche-Str. 2
@@ -25,7 +31,26 @@
 
 #include <string.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include <time.h>
+
+#ifndef PTP_DEFER_TXPDREQ
+#define PTP_DEFER_TXPDREQ 1
+#endif
+
+#ifndef PTP_DEFER_TXANNC
+#define PTP_DEFER_TXANNC 1
+#endif
+
+#ifndef PTP4TSYNC_BOOT_VERBOSE
+#define PTP4TSYNC_BOOT_VERBOSE 0
+#endif
+
+#if PTP4TSYNC_BOOT_VERBOSE
+#define PTP4TSYNC_BOOT_PRINTF(...) printf(__VA_ARGS__)
+#else
+#define PTP4TSYNC_BOOT_PRINTF(...) ((void)0)
+#endif
 
 // include PTP Stack
 #include "tsn_ptp_stack.h"
@@ -188,6 +213,7 @@ void task_ptp_sync(void *pvParameters);
 void task_ptp_print(void *pvParameters);
 
 static void printTime(domain_handle_t *pDomain);
+static void printPtpParams(domain_handle_t *pDomain);
 static domain_handle_t *searchDomain(uint8_t domainNumber);
 static void timerDomain(domain_handle_t *pDomain);
 
@@ -258,7 +284,7 @@ void ptp4sync_add_domain(uint8_t domainNumber, uint8_t gmPrio1, uint32_t port_nu
             goto fail;
     }
 
-    printf("%s | add domain %u\n", PTP4TSYNC_CONTEXT, domainNumber);
+    PTP4TSYNC_BOOT_PRINTF("%s | add domain %u\n", PTP4TSYNC_CONTEXT, domainNumber);
 
     pDomain->portNumber = port_num;
     pDomain->domainNumber = domainNumber;
@@ -315,7 +341,7 @@ void ptp4sync_rm_domain(uint8_t domainNumber)
     for (uint16_t portIndex = 0; portIndex < pDomain->portNumber; portIndex++) {
         struct netdev_s *netdev = pDomain->ports[portIndex].device;
         if (netdev) {
-            printf("%s | remove %s from domain %u\n", PTP4TSYNC_CONTEXT, netdev->name, domainNumber);
+            PTP4TSYNC_BOOT_PRINTF("%s | remove %s from domain %u\n", PTP4TSYNC_CONTEXT, netdev->name, domainNumber);
             tsn_ptp_stack_port_enable(&pDomain->stack, portIndex, 0);
         }
     }
@@ -343,7 +369,7 @@ void ptp4sync_add_sync(uint8_t sourceDomainNumber, uint8_t targetDomainNumber)
         return;
     }
 
-    printf("%s | add sync from domain %u to domain %u\n", PTP4TSYNC_CONTEXT, sourceDomainNumber, targetDomainNumber);
+    PTP4TSYNC_BOOT_PRINTF("%s | add sync from domain %u to domain %u\n", PTP4TSYNC_CONTEXT, sourceDomainNumber, targetDomainNumber);
 
     pDomainSource->syncDomainTarget = pDomainTarget;
     pDomainTarget->syncDomainSource = pDomainSource;
@@ -362,7 +388,7 @@ void ptp4sync_rm_sync(uint8_t sourceDomainNumber)
         return;
     }
 
-    printf("%s | remove sync from domain %u\n", PTP4TSYNC_CONTEXT, sourceDomainNumber);
+    PTP4TSYNC_BOOT_PRINTF("%s | remove sync from domain %u\n", PTP4TSYNC_CONTEXT, sourceDomainNumber);
 
     if (pDomainSource->syncDomainTarget) {
         pDomainTarget = pDomainSource->syncDomainTarget;
@@ -398,13 +424,14 @@ void ptp4sync_add_port(uint8_t domainNumber, uint16_t portIndex, struct netdev_s
     if (!pDomain)
         goto fail;
 
-    printf("%s | add %s to domain %u\n", PTP4TSYNC_CONTEXT, device->name, domainNumber);
+    PTP4TSYNC_BOOT_PRINTF("%s | add %s to domain %u\n", PTP4TSYNC_CONTEXT, device->name, domainNumber);
     pDomain->ports[portIndex].device = device;
 
     device->tsync.cb_rx_frame = hook_tsync_rx_frame;
     device->tsync.cb_tx_done = hook_tsync_tx_done;
 
     tsn_ptp_stack_port_enable(&pDomain->stack, portIndex, 1);
+    printPtpParams(pDomain);
 
     return;
 fail:
@@ -433,7 +460,7 @@ void ptp4sync_rm_port(uint8_t domainNumber, uint16_t portIndex)
     device = pDomain->ports[portIndex].device;
     if (!device)
         goto fail;
-    printf("%s | remove %s from domain %u\n", PTP4TSYNC_CONTEXT, device->name, domainNumber);
+    PTP4TSYNC_BOOT_PRINTF("%s | remove %s from domain %u\n", PTP4TSYNC_CONTEXT, device->name, domainNumber);
     tsn_ptp_stack_port_enable(&pDomain->stack, portIndex, 0);
 
     return;
@@ -457,7 +484,7 @@ void ptp4sync_set_traffic_prio(uint8_t domainNumber, uint8_t prio)
         return;
 
     pDomain->trafficPrio = prio;
-    printf("%s | set ptp traffic priority=%d (%s) for domain %u\n", PTP4TSYNC_CONTEXT, prio, ETH_PRIO_NAMES[prio], domainNumber);
+    PTP4TSYNC_BOOT_PRINTF("%s | set ptp traffic priority=%d (%s) for domain %u\n", PTP4TSYNC_CONTEXT, prio, ETH_PRIO_NAMES[prio], domainNumber);
 }
 
 /**
@@ -475,7 +502,7 @@ void ptp4sync_set_rtcsync_mode(uint8_t domainNumber, enum ptp4sync_sync_e syncMo
         return;
 
     pDomain->syncMode = syncMode;
-    printf("%s | set RTC sync mode to %s for domain %u\n", PTP4TSYNC_CONTEXT, _syncmode2string(syncMode), domainNumber);
+    PTP4TSYNC_BOOT_PRINTF("%s | set RTC sync mode to %s for domain %u\n", PTP4TSYNC_CONTEXT, _syncmode2string(syncMode), domainNumber);
 }
 
 void ptp4sync_set_ext_port_state(uint8_t domainNumber, uint32_t index, enum ptp4sync_port_role_e role)
@@ -487,7 +514,7 @@ void ptp4sync_set_ext_port_state(uint8_t domainNumber, uint32_t index, enum ptp4
     if (!pDomain)
         return;
 
-    printf("%s | set port role to %s for domain %u index %u\n", PTP4TSYNC_CONTEXT, _portrole2string(role), domainNumber, index);
+    PTP4TSYNC_BOOT_PRINTF("%s | set port role to %s for domain %u index %u\n", PTP4TSYNC_CONTEXT, _portrole2string(role), domainNumber, index);
 
     if (role == PTP4SYNC_ROLE_DYNAMIC) {
         pDomain->stack.port[index].port.rcvdPortStateInd = 0;
@@ -615,7 +642,7 @@ void task_ptp_print(void *pvParameters)
     site = (ptp_site_t *)pvParameters;
 
     while (1) {
-        vTaskDelay(3000);
+        vTaskDelay(1000);
 
         if (site->enablePrint) {
             entry = site->domainList;
@@ -654,11 +681,32 @@ static domain_handle_t *searchDomain(uint8_t domainNumber)
 static void timerDomain(domain_handle_t *pDomain)
 {
     uint32_t tmrCnt;
+    uint8_t i;
+    uint8_t j;
+    uint8_t sync_due;
+    uint8_t defer;
 
-    for (uint8_t i = 0; i < pDomain->portNumber; i++) {
-        for (int j = 0; j < TMRMAX; j++) {
+    for (i = 0; i < pDomain->portNumber; i++) {
+        sync_due = (pDomain->ports[i].tmr[PTP_TMR_EVENT_TXSYNC] == 1) ? 1 : 0;
+        for (j = 0; j < TMRMAX; j++) {
+            defer = 0;
+            if (sync_due != 0) {
+#if PTP_DEFER_TXPDREQ
+                if (j == PTP_TMR_EVENT_TXPDREQ) {
+                    defer = 1;
+                }
+#endif
+
+#if PTP_DEFER_TXANNC
+                if (j == PTP_TMR_EVENT_TXANNC) {
+                    defer = 1;
+                }
+#endif
+            }
+            if (defer != 0) {
+                continue;
+            }
             tmrCnt = pDomain->ports[i].tmr[j];
-
             if (tmrCnt > 0) {
                 pDomain->ports[i].tmr[j] = tmrCnt - 1;
                 if (tmrCnt == 1) {
@@ -716,26 +764,99 @@ static void syncRTC(void)
     }
 }
 
+static uint32_t log_interval_to_ms(int8_t log)
+{
+    if (log >= 0) {
+        return (1000UL << (uint8_t)log);
+    }
+    if (log >= -9) {
+        return (1000UL >> (uint8_t)(-log));
+    }
+    return 0;
+}
+
+static void printPtpParams(domain_handle_t *pDomain)
+{
+    tsn_ptp_instance_t *pStack;
+    int8_t log_sync;
+    int8_t log_annc;
+    int8_t log_pdelay;
+    uint32_t idx;
+
+    pStack = &pDomain->stack;
+    log_sync = pStack->siteSync.logSyncIval;
+    log_annc = PTP_INIT_INTVAL_ANNC;
+    log_pdelay = PTP_INIT_INTVAL_PDELAY;
+    for (idx = 0; idx < TSN_PTP_CFG_PORTNUM; idx++) {
+        if (pStack->port[idx].port.enabled != 0) {
+            log_annc = pStack->port[idx].anncInfo.curLogInterval;
+            log_pdelay = pStack->port[idx].md.curLogPdelayReqInterval;
+            break;
+        }
+    }
+
+    printf("%s | SYNC INTERVAL TIMER : %lu ms\n", PTP4TSYNC_CONTEXT, (unsigned long)log_interval_to_ms(log_sync));
+    printf("%s | ANNOUNCE INTERVAL TIMER : %lu ms\n", PTP4TSYNC_CONTEXT, (unsigned long)log_interval_to_ms(log_annc));
+    printf("%s | PDELAY INTERVAL TIMER : %lu ms\n", PTP4TSYNC_CONTEXT, (unsigned long)log_interval_to_ms(log_pdelay));
+    printf("%s | logSync=%d logAnnc=%d logPdelay=%d\n", PTP4TSYNC_CONTEXT, (int)log_sync, (int)log_annc, (int)log_pdelay);
+    printf("%s | defer tx pdreq=%d annc=%d\n", PTP4TSYNC_CONTEXT, PTP_DEFER_TXPDREQ, PTP_DEFER_TXANNC);
+    printf("%s | syncReceiptTimeout=%u announceReceiptTimeout=%u\n",
+        PTP4TSYNC_CONTEXT, (unsigned int)PTP_SYNC_RECEIPT_TIMEOUT,
+        (unsigned int)PTP_ANNC_RECEIPT_TIMEOUT);
+    printf("%s | prio1=%u prio2=%u clockClass=%u\n", PTP4TSYNC_CONTEXT,
+        (unsigned int)pStack->systemId.prio1, (unsigned int)pStack->systemId.prio2,
+        (unsigned int)pStack->systemId.clockQuality.clockClass);
+}
+
 static void printTime(domain_handle_t *pDomain)
 {
     struct timespec64 rtctime;
+    tsn_ptp_instance_t *pStack;
+    tsn_ptp_port_t *pPort;
+    uint64_t time_ns;
+    int64_t ppb;
+    uint32_t idx;
+    uint32_t delay_ns;
+    uint8_t port_role;
+    uint8_t skip;
+    const char *last_path;
 
-    uint64_t time_ns = tsn_ptp_time_get(&pDomain->stack);
-
-    rtctime.tv_sec = time_ns / 1000000000;
-    rtctime.tv_nsec = time_ns % 1000000000;
-
-    time_t time = rtctime.tv_sec;
-    struct tm *utc = NULL;
-    utc = gmtime(&time);
-
-    printf("domain %3u: ", pDomain->domainNumber);
-    printf("domaintime=%d.%09d ", (uint32_t)rtctime.tv_sec, rtctime.tv_nsec); // sec.nsec
-    if (utc != NULL) {
-        printf("or %s", asctime(utc));
-    } else {
-        printf("\n");
+    pStack = &pDomain->stack;
+    pPort = NULL;
+    port_role = PTP_PORT_ROLE_DISABLED;
+    for (idx = 0; idx < TSN_PTP_CFG_PORTNUM; idx++) {
+        if (pStack->port[idx].port.enabled != 0) {
+            pPort = &pStack->port[idx];
+            if (pPort->port.selectedRole == PTP_PORT_ROLE_SLAVE) {
+                break;
+            }
+        }
     }
+    if (pPort != NULL) {
+        port_role = pPort->port.selectedRole;
+    }
+    if (port_role != PTP_PORT_ROLE_SLAVE) {
+        return;
+    }
+
+    time_ns = tsn_ptp_time_get(pStack);
+    rtctime.tv_sec = time_ns / 1000000000ULL;
+    rtctime.tv_nsec = time_ns % 1000000000ULL;
+    ppb = ((int64_t)pStack->siteSync.gmRateOfs * 1000000000LL) >> 32;
+    delay_ns = pPort->port.meanLinkDelay;
+    skip = pStack->siteSync.servoLastSkip;
+    last_path = "sk";
+    if (pStack->siteSync.servoLastPath == PTP_SERVO_PATH_PHASE) {
+        last_path = "ph";
+    }
+    if (pStack->siteSync.servoLastPath == PTP_SERVO_PATH_CH) {
+        last_path = "ch";
+    }
+
+    printf("domain %u slave t=%lu.%09lu gmOffset=%ldns delay=%luns ppb=%ld skip=%u last=%s\n",
+        (unsigned int)pStack->domainNumber, (unsigned long)(uint32_t)rtctime.tv_sec,
+        (unsigned long)(uint32_t)rtctime.tv_nsec, (long)pStack->siteSync.gmOffset,
+        (unsigned long)delay_ns, (long)ppb, (unsigned int)skip, last_path);
 }
 
 // ----------------------------------------------------------------
@@ -837,7 +958,11 @@ static void hookfunc_getLocalClockOffset(void *cbParam, ptp_timestamp_t *offset)
 
 static void hookfunc_statusEvent(void *cbParam, ptp_status_event_t event, void *param)
 {
-    domain_handle_t *pDomain = (domain_handle_t *)cbParam;
+    domain_handle_t *pDomain;
+    int32_t *rate_q32;
+    int64_t ppb;
+
+    pDomain = (domain_handle_t *)cbParam;
 
     if (event == PTP_STS_EVENT_PHASE_CHANGE) {
         uint64_t *p_ns = (uint64_t *)param;
@@ -857,14 +982,15 @@ static void hookfunc_statusEvent(void *cbParam, ptp_status_event_t event, void *
     }
 
     if (event == PTP_STS_EVENT_FREQ_CHANGE) {
-        int32_t *p_ppb = (int32_t *)param;
+        rate_q32 = (int32_t *)param;
         if (pDomain->syncFlags & SYNC_DOMAIN) {
             domain_handle_t *pDomainTarget = pDomain->syncDomainTarget;
-            pDomainTarget->stack.localClock.rateOfs = *p_ppb;
+            pDomainTarget->stack.localClock.rateOfs = *rate_q32;
         }
 
         if (pDomain->syncFlags & SYNC_RTC) {
-            rtc_adjfine(_ptp_site.rtc, *p_ppb);
+            ppb = ((int64_t)(*rate_q32) * 1000000000LL) >> 32;
+            rtc_adjfine(_ptp_site.rtc, ppb);
         }
 
         return;

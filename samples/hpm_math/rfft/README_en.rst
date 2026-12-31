@@ -18,10 +18,7 @@ Features
 Hardware Requirements
 ---------------------
 
-- HPM6750EVKMINI development board
 - HPM6200EVK development board
-- HPM5300-FPGA development board
-- HPM6800-VALIDATION development board
 
 Software Requirements
 ---------------------

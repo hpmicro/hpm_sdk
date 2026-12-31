@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2022, sakumisu
- * Copyright (c) 2022-2026, HPMicro
+ * Copyright (c) 2022-2026 HPMicro
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -43,7 +43,7 @@
 
 /* descriptor common define */
 #define USBD_VID           0x34B7 /* HPMicro VID */
-#define USBD_PID           0xFFFF
+#define USBD_PID           0x2000 /* HPM_SDK example PID range: 0x2000-0x2FFF */
 #define USBD_MAX_POWER     200
 
 /* attribute data into no cache ram */

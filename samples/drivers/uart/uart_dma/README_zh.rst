@@ -84,17 +84,15 @@ UART使用DMA进行数据接收和发送
   - 当RX FIFO发生timeout时，即使FIFO的数据不足FIFO阈值，也会触发一次DMA请求。
   - 如果需要RX FIFO发生timeout时，FIFO的数据不足FIFO阈值，不触发DMA请求，可通过 `uart_disable_rx_timeout_trig_dma` API 关闭RX FIFO timeout时触发DMA请求。该功能只能支持的SOC是有在 `hpm_soc_ip_feature.h` 定义 `HPM_IP_FEATURE_UART_DISABLE_DMA_TIMEOUT` 宏定义。uart驱动默认是关闭RX FIFO timeout时触发DMA请求的。
 
-
-
 注意
 ------
 
-- 通过串口单次输入的字符串长度不应该超过程序中定义的TEST_BUFF_SIZE
+- 通过串口单次输入的字符串长度不应该超过程序中定义的TEST_BUFFER_SIZE
 
 运行现象
 ------------
 
-当工程正确运行后，通过串口手动输入字符串，如 '1234567887654321'，则串口终端会收到如下信息：：
+当工程正确运行后，通过串口手动输入字符串，如 '1234567887654321'，则串口终端会收到如下信息：
 
 .. code-block:: console
 

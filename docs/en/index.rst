@@ -23,6 +23,7 @@ Sections
    cmake_quick_start
    cmake_user_guide
    docs/cmake_intro
+   sw_registry
    CHANGELOG
 
 .. _BSD 3-Clause license:

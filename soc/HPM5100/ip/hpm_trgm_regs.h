@@ -10,17 +10,17 @@
 #define HPM_TRGM_H
 
 typedef struct {
-    __RW uint32_t FILTCFG[48];                 /* 0x0 - 0xBC: Filter configure register */
-    __R  uint8_t  RESERVED0[832];              /* 0xC0 - 0x3FF: Reserved */
-    __RW uint32_t DMACFG[8];                   /* 0x400 - 0x41C: DMA request configure register */
-    __R  uint8_t  RESERVED1[224];              /* 0x420 - 0x4FF: Reserved */
-    __RW uint32_t GCR;                         /* 0x500:  */
-    __R  uint8_t  RESERVED2[252];              /* 0x504 - 0x5FF: Reserved */
-    __R  uint32_t TRGM_IN[4];                  /* 0x600 - 0x60C: trigmux input read register0 */
-    __R  uint8_t  RESERVED3[112];              /* 0x610 - 0x67F: Reserved */
-    __R  uint32_t TRGM_OUT[5];                 /* 0x680 - 0x690: trigmux output read register0 */
-    __R  uint8_t  RESERVED4[2412];             /* 0x694 - 0xFFF: Reserved */
-    __RW uint32_t TRGOCFG[131];                /* 0x1000 - 0x1208: Trigger manager output configure register */
+    HPM_REG_RW uint32_t FILTCFG[48];                 /* 0x0 - 0xBC: Filter configure register */
+    HPM_REG_RO uint8_t  RESERVED0[832];              /* 0xC0 - 0x3FF: Reserved */
+    HPM_REG_RW uint32_t DMACFG[8];                   /* 0x400 - 0x41C: DMA request configure register */
+    HPM_REG_RO uint8_t  RESERVED1[224];              /* 0x420 - 0x4FF: Reserved */
+    HPM_REG_RW uint32_t GCR;                         /* 0x500:  */
+    HPM_REG_RO uint8_t  RESERVED2[252];              /* 0x504 - 0x5FF: Reserved */
+    HPM_REG_RO uint32_t TRGM_IN[4];                  /* 0x600 - 0x60C: trigmux input read register0 */
+    HPM_REG_RO uint8_t  RESERVED3[112];              /* 0x610 - 0x67F: Reserved */
+    HPM_REG_RO uint32_t TRGM_OUT[5];                 /* 0x680 - 0x690: trigmux output read register0 */
+    HPM_REG_RO uint8_t  RESERVED4[2412];             /* 0x694 - 0xFFF: Reserved */
+    HPM_REG_RW uint32_t TRGOCFG[131];                /* 0x1000 - 0x1208: Trigger manager output configure register */
 } TRGM_Type;
 
 

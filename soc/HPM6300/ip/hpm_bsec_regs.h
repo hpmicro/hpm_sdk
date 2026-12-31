@@ -10,11 +10,11 @@
 #define HPM_BSEC_H
 
 typedef struct {
-    __RW uint32_t SECURE_STATE;                /* 0x0: Secure state */
-    __RW uint32_t SECURE_STATE_CONFIG;         /* 0x4: secure state configuration */
-    __RW uint32_t VIOLATION_CONFIG;            /* 0x8: Security violation config */
-    __RW uint32_t ESCALATE_CONFIG;             /* 0xC: Escalate behavior on security event */
-    __R  uint32_t EVENT;                       /* 0x10: Event and escalate status */
+    HPM_REG_RW uint32_t SECURE_STATE;                /* 0x0: Secure state */
+    HPM_REG_RW uint32_t SECURE_STATE_CONFIG;         /* 0x4: secure state configuration */
+    HPM_REG_RW uint32_t VIOLATION_CONFIG;            /* 0x8: Security violation config */
+    HPM_REG_RW uint32_t ESCALATE_CONFIG;             /* 0xC: Escalate behavior on security event */
+    HPM_REG_RO uint32_t EVENT;                       /* 0x10: Event and escalate status */
 } BSEC_Type;
 
 

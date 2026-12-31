@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 HPMicro
+ * Copyright (c) 2024,2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -11,6 +11,7 @@
 
 #include "hpm_common.h"
 #include "hpm_esc_regs.h"
+#include "hpm_soc_ip_feature.h"
 
 /**
  *
@@ -74,6 +75,19 @@ typedef struct {
     bool phy_refclk_en;
 } esc_eeprom_clock_config_t;
 
+/**
+ * @brief ESC RMII configuration of each PHY port
+ */
+typedef enum {
+    esc_phy_rmii_disabled = 0, /**< MII mode */
+    esc_phy_rmii_clk_in_rxck,  /**< RMII: 50M refclk input from the RXCK pad */
+    esc_phy_rmii_clk_in_txck,  /**< RMII: 50M refclk input from the TXCK pad */
+    esc_phy_rmii_clk_out_rxck, /**< RMII: ESC outputs the 50M refclk on the RXCK pad,
+                                     and the clock is looped back from the same pad as the refclk input */
+    esc_phy_rmii_clk_out_txck, /**< RMII: ESC outputs the 50M refclk on the TXCK pad,
+                                     and the clock is looped back from the same pad as the refclk input */
+} esc_phy_rmii_cfg_t;
+
 
 #ifdef __cplusplus
 extern "C" {
@@ -136,6 +150,7 @@ static inline void esc_config_eeprom_and_clock(ESC_Type *ptr, esc_eeprom_clock_c
     esc_phy_enable_clock(ptr, config->phy_refclk_en);
 }
 
+#if !defined(HPM_IP_FEATURE_ESC_NO_IO_CFG) || (HPM_IP_FEATURE_ESC_NO_IO_CFG == 0)
 /**
  * @brief ESC assign specific function to CTRL signal
  *
@@ -148,6 +163,7 @@ static inline void esc_config_ctrl_signal_function(ESC_Type *ptr, uint8_t index,
 {
     ptr->IO_CFG[index] = ESC_IO_CFG_FUNC_ALT_SET(func) | ESC_IO_CFG_INVERT_SET(invert);
 }
+#endif
 
 /**
  * @brief ESC config nmii_link signal source
@@ -220,6 +236,16 @@ static inline void esc_set_phy_offset(ESC_Type *ptr, uint8_t offset)
 {
     ptr->PHY_CFG0 = (ptr->PHY_CFG0 & ~ESC_PHY_CFG0_PHY_OFFSET_VAL_MASK) | (offset << ESC_PHY_CFG0_PHY_OFFSET_VAL_SHIFT);
 }
+
+/**
+ * @brief ESC configure the PHY port  RMII interface mode and the RMII 50M reference clock
+ *
+ * @param[in] ptr ESC base address
+ * @param[in] port0 port0 configuration(esc_phy_rmii_cfg_t)
+ * @param[in] port1 port1 configuration(esc_phy_rmii_cfg_t)
+ * @param[in] port2 port2 configuration(esc_phy_rmii_cfg_t)
+ */
+void esc_config_phy_rmii(ESC_Type *ptr, esc_phy_rmii_cfg_t port0, esc_phy_rmii_cfg_t port1, esc_phy_rmii_cfg_t port2);
 
 /**
  * @brief ESC enable PDI to access MII management
@@ -443,6 +469,129 @@ static inline void esc_change_port_description(ESC_Type *ptr, bool port0, bool p
                      | (ESC_GPR_CFG0_PORT1_DIS_SET(port1))
                      | (ESC_GPR_CFG0_PORT2_DIS_SET(port2));
 }
+#endif
+
+#if defined(HPM_IP_FEATURE_ESC_SYNC_LENGTH_CONFIG) && HPM_IP_FEATURE_ESC_SYNC_LENGTH_CONFIG
+/*!
+ * @brief ESC config sync signal pulse length
+ *
+ * @param[in] ptr ESC base address
+ * @param[in] length_in_ns sync signal pulse length in nanoseconds
+ */
+static inline void esc_config_sync_signal_length(ESC_Type *ptr, uint16_t length_in_ns)
+{
+    ptr->GPR_CFG2 = (ptr->GPR_CFG2 & ~ESC_GPR_CFG2_SYNC_LENGTH_MASK) | ESC_GPR_CFG2_SYNC_LENGTH_SET(length_in_ns / 10);
+}
+#endif
+
+#if defined(HPM_IP_FEATURE_ESC_ASYNC_ACCESS) && HPM_IP_FEATURE_ESC_ASYNC_ACCESS
+/*!
+ * @brief ESC check whether the asynchronous access is in progress
+ *
+ * @param[in] ptr ESC base address
+ * @retval true the core is processing an asynchronous access
+ * @retval false the asynchronous access is complete
+ */
+static inline bool esc_async_is_busy(ESC_Type *ptr)
+{
+    return (ptr->CORE_STATUS & ESC_CORE_STATUS_BUSY_MASK) != 0U;
+}
+
+/*!
+ * @brief ESC read core register by byte asynchronously
+ *
+ * Note: unlike a direct read which holds the bus for about 500ns, the asynchronous
+ * access returns immediately and the ESC core performs the actual register read
+ * in background.
+ *
+ * @param[in] ptr ESC base address
+ * @param[in] offset offset of core register space, from 0x0 to 0xFFFF
+ * @param[out] data register value read
+ */
+void esc_async_read_byte(ESC_Type *ptr, uint32_t offset, uint8_t *data);
+
+/*!
+ * @brief ESC read core register by half word asynchronously
+ *
+ * @param[in] ptr ESC base address
+ * @param[in] offset offset of core register space, from 0x0 to 0xFFFE (2-byte aligned)
+ * @param[out] data register value read
+ */
+void esc_async_read_half_word(ESC_Type *ptr, uint32_t offset, uint16_t *data);
+
+/*!
+ * @brief ESC read core register by word asynchronously
+ *
+ * @param[in] ptr ESC base address
+ * @param[in] offset offset of core register space, from 0x0 to 0xFFFC (4-byte aligned)
+ * @param[out] data register value read
+ */
+void esc_async_read_word(ESC_Type *ptr, uint32_t offset, uint32_t *data);
+
+/*!
+ * @brief ESC read core register space asynchronously with data length
+ *
+ * Note: the access is split into word, half word and byte accesses for
+ * the highest efficiency, e.g. length of 7 is accessed as 4 + 2 + 1 bytes.
+ *
+ * @param[in] ptr ESC base address
+ * @param[in] offset offset of core register space, from 0x0 to 0xFFFF
+ * @param[out] buffer buffer to store the data read
+ * @param[in] len data length in byte
+ */
+void esc_async_read(ESC_Type *ptr, uint32_t offset, void *buffer, uint32_t len);
+
+/*!
+ * @brief ESC write core register by byte asynchronously
+ *
+ * Note: this API waits until the previous asynchronous access completes, then triggers
+ * the write and waits until this write is taken by the core.
+ *
+ * @param[in] ptr ESC base address
+ * @param[in] offset offset of core register space, from 0x0 to 0xFFFF
+ * @param[in] data data to write
+ */
+void esc_async_write_byte(ESC_Type *ptr, uint32_t offset, uint8_t data);
+
+/*!
+ * @brief ESC write core register by half word asynchronously
+ *
+ * @param[in] ptr ESC base address
+ * @param[in] offset offset of core register space, from 0x0 to 0xFFFE (2-byte aligned)
+ * @param[in] data data to write
+ */
+void esc_async_write_half_word(ESC_Type *ptr, uint32_t offset, uint16_t data);
+
+/*!
+ * @brief ESC write core register by word asynchronously
+ *
+ * @param[in] ptr ESC base address
+ * @param[in] offset offset of core register space, from 0x0 to 0xFFFC (4-byte aligned)
+ * @param[in] data data to write
+ */
+void esc_async_write_word(ESC_Type *ptr, uint32_t offset, uint32_t data);
+
+/*!
+ * @brief ESC write core register space asynchronously with data length
+ *
+ * Note: the access is split into word, half word and byte accesses for
+ * the highest efficiency, e.g. length of 7 is accessed as 4 + 2 + 1 bytes.
+ * This API returns after all the data is written to the core register space.
+ *
+ * @param[in] ptr ESC base address
+ * @param[in] offset offset of core register space, from 0x0 to 0xFFFF
+ * @param[in] buffer data to write
+ * @param[in] len data length in byte
+ */
+void esc_async_write(ESC_Type *ptr, uint32_t offset, const void *buffer, uint32_t len);
+
+/*!
+ * @brief ESC get the AL event requested register(0x220) asynchronously
+ *
+ * @param[in] ptr ESC base address
+ * @return AL event requested register value
+ */
+uint16_t esc_async_get_al_event(ESC_Type *ptr);
 #endif
 
 #ifdef __cplusplus

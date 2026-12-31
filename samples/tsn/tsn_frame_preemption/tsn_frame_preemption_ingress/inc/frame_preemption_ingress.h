@@ -10,7 +10,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "board.h"
 #include "hpm_tsw_drv.h"
-#include "hpm_tsw_phy.h"
+#include "tsw_phy_common.h"
 
 typedef struct {
     uint8_t phy_link;
@@ -20,7 +20,7 @@ typedef struct {
 
 /* Exported Macros------------------------------------------------------------*/
 #define TSW_MAC_LEN (6U)
-#define TSW_APP_TIMER_INTERVAL (2000) /* 2 ms*/
+#define TSW_APP_TIMER_INTERVAL (1000) /* 1000 ms*/
 
 /* Exported Variables ------------------------------------------------------*/
 extern uint8_t mac[];

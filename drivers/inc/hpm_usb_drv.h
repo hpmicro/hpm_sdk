@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 HPMicro
+ * Copyright (c) 2021-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -646,6 +646,19 @@ static inline void usb_phyctrl1_set_not_utmi_suspend(USB_Type *ptr)
 static inline void usb_phyctrl1_select_utmi_clk_src(USB_Type *ptr, usb_utmi_clk_src_t clk_src)
 {
     ptr->PHY_CTRL1 = (ptr->PHY_CTRL1 & ~USB_PHY_CTRL1_UTMI_REFCLK_MODE_MASK) | USB_PHY_CTRL1_UTMI_REFCLK_MODE_SET(clk_src);
+}
+#endif
+
+#if defined(HPM_IP_FEATURE_USB_VBUS_SELECT) && HPM_IP_FEATURE_USB_VBUS_SELECT
+/**
+ * @brief Select vbus source
+ *
+ * @param[in] ptr A USB peripheral base address
+ * @param[in] gpio_vbus_sel true - select gpio vbus, false - select phy vbus
+ */
+static inline void usb_phyctrl0_select_gpio_vbus(USB_Type *ptr, bool gpio_vbus)
+{
+    ptr->PHY_CTRL0 = (ptr->PHY_CTRL0 & ~USB_PHY_CTRL0_GPIO_VBUS_SEL_MASK) | USB_PHY_CTRL0_GPIO_VBUS_SEL_SET(gpio_vbus);
 }
 #endif
 

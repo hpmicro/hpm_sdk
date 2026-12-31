@@ -39,6 +39,6 @@ Running the example
 
 - Taking Windows MIDI-OX as an example
 
-    - Open MIDI-OX Software, click menu **"options-MIDI devices..."** , MIDI Inputs select "HPMicro UAC V1 DEMO"，MIDI Outputs select "Microsoft GS Wavetable Synth".
+    - Open MIDI-OX Software, click menu **"options-MIDI devices..."**, MIDI Inputs select "HPMicro UAC V1 DEMO", MIDI Outputs select "Microsoft GS Wavetable Synth".
 
     - Pushing PBUTN or User key button that will simulate pressing the piano keys, and users can listen to them through computer default speaker.

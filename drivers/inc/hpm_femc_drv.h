@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 HPMicro
+ * Copyright (c) 2021-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -69,13 +69,17 @@
 #define FEMC_SRAM_ADV_ACTIVE_LOW (0U)
 #define FEMC_SRAM_ADV_ACTIVE_HIGH (1U)
 
+/* @brief sram wait polarity */
+#define FEMC_SRAM_WAIT_BUSY_LOW (0U)
+#define FEMC_SRAM_WAIT_BUSY_HIGH (1U)
+
 /* @brief sram port size */
 #define FEMC_SRAM_PORT_SIZE_8_BITS (0U)
 #define FEMC_SRAM_PORT_SIZE_16_BITS (1U)
 
 /* @brief IO_CSX selection */
 #define FEMC_IO_CSX_SDRAM_CS1 (1U)
-#define FEMC_IO_CSX_SRAM_CE (6U)
+#define FEMC_IO_CSX_SRAM_CE   (6U)
 
 /**
  * @brief Structure for specifying the configuration of AXI queue weight
@@ -96,30 +100,30 @@ typedef struct {
 typedef struct {
     uint32_t base_address;              /**< external SDRAM base address */
     uint32_t size_in_byte;              /**< external SDRAM size in byte */
-    uint32_t refresh_count;             /**< referesh count */
+    uint32_t refresh_count;             /**< refresh count */
+    uint32_t idle_timeout_in_ns;        /**< Idle timeout in ns (0 selects maximum) */
     uint8_t col_addr_bits;              /**< column address bit count */
     uint8_t cas_latency;                /**< CAS latency */
     uint8_t cs;                         /**< chip select */
     uint8_t bank_num;                   /**< bank number */
-    uint8_t prescaler;                  /**< presecaler */
+    uint8_t prescaler;                  /**< prescaler */
     uint8_t port_size;                  /**< SDRAM port size */
     uint8_t burst_len_in_byte;          /**< 1/2/4/8 bytes */
-    uint8_t cke_off_in_ns;
-    uint8_t act_to_precharge_in_ns;     /**< Tras */
-    uint8_t precharge_to_act_in_ns;     /**< Trp  */
-    uint8_t act_to_rw_in_ns;            /**< Trcd */
-    uint8_t act_to_act_in_ns;           /**< Trrd */
-    uint8_t refresh_to_refresh_in_ns;   /**< Trc */
-    uint8_t write_recover_in_ns;        /**< Twr */
-    uint8_t self_refresh_recover_in_ns; /**< Txsr */
-    uint8_t refresh_recover_in_ns;      /**< Trc */
+    uint16_t cke_off_in_ns;
+    uint16_t act_to_precharge_in_ns;    /**< Tras */
+    uint16_t precharge_to_act_in_ns;    /**< Trp  */
+    uint16_t act_to_rw_in_ns;           /**< Trcd */
+    uint16_t act_to_act_in_ns;          /**< Trrd */
+    uint16_t refresh_to_refresh_in_ns;  /**< Trc */
+    uint16_t write_recover_in_ns;       /**< Twr */
+    uint16_t self_refresh_recover_in_ns;/**< Txsr */
+    uint16_t refresh_recover_in_ns;     /**< Trfc */
     uint8_t refresh_in_ms;              /**< Tref */
-    uint8_t idle_timeout_in_ns;
     uint8_t cmd_data_width;             /**< Issue command data width */
     uint8_t auto_refresh_count_in_one_burst;     /**< Issue auto-refresh command count in one burst */
     bool delay_cell_disable;            /**< Delay cell disable */
     uint8_t delay_cell_value;           /**< Delay cell value */
-    uint8_t auto_refresh_cmd_count;     /**< Issue auto-refresh command count after precharge all when initialize */
+    uint8_t auto_refresh_cmd_count;     /**< Issue auto-refresh command count after precharge all during initialization */
 } femc_sdram_config_t;
 
 /**
@@ -133,14 +137,17 @@ typedef struct {
     uint8_t port_size;                  /**< port size */
     uint8_t adv_hold_state;             /**< adv hold level */
     uint8_t adv_polarity;               /**< adv polarity */
-    uint8_t oeh_in_ns;                  /**< OE high time */
-    uint8_t oel_in_ns;                  /**< OE low time */
-    uint8_t weh_in_ns;                  /**< WE high time */
-    uint8_t wel_in_ns;                  /**< WE low time */
-    uint8_t ah_in_ns;                   /**< address hold time */
-    uint8_t as_in_ns;                   /**< address setup time */
-    uint8_t ceh_in_ns;                  /**< chip enable hold time */
-    uint8_t ces_in_ns;                  /**< chip enable setup time */
+    bool    wait_enable;                /**< wait enable */
+    uint8_t wait_polarity;              /**< wait polarity */
+    uint16_t oeh_in_ns;                 /**< OE high time */
+    uint16_t oel_in_ns;                 /**< OE low time */
+    uint16_t weh_in_ns;                 /**< WE high time */
+    uint16_t wel_in_ns;                 /**< WE low time */
+    uint16_t ah_in_ns;                  /**< address hold time */
+    uint16_t as_in_ns;                  /**< address setup time */
+    uint16_t ceh_in_ns;                 /**< chip enable hold time */
+    uint16_t ces_in_ns;                 /**< chip enable setup time */
+    uint16_t ce_interval_in_ns;         /**< chip enable interval time */
 } femc_sram_config_t;
 
 /**
@@ -225,7 +232,7 @@ void femc_default_config(FEMC_Type *ptr, femc_config_t *config);
 /**
  * @brief femc init controller
  *
- * Initialize FEMC with give femc_config_t
+ * Initialize FEMC with the given femc_config_t
  *
  * @param[in] ptr FEMC base address
  * @param[in] config femc_config_t to initialize femc
@@ -239,7 +246,7 @@ void femc_init(FEMC_Type *ptr, femc_config_t *config);
  * with most SDRAMs.
  *
  * @param[in] ptr FEMC base address
- * @param[out] config femc_sdram_config_t sdram configuration struction to config femc
+ * @param[out] config SDRAM configuration structure (femc_sdram_config_t)
  */
 void femc_get_typical_sdram_config(FEMC_Type *ptr, femc_sdram_config_t *config);
 
@@ -250,7 +257,7 @@ void femc_get_typical_sdram_config(FEMC_Type *ptr, femc_sdram_config_t *config);
  *
  * @param[in] ptr FEMC base address
  * @param[in] clk_in_hz femc source clock frequency in Hz
- * @param[in] config femc_sdram_config_t sdram configuration struction to config femc
+ * @param[in] config SDRAM configuration structure (femc_sdram_config_t)
  */
 hpm_stat_t femc_config_sdram(FEMC_Type *ptr, uint32_t clk_in_hz, femc_sdram_config_t *config);
 
@@ -261,7 +268,7 @@ hpm_stat_t femc_config_sdram(FEMC_Type *ptr, uint32_t clk_in_hz, femc_sdram_conf
  * with most SRAMs.
  *
  * @param[in] ptr FEMC base address
- * @param[out] config femc_sdram_config_t sdram configuration struction to config femc
+ * @param[out] config SRAM configuration structure (femc_sram_config_t)
  */
 void femc_get_typical_sram_config(FEMC_Type *ptr, femc_sram_config_t *config);
 
@@ -272,7 +279,7 @@ void femc_get_typical_sram_config(FEMC_Type *ptr, femc_sram_config_t *config);
  *
  * @param[in] ptr FEMC base address
  * @param[in] clk_in_hz femc source clock frequency in Hz
- * @param[in] config femc_sram_config_t sram configuration struction to config femc
+ * @param[in] config SRAM configuration structure (femc_sram_config_t)
  */
 hpm_stat_t femc_config_sram(FEMC_Type *ptr, uint32_t clk_in_hz, femc_sram_config_t *config);
 

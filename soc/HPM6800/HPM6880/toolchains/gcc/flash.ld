@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023,2025,2026 HPMicro
+ * Copyright (c) 2023,2025-2026 HPMicro
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
@@ -13,7 +13,7 @@ MEMORY
     FLASH (rx) : ORIGIN = 0x80003000, LENGTH = _flash_size - 0x3000
     ILM (wx) : ORIGIN = 0x00000000, LENGTH = 256K
     DLM (w) : ORIGIN = 0x00080000, LENGTH = 256K
-    AXI_SRAM (wx) : ORIGIN = 0x0120000, LENGTH = 512K - _noncacheable_size
+    AXI_SRAM (wx) : ORIGIN = 0x01200000, LENGTH = 512K - _noncacheable_size
     AXI_SRAM_NONCACHEABLE (wx) : ORIGIN = 0x01280000 - _noncacheable_size, LENGTH = _noncacheable_size
     AHB_SRAM (w) : ORIGIN = 0xF0400000, LENGTH = 32k
     APB_SRAM (w): ORIGIN = 0xF4130000, LENGTH = 8k
@@ -172,6 +172,13 @@ SECTIONS
     } > ILM
 
     __tdata_load_addr__ = etext + SIZEOF(.data) + SIZEOF(.fast);
+    /* Define tp at the TLS block base, aligned to the TLS alignment.
+     * Must be immediately followed by .tdata in the same memory region. */
+    .tls_base (NOLOAD) : {
+        . = ALIGN(MAX(ALIGNOF(.tdata), ALIGNOF(.tbss)));
+        __thread_pointer$ = .;
+    } > AXI_SRAM
+
     .tdata : AT(__tdata_load_addr__) ALIGN(8) {
         PROVIDE(__tdata_start__ = .);
         *(.tdata)
@@ -184,13 +191,19 @@ SECTIONS
     .tbss (NOLOAD) : {
         . = ALIGN(8);
         PROVIDE(__tbss_start__ = .);
-        __thread_pointer$ = .;
         *(.tbss)
         *(.tbss.*)
         *(.gnu.linkonce.tb.*)
         *(.tcommon)
         . = ALIGN(8);
         PROVIDE(__tbss_end__ = .);
+    } > AXI_SRAM
+
+    /* GNU ld does not advance the location counter past .tbss. This section
+     * must be the first output section after .tbss in the same memory region,
+     * reserving its RAM for the bare-metal TLS block. */
+    .tbss_reserved (NOLOAD) : {
+        . = MAX(., ADDR(.tbss) + SIZEOF(.tbss));
     } > AXI_SRAM
 
     __noncacheable_init_load_addr__ = etext + SIZEOF(.data) + SIZEOF(.fast) + SIZEOF(.tdata);

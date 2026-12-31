@@ -181,6 +181,13 @@ SECTIONS
     } > ILM
 
     __tdata_load_addr__ = etext + SIZEOF(.data) + SIZEOF(.fast);
+    /* Define tp at the TLS block base, aligned to the TLS alignment.
+     * Must be immediately followed by .tdata in the same memory region. */
+    .tls_base (NOLOAD) : {
+        . = ALIGN(MAX(ALIGNOF(.tdata), ALIGNOF(.tbss)));
+        __thread_pointer$ = .;
+    } > SDRAM
+
     .tdata : AT(__tdata_load_addr__) ALIGN(8) {
         PROVIDE(__tdata_start__ = .);
         *(.tdata)
@@ -193,13 +200,19 @@ SECTIONS
     .tbss (NOLOAD) : {
         . = ALIGN(8);
         PROVIDE(__tbss_start__ = .);
-        __thread_pointer$ = .;
         *(.tbss)
         *(.tbss.*)
         *(.gnu.linkonce.tb.*)
         *(.tcommon)
         . = ALIGN(8);
         PROVIDE(__tbss_end__ = .);
+    } > SDRAM
+
+    /* GNU ld does not advance the location counter past .tbss. This section
+     * must be the first output section after .tbss in the same memory region,
+     * reserving its RAM for the bare-metal TLS block. */
+    .tbss_reserved (NOLOAD) : {
+        . = MAX(., ADDR(.tbss) + SIZEOF(.tbss));
     } > SDRAM
 
     __noncacheable_init_load_addr__ = etext + SIZEOF(.data) + SIZEOF(.fast) + SIZEOF(.tdata);

@@ -162,7 +162,7 @@ SPI初始化
     .. code-block:: c
 
            init_config.mode = spi_slave_mode;
-           init_config.io_mode = spi_dual_io_mode;
+           init_config.io_mode = spi_single_io_mode;
            init_config.clk_polarity = spi_sclk_low_idle;
            init_config.clk_phase = spi_sclk_sampling_even_clk_edges;
            init_config.data_len = 8;
@@ -182,7 +182,7 @@ SPI主机设置SCLK频率
 
     .. code-block:: c
 
-        hpm_stat_t hpm_spi_set_sclk_frequency(SPI_Type *ptr, uint32_t freq)
+        hpm_stat_t hpm_spi_set_sclk_frequency(SPI_Type *ptr, uint32_t freq);
 
 
   - 该函数用于设置指定SPI的SCLK频率。该函数通过选择合适的时钟源和分频系数来确保SPI时钟频率尽可能接近用户请求的频率。
@@ -206,9 +206,9 @@ SPI主机设置SCLK频率
 
       - status_success: 成功设置SPI时钟频率。
 
-      - status_invalid_argument: 提供的参数无效（例如，配置对象为NULL）
+      - status_invalid_argument: 未找到指定SPI实例对应的组件配置。
 
-- **举例** : 如何使用 hpm_spi_set_sclk_frequency 函数来设置SPI1主机 SCLK频率为1Mhz
+- **举例** : 如何使用 hpm_spi_set_sclk_frequency 函数来设置SPI1主机 SCLK频率为1MHz
 
     .. code-block:: c
 
@@ -236,7 +236,7 @@ DMA配置
 
     .. code-block:: c
 
-           hpm_stat_t hpm_spi_dma_mgr_install_callback(SPI_Type *ptr, spi_dma_complete_cb tx_complete, spi_dma_complete_cb rx_complete)
+           hpm_stat_t hpm_spi_dma_mgr_install_callback(SPI_Type *ptr, spi_dma_complete_cb tx_complete, spi_dma_complete_cb rx_complete);
 
     - 参数说明
 
@@ -272,21 +272,23 @@ DMA配置
            /**
            * TX DMA传输完成回调函数示例。
            */
-           void tx_dma_complete_callback(void *context) {
+           void tx_dma_complete_callback(uint32_t channel) {
+               (void)channel;
                printf("TX DMA transfer completed.\n");
            }
 
            /**
            * RX DMA传输完成回调函数示例。
            */
-           void rx_dma_complete_callback(void *context) {
+           void rx_dma_complete_callback(uint32_t channel) {
+               (void)channel;
                printf("RX DMA transfer completed.\n");
            }
            int main(void) {
                /* 初始化SPI... 不做列举 */
 
                /* 注册DMA传输完成回调 */
-               hpm_stat_t result = hpm_spi_dma_mgr_install_callback(spi_ptr, tx_dma_complete_callback, rx_dma_complete_callback);
+               hpm_stat_t result = hpm_spi_dma_mgr_install_callback(HPM_SPI1, tx_dma_complete_callback, rx_dma_complete_callback);
 
                if (result == status_success) {
                    /* 成功安装DMA传输完成回调函数 */
@@ -317,7 +319,7 @@ DMA配置
 
     .. code-block:: c
 
-           hpm_stat_t hpm_spi_transmit_receive_blocking(SPI_Type *ptr, uint8_t *wbuff, uint8_t *rbuff, uint32_t size, uint32_t timeout)
+           hpm_stat_t hpm_spi_transmit_receive_blocking(SPI_Type *ptr, uint8_t *wbuff, uint8_t *rbuff, uint32_t size, uint32_t timeout);
 
 
     - 参数说明
@@ -388,7 +390,7 @@ DMA配置
 
     .. code-block:: c
 
-           hpm_stat_t hpm_spi_transmit_blocking(SPI_Type *ptr, uint8_t *buff, uint32_t size, uint32_t timeout)
+           hpm_stat_t hpm_spi_transmit_blocking(SPI_Type *ptr, uint8_t *buff, uint32_t size, uint32_t timeout);
 
 
     - 参数说明
@@ -450,7 +452,7 @@ DMA配置
 
     .. code-block:: c
 
-           hpm_stat_t hpm_spi_receive_blocking(SPI_Type *ptr, uint8_t *buff, uint32_t size, uint32_t timeout)
+           hpm_stat_t hpm_spi_receive_blocking(SPI_Type *ptr, uint8_t *buff, uint32_t size, uint32_t timeout);
 
 
     - 参数说明
@@ -558,11 +560,10 @@ DMA配置
            uint8_t tx_buffer[4] = {0x01, 0x02, 0x03, 0x04};  /* 发送缓冲区 */
            uint8_t rx_buffer[4];  /* 接收缓冲区 */
            uint32_t transfer_size = 4;  /* 要传输的数据大小 */
-           uint32_t timeout_ms = 1000;  /* 超时时间为1秒 */
 
            /* 初始化SPI... 不做列举 */
 
-           hpm_stat_t result = hpm_spi_transmit_receive_nonblocking(spi_ptr, tx_buffer, rx_buffer, transfer_size);
+           hpm_stat_t result = hpm_spi_transmit_receive_nonblocking(HPM_SPI1, tx_buffer, rx_buffer, transfer_size);
            if (result == status_success) {
                /* 成功配置非阻塞传输/接收 */
                printf("Non-blocking data transmission and reception configured successfully.\n");
@@ -585,7 +586,7 @@ DMA配置
 
     .. code-block:: c
 
-           hpm_stat_t hpm_spi_transmit_nonblocking(SPI_Type *ptr, uint8_t *buff, uint32_t size)
+           hpm_stat_t hpm_spi_transmit_nonblocking(SPI_Type *ptr, uint8_t *buff, uint32_t size);
 
 
     - 参数说明
@@ -619,11 +620,10 @@ DMA配置
 
            uint8_t tx_buffer[4] = {0x01, 0x02, 0x03, 0x04};  /* 发送缓冲区 */
            uint32_t transfer_size = 4;  /* 要传输的数据大小 */
-           uint32_t timeout_ms = 1000;  /* 超时时间为1秒 */
 
            /* 初始化SPI... 不做列举 */
 
-           hpm_stat_t result = hpm_spi_transmit_nonblocking(HPM_SPI1, tx_buffer, transfer_size, timeout_ms);
+           hpm_stat_t result = hpm_spi_transmit_nonblocking(HPM_SPI1, tx_buffer, transfer_size);
            if (result == status_success) {
            /* 成功配置非阻塞传输 */
                printf("Non-blocking data transmission configured successfully.\n");
@@ -643,7 +643,7 @@ DMA配置
 
     .. code-block:: c
 
-           hpm_stat_t hpm_spi_receive_nonblocking(SPI_Type *ptr, uint8_t *buff, uint32_t size)
+           hpm_stat_t hpm_spi_receive_nonblocking(SPI_Type *ptr, uint8_t *buff, uint32_t size);
 
 
     - 参数说明
@@ -677,10 +677,9 @@ DMA配置
 
            uint8_t rx_buffer[4];  /* 接收缓冲区 */
            uint32_t transfer_size = 4;  /* 要传输的数据大小 */
-           uint32_t timeout_ms = 1000;  /* 超时时间为1秒 */
 
            /* 初始化SPI... 不做列举 */
-           hpm_stat_t result = hpm_spi_receive_nonblocking(spi_ptr, rx_buffer, transfer_size);
+           hpm_stat_t result = hpm_spi_receive_nonblocking(HPM_SPI1, rx_buffer, transfer_size);
            if (result == status_success) {
                /* 成功配置非阻塞接收 */
                printf("Non-blocking data reception configured successfully.\n");
@@ -703,19 +702,20 @@ DMA配置
 
         .. code-block:: c
 
-               dma_resource_t *hpm_spi_get_tx_dma_resource(SPI_Type *ptr)
+               dma_resource_t *hpm_spi_get_tx_dma_resource(SPI_Type *ptr);
 
 
-    - SPI组件使用的接收DMA通道可以调用 ``hpm_spi_get_rx_dma_resource`` API 获取SPI发送的DMA通道资源。
+    - SPI组件使用的接收DMA通道可以调用 ``hpm_spi_get_rx_dma_resource`` API 获取SPI接收的DMA通道资源。
 
       - ``hpm_spi_get_rx_dma_resource``  API函数原型:
 
 
         .. code-block:: c
 
-               dma_resource_t *hpm_spi_get_rx_dma_resource(SPI_Type *ptr)
+               dma_resource_t *hpm_spi_get_rx_dma_resource(SPI_Type *ptr);
 
     - **举例** : 如何使用 hpm_spi_get_tx_dma_resource 和 hpm_spi_get_rx_dma_resource 函数获取DMA通道资源以及获取到DMA通道资源后如何使用DMA通道资源
+
        .. code-block:: c
 
             /* 初始化SPI... 不做列举 */
@@ -725,7 +725,7 @@ DMA配置
                 /* 成功获取发送DMA通道资源 */
                 printf("TX DMA channel resource obtained successfully.\n");
                 /* 打印获取到的发送DMA通道资源占用的DMA实例以及DMA通道 */
-                printf("TX DMA instance: %d, TX DMA channel: %d\n", tx_dma_resource->dma_instance, tx_dma_resource->dma_channel);
+                printf("TX DMA instance: %p, TX DMA channel: %lu\n", (void *)tx_dma_resource->base, (unsigned long)tx_dma_resource->channel);
                 /* 改变TX DMA资源的中断优先级为1*/
                 dma_mgr_enable_dma_irq_with_priority(tx_dma_resource, 1);
             }
@@ -735,7 +735,7 @@ DMA配置
                 /* 成功获取接收DMA通道资源 */
                 printf("RX DMA channel resource obtained successfully.\n");
                 /* 获取接收DMA通道资源占用的DMA实例以及DMA通道 */
-                printf("RX DMA instance: %d, TX DMA channel: %d\n", rx_dma_resource->dma_instance, rx_dma_resource->dma_channel);
+                printf("RX DMA instance: %p, RX DMA channel: %lu\n", (void *)rx_dma_resource->base, (unsigned long)rx_dma_resource->channel);
                 /* 改变RX DMA资源的中断优先级为1*/
                 dma_mgr_enable_dma_irq_with_priority(rx_dma_resource, 1);
             }

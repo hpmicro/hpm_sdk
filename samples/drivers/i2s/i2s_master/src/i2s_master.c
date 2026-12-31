@@ -143,12 +143,17 @@ void i2s_dao_config(uint32_t sample_rate, uint8_t audio_depth, uint8_t channel_n
     i2s_transfer_config_t transfer;
     dao_config_t dao_config;
 
-    /* Configure I2S for DAO */
-    i2s_get_default_config(I2S_DAO, &i2s_config);
-    i2s_config.tx_fifo_threshold = 2;                       /* Set TX FIFO threshold */
-    if (i2s_init(I2S_DAO, &i2s_config) != status_success) {
-        printf("i2s_init failed\n");
-        while (1) {
+    /*
+     * DAO uses this I2S TX. When the link master is the same controller,
+     * i2s_init() would reset the RX already configured above.
+     */
+    if (I2S_DAO != I2S_MASTER) {
+        i2s_get_default_config(I2S_DAO, &i2s_config);
+        i2s_config.tx_fifo_threshold = 2;                   /* Set TX FIFO threshold */
+        if (i2s_init(I2S_DAO, &i2s_config) != status_success) {
+            printf("i2s_init failed\n");
+            while (1) {
+            }
         }
     }
 

@@ -38,8 +38,8 @@ This project is built with CMake. Main parameters:
 - ``CONFIG_ESP_HOSTED_SPI_CLOCK_FREQ_MHZ``: SPI clock frequency, set to 10MHz in this example. ESP32 SPI slave supports up to 10MHz; adjust according to actual chip capability.
 - ``CONFIG_ESP_HOSTED_DFLT_TASK_STACK``: Stack size for esp-hosted SPI communication and data processing tasks
 - ``CONFIG_ESP_HOSTED_RPC_TASK_STACK_SIZE``: Stack size for esp-hosted RPC listener/handler tasks
-- ``DCONFIG_ESP_HOSTED_SPI_MODE``: SPI mode selection. This example uses mode 2 (CPOL=1, CPHA=0), must match ESP32 firmware.
-- ``DCONFIG_SLAVE_IDF_TARGET_ESP32``： Specify the slave chip type as ESP32. For other models like ESP32-C3, change to the corresponding macro definition DCONFIG_SLAVE_IDF_TARGET_ESP32C3.
+- ``CONFIG_ESP_HOSTED_SPI_MODE``: SPI mode selection. This example uses mode 2 (CPOL=1, CPHA=0), must match ESP32 firmware.
+- ``CONFIG_SLAVE_IDF_TARGET_ESP32``: Specify the slave chip type as ESP32. For other models like ESP32-C3, change to the corresponding macro definition CONFIG_SLAVE_IDF_TARGET_ESP32C3.
 
 See ``CMakeLists.txt`` for details.
 

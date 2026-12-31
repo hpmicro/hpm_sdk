@@ -403,6 +403,34 @@ HPM6E00EVK为HPM6E00系列MCU的评估板，提供了一系列接口，包括ADC
      * - PLB.Filter_OUT
        - J4[11]
 
+- PLB CS/READY WAIT引脚
+
+  该组引脚供PLB CS/READY WAIT例程使用，复用在电机控制接口J4上。
+
+  .. list-table::
+     :header-rows: 1
+
+     * - 功能
+       - 信号
+       - 引脚
+       - 位置
+       - TRGMUX
+     * - PLB.CS_IN
+       - PWM.WH / PWM1.P4
+       - PE12
+       - J4[11]
+       - HPM_TRGM0_INPUT_SRC_TRGM0_P12
+     * - PLB.READY_IN
+       - PWM.VH / PWM1.P2
+       - PE10
+       - J4[9]
+       - HPM_TRGM0_INPUT_SRC_TRGM0_P10
+     * - PLB.WAIT_OUT
+       - PWM.UH / PWM1.P0
+       - PE08
+       - J4[7]
+       - HPM_TRGM0_OUTPUT_SRC_TRGM0_P08
+
 - Tamper 接口
 
   .. list-table::
@@ -523,6 +551,20 @@ HPM6E00EVK为HPM6E00系列MCU的评估板，提供了一系列接口，包括ADC
      * - ENET0.EVTI1
        - PE07
        - J4[26]
+
+- TSW PPS引脚:
+
+  ``BOARD_TSW_PPS_IDX`` 为 0，对应 TSW0.EVTO0。该脚与按键 KEYB 复用。
+
+  .. list-table::
+     :header-rows: 1
+
+     * - 功能
+       - 引脚
+       - 位置
+     * - TSW0.EVTO0
+       - PB25
+       - KEYB
 
 - ECAT
 

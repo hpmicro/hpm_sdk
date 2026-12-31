@@ -15,6 +15,8 @@ Overview
 
     - Supports requesting a channel from a specified DMA instance.
 
+    - Supports reserving channels for later acquisition through a specified-channel resource request.
+
   - Unified channel configuration interface
 
     - Encapsulates DMA channel configuration (source/destination address, transfer width, burst size, work mode, etc.) through the ``dma_mgr_chn_conf_t`` structure, providing a one-time setup API ``dma_mgr_setup_channel``.
@@ -172,13 +174,66 @@ Request DMA Resource
 
     - ``status_invalid_argument``: The ``resource`` parameter is NULL.
 
-    - ``status_dma_mgr_no_resource``: All DMA channels are already occupied.
+    - ``status_dma_mgr_no_resource``: All DMA channels are already allocated or reserved.
 
 - If you need to request a DMA channel from a **specified** DMA instance (e.g., HPM_HDMA or HPM_XDMA), use:
 
     .. code-block:: c
 
        hpm_stat_t dma_mgr_request_specified_resource(dma_resource_t *resource, DMA_Type *base);
+
+- To keep automatic resource requests from taking a particular channel, reserve it after ``dma_mgr_init`` and before other components request DMA resources:
+
+    .. code-block:: c
+
+       hpm_stat_t dma_mgr_reserve_specified_resource(DMA_Type *base, uint32_t channel);
+
+  - Both ``dma_mgr_request_resource`` and ``dma_mgr_request_specified_resource`` skip reserved channels. Reservation does not allocate a ``dma_resource_t``; use the specified-channel request API below to acquire the resource.
+
+  - Returns ``status_invalid_argument`` if ``base`` is not managed by DMA Manager or ``channel`` is out of range. Returns ``status_dma_mgr_no_resource`` if the channel is already allocated or reserved.
+
+- To request a **specific channel** from a specified DMA instance, use:
+
+    .. code-block:: c
+
+       hpm_stat_t dma_mgr_request_specified_resource_with_channel(dma_resource_t *resource, DMA_Type *base, uint32_t channel);
+
+  - Returns ``status_invalid_argument`` if ``resource`` is NULL, ``base`` is not managed by DMA Manager, or ``channel`` is out of range. Returns ``status_dma_mgr_no_resource`` if the channel is already allocated. Both reserved and unreserved channels can be acquired through this API.
+
+  - The returned ``dma_resource_t`` can be used with the normal DMA Manager configuration, callback, and transfer APIs. If the channel was reserved before acquisition, releasing it with ``dma_mgr_release_resource`` preserves the reservation, so automatic requests continue to skip the channel.
+
+- To cancel a reservation and allow automatic requests to use the channel again, use:
+
+    .. code-block:: c
+
+       hpm_stat_t dma_mgr_cancel_reserve_specified_resource(DMA_Type *base, uint32_t channel);
+
+  - Only the reservation is cleared. An allocated resource and its transfer are unaffected; the channel becomes available for automatic allocation after ``dma_mgr_release_resource`` releases it.
+
+  - Returns ``status_success`` if the reservation is cleared or the channel was not reserved. Returns ``status_invalid_argument`` if ``base`` is not managed by DMA Manager or ``channel`` is out of range. A reservation lasts until explicitly canceled or the system is reset.
+
+- Example: reserve channel 3 from ``HPM_HDMA``, acquire it as a DMA Manager resource, then release it and cancel the reservation.
+
+    .. code-block:: c
+
+       dma_resource_t resource;
+       hpm_stat_t status;
+
+       dma_mgr_init();
+       status = dma_mgr_reserve_specified_resource(HPM_HDMA, 3);
+       if (status != status_success) {
+           return;
+       }
+       status = dma_mgr_request_specified_resource_with_channel(&resource, HPM_HDMA, 3);
+       if (status != status_success) {
+           dma_mgr_cancel_reserve_specified_resource(HPM_HDMA, 3);
+           return;
+       }
+       /* Configure and use resource; finish the transfer before releasing it. */
+       status = dma_mgr_release_resource(&resource);
+       if (status == status_success) {
+           status = dma_mgr_cancel_reserve_specified_resource(HPM_HDMA, 3);
+       }
 
 - **Example**: Request a DMA channel.
 

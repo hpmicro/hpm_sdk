@@ -10,15 +10,15 @@
 #define HPM_GWC_H
 
 typedef struct {
-    __RW uint32_t GLB_CTRL;                    /* 0x0: control reg */
-    __RW uint32_t IRQ_MASK;                    /* 0x4: interrupt enable */
-    __RW uint32_t IRQ_STS;                     /* 0x8: interrupt status */
-    __R  uint8_t  RESERVED0[4];                /* 0xC - 0xF: Reserved */
+    HPM_REG_RW uint32_t GLB_CTRL;                    /* 0x0: control reg */
+    HPM_REG_RW uint32_t IRQ_MASK;                    /* 0x4: interrupt enable */
+    HPM_REG_RW uint32_t IRQ_STS;                     /* 0x8: interrupt status */
+    HPM_REG_RO uint8_t  RESERVED0[4];                /* 0xC - 0xF: Reserved */
     struct {
-        __RW uint32_t CFG0;                    /* 0x10: config reg 0 */
-        __RW uint32_t CFG1;                    /* 0x14: config reg 1 */
-        __RW uint32_t REFCRC;                  /* 0x18: reference CRC */
-        __RW uint32_t CALCRC;                  /* 0x1C: calculated CRC */
+        HPM_REG_RW uint32_t CFG0;                    /* 0x10: config reg 0 */
+        HPM_REG_RW uint32_t CFG1;                    /* 0x14: config reg 1 */
+        HPM_REG_RW uint32_t REFCRC;                  /* 0x18: reference CRC */
+        HPM_REG_RW uint32_t CALCRC;                  /* 0x1C: calculated CRC */
     } CHANNEL[16];
 } GWC_Type;
 

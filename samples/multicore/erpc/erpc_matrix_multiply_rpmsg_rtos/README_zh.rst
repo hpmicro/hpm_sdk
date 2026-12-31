@@ -79,7 +79,7 @@ erpc_matrix_multiply.erpc:
 执行结果
 ------------
 
-- 以HPM6750EVKMINI为例，当示例正常运行的时候，串口终端会打印如下信息:
+- 当示例正常运行的时候，串口终端会打印如下信息:
 
 
 .. code-block:: console

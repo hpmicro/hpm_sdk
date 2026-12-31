@@ -10,13 +10,13 @@
 #define HPM_RNG_H
 
 typedef struct {
-    __RW uint32_t CMD;                         /* 0x0: Command Register */
-    __RW uint32_t CTRL;                        /* 0x4: Control Register */
-    __R  uint32_t STA;                         /* 0x8: Status Register */
-    __R  uint32_t ERR;                         /* 0xC: Error Registers */
-    __R  uint32_t FO2B;                        /* 0x10: FIFO out to bus/cpu */
-    __R  uint8_t  RESERVED0[12];               /* 0x14 - 0x1F: Reserved */
-    __R  uint32_t R2SK[8];                     /* 0x20 - 0x3C: FIFO out to SDP as AES engine key */
+    HPM_REG_RW uint32_t CMD;                         /* 0x0: Command Register */
+    HPM_REG_RW uint32_t CTRL;                        /* 0x4: Control Register */
+    HPM_REG_RO uint32_t STA;                         /* 0x8: Status Register */
+    HPM_REG_RO uint32_t ERR;                         /* 0xC: Error Registers */
+    HPM_REG_RO uint32_t FO2B;                        /* 0x10: FIFO out to bus/cpu */
+    HPM_REG_RO uint8_t  RESERVED0[12];               /* 0x14 - 0x1F: Reserved */
+    HPM_REG_RO uint32_t R2SK[8];                     /* 0x20 - 0x3C: FIFO out to SDP as AES engine key */
 } RNG_Type;
 
 

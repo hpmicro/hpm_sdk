@@ -6,7 +6,7 @@ GPTMR output compare
 Overview
 --------
 
-The example shows comparison functions,When the CMP value matches CNT,the comparison Pin will output hig level or low level.
+The example shows comparison functions,When the CMP value matches CNT,the comparison Pin will output high level or low level.
 
 Board Setting
 -------------

@@ -22,7 +22,7 @@ When the Product Code differs or the Revision Number in eeprom.h is greater than
 
 This method can solve the problem of checksum failure caused by EEPROM being empty during initial use, it will initialize EEPROM. During program upgrades, if the Revision Number in the eeprom.h included in the new program code is greater than the Revision Number of the currently stored EEPROM data, the EEPROM will be initialized with the eeprom.h, eliminating the need to update the EEPROM through master station tools such as TwinCAT.
 
-hpm_apps repo：
+hpm_apps repo:
   github: https://github.com/hpmicro/hpm_apps
   gitee: https://gitee.com/hpmicro/hpm_apps
 
@@ -124,16 +124,16 @@ Due to licensing issues, HPMSDK does not provide EtherCAT slave protocol stack c
     .. image:: doc/twincat_foe_download_2.png
        :alt:
 
-    edit file name and password， file name： **app** ; pass word： **87654321** .
+    edit file name and password, file name: **app** ; pass word: **87654321** .
 
     .. image:: doc/twincat_foe_download_3.png
        :alt:
 
     waiting for completion of writing
 
-    4. Enter Bootstrap mode，uploade file
+    4. Enter Bootstrap mode, upload file
 
-    click 'Uplaod'
+    click 'Upload'
 
     .. image:: doc/twincat_foe_read_1.png
        :alt:
@@ -143,7 +143,7 @@ Due to licensing issues, HPMSDK does not provide EtherCAT slave protocol stack c
     .. image:: doc/twincat_foe_read_2.png
        :alt:
 
-    edit file name and password， file name： **app** ; pass word： **87654321** .
+    edit file name and password, file name: **app** ; pass word: **87654321** .
 
     .. image:: doc/twincat_foe_download_3.png
        :alt:
@@ -155,7 +155,7 @@ Due to licensing issues, HPMSDK does not provide EtherCAT slave protocol stack c
 6. Running the example
 ----------------------
 
-After the project is running correctly：
+After the project is running correctly:
 
 When EEPROM data needs to be initialized, the log is as follows:
 

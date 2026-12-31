@@ -10,40 +10,40 @@
 #define HPM_PDMA_H
 
 typedef struct {
-    __RW uint32_t CTRL;                        /* 0x0: Control Register */
-    __RW uint32_t STAT;                        /* 0x4: Status Register */
-    __RW uint32_t OUT_CTRL;                    /* 0x8: Out Layer Control Register */
-    __RW uint32_t OUT_BUF;                     /* 0xC: Output buffer address */
-    __R  uint8_t  RESERVED0[4];                /* 0x10 - 0x13: Reserved */
-    __RW uint32_t OUT_PITCH;                   /* 0x14: Outlayer Pitch Register */
-    __RW uint32_t OUT_LRC;                     /* 0x18: Output Lower Right Corner Register */
+    HPM_REG_RW uint32_t CTRL;                        /* 0x0: Control Register */
+    HPM_REG_RW uint32_t STAT;                        /* 0x4: Status Register */
+    HPM_REG_RW uint32_t OUT_CTRL;                    /* 0x8: Out Layer Control Register */
+    HPM_REG_RW uint32_t OUT_BUF;                     /* 0xC: Output buffer address */
+    HPM_REG_RO uint8_t  RESERVED0[4];                /* 0x10 - 0x13: Reserved */
+    HPM_REG_RW uint32_t OUT_PITCH;                   /* 0x14: Outlayer Pitch Register */
+    HPM_REG_RW uint32_t OUT_LRC;                     /* 0x18: Output Lower Right Corner Register */
     struct {
-        __RW uint32_t ULC;                     /* 0x1C: Layer Upper Left Corner Register */
-        __RW uint32_t LRC;                     /* 0x20: Layer Lower Right Corner Register */
+        HPM_REG_RW uint32_t ULC;                     /* 0x1C: Layer Upper Left Corner Register */
+        HPM_REG_RW uint32_t LRC;                     /* 0x20: Layer Lower Right Corner Register */
     } OUT_PS[2];
-    __R  uint8_t  RESERVED1[4];                /* 0x2C - 0x2F: Reserved */
+    HPM_REG_RO uint8_t  RESERVED1[4];                /* 0x2C - 0x2F: Reserved */
     struct {
-        __RW uint32_t CTRL;                    /* 0x30: Layer Control Register */
-        __RW uint32_t BUF;                     /* 0x34: Layer data buffer address */
-        __R  uint8_t  RESERVED0[8];            /* 0x38 - 0x3F: Reserved */
-        __RW uint32_t PITCH;                   /* 0x40: Layer data pitch register */
-        __RW uint32_t BKGD;                    /* 0x44: Layer background color register */
-        __RW uint32_t SCALE;                   /* 0x48: Layer scale register */
-        __RW uint32_t OFFSET;                  /* 0x4C: Layer offset register */
-        __RW uint32_t CLRKEY_LOW;              /* 0x50: Layer low color key register */
-        __RW uint32_t CLRKEY_HIGH;             /* 0x54: Layer high color key register */
-        __RW uint32_t ORG;                     /* 0x58: Layer original size register */
-        __R  uint8_t  RESERVED1[4];            /* 0x5C - 0x5F: Reserved */
+        HPM_REG_RW uint32_t CTRL;                    /* 0x30: Layer Control Register */
+        HPM_REG_RW uint32_t BUF;                     /* 0x34: Layer data buffer address */
+        HPM_REG_RO uint8_t  RESERVED0[8];            /* 0x38 - 0x3F: Reserved */
+        HPM_REG_RW uint32_t PITCH;                   /* 0x40: Layer data pitch register */
+        HPM_REG_RW uint32_t BKGD;                    /* 0x44: Layer background color register */
+        HPM_REG_RW uint32_t SCALE;                   /* 0x48: Layer scale register */
+        HPM_REG_RW uint32_t OFFSET;                  /* 0x4C: Layer offset register */
+        HPM_REG_RW uint32_t CLRKEY_LOW;              /* 0x50: Layer low color key register */
+        HPM_REG_RW uint32_t CLRKEY_HIGH;             /* 0x54: Layer high color key register */
+        HPM_REG_RW uint32_t ORG;                     /* 0x58: Layer original size register */
+        HPM_REG_RO uint8_t  RESERVED1[4];            /* 0x5C - 0x5F: Reserved */
     } PS[2];
-    __R  uint8_t  RESERVED2[16];               /* 0x90 - 0x9F: Reserved */
-    __RW uint32_t YUV2RGB_COEF0;               /* 0xA0: YUV2RGB coefficients register 0 */
-    __RW uint32_t YUV2RGB_COEF1;               /* 0xA4: YUV2RGB coefficients register 1 */
-    __RW uint32_t YUV2RGB_COEF2;               /* 0xA8: YUV2RGB coefficients register 2 */
-    __RW uint32_t RGB2YUV_COEF0;               /* 0xAC: RGB2YUV coefficients register 0 */
-    __RW uint32_t RGB2YUV_COEF1;               /* 0xB0: RGB2YUV coefficients register 1 */
-    __RW uint32_t RGB2YUV_COEF2;               /* 0xB4: RGB2YUV coefficients register 2 */
-    __RW uint32_t RGB2YUV_COEF3;               /* 0xB8: RGB2YUV coefficients register 3 */
-    __RW uint32_t RGB2YUV_COEF4;               /* 0xBC: RGB2YUV coefficients register 4 */
+    HPM_REG_RO uint8_t  RESERVED2[16];               /* 0x90 - 0x9F: Reserved */
+    HPM_REG_RW uint32_t YUV2RGB_COEF0;               /* 0xA0: YUV2RGB coefficients register 0 */
+    HPM_REG_RW uint32_t YUV2RGB_COEF1;               /* 0xA4: YUV2RGB coefficients register 1 */
+    HPM_REG_RW uint32_t YUV2RGB_COEF2;               /* 0xA8: YUV2RGB coefficients register 2 */
+    HPM_REG_RW uint32_t RGB2YUV_COEF0;               /* 0xAC: RGB2YUV coefficients register 0 */
+    HPM_REG_RW uint32_t RGB2YUV_COEF1;               /* 0xB0: RGB2YUV coefficients register 1 */
+    HPM_REG_RW uint32_t RGB2YUV_COEF2;               /* 0xB4: RGB2YUV coefficients register 2 */
+    HPM_REG_RW uint32_t RGB2YUV_COEF3;               /* 0xB8: RGB2YUV coefficients register 3 */
+    HPM_REG_RW uint32_t RGB2YUV_COEF4;               /* 0xBC: RGB2YUV coefficients register 4 */
 } PDMA_Type;
 
 

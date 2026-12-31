@@ -121,8 +121,13 @@ ATTR_RAMFUNC ULONG low_power_timer_adjust(VOID)
 #else
 #ifdef HPMSOC_HAS_HPMSDK_GPTMRV2
 #include "hpm_gptmrv2_drv.h"
+#ifndef THREADX_GPTMRV2_PRESCALER
+#define THREADX_GPTMRV2_PRESCALER       (0x100UL)
+#endif
+#define THREADX_GPTMR_MAX_COUNT         (0xFFFFFFUL)
 #else
 #include "hpm_gptmr_drv.h"
+#define THREADX_GPTMR_MAX_COUNT         (0xFFFFFFFFUL)
 #endif
 #include "hpm_clock_drv.h"
 #ifdef TX_LOW_POWER
@@ -145,6 +150,9 @@ ATTR_RAMFUNC ULONG low_power_timer_adjust(VOID)
 #endif
 /* Store the count number of lowpower timer during one system timer tick period */
 volatile uint32_t lowpower_timer_count_per_tick;
+
+/* Leave one tick of margin below the hardware counter limit. */
+static uint32_t lowpower_timer_max_ticks;
 
 /* Store the expected number of ticks */
 volatile uint32_t expect_ticks;
@@ -181,6 +189,10 @@ void tx_cpu_ts_setup(void)
     clock_add_to_group(THREADX_TIMER_CLOCK, 0);
     gptmr_channel_get_default_config(THREADX_TIMER_RESOURCE, &config);
     gptmr_freq = clock_get_frequency(THREADX_TIMER_CLOCK);
+#ifdef HPMSOC_HAS_HPMSDK_GPTMRV2
+    config.prescaler = THREADX_GPTMRV2_PRESCALER;
+    gptmr_freq /= config.prescaler;
+#endif
     config.reload = gptmr_freq / TX_TIMER_TICKS_PER_SECOND;
     gptmr_channel_config(THREADX_TIMER_RESOURCE, THREADX_TIMER_CH, &config, false);
     gptmr_start_counter(THREADX_TIMER_RESOURCE, THREADX_TIMER_CH);
@@ -189,6 +201,7 @@ void tx_cpu_ts_setup(void)
     intc_m_enable_irq_with_priority(THREADX_TIMER_IRQ, 2);
 #ifdef TX_LOW_POWER
     lowpower_timer_count_per_tick = gptmr_freq / TX_TIMER_TICKS_PER_SECOND;
+    lowpower_timer_max_ticks = THREADX_GPTMR_MAX_COUNT / lowpower_timer_count_per_tick - 1;
     /* Only shut down CPU clock, enter cpu WAIT mode */
     sysctl_set_cpu0_lp_mode(HPM_SYSCTL, cpu_lp_mode_gate_cpu_clock);
 #endif
@@ -197,14 +210,18 @@ void tx_cpu_ts_setup(void)
 ATTR_RAMFUNC VOID low_power_timer_config(ULONG ticks)
 {
     uint32_t reload_value;
-    /* Sleep for (ticks -1) period, because the system tick source will resume after wakeup */
-    reload_value = (ticks) * lowpower_timer_count_per_tick;
+    /* Limit ticks before multiplication so the reload fits the hardware counter. */
+    if (ticks > lowpower_timer_max_ticks) {
+        ticks = lowpower_timer_max_ticks;
+    }
+    expect_ticks = ticks;
+    if (expect_ticks == 0) {
+        return;
+    }
+    reload_value = ticks * lowpower_timer_count_per_tick;
     if( reload_value > portMISSED_GPTMR_COUNT) {
         reload_value -= portMISSED_GPTMR_COUNT;
     }
-    expect_ticks = ticks;
-    if (expect_ticks == 0)
-        return;
     /* Stop the system timer, we use lowpower timer during the sleep time */
     gptmr_stop_counter(THREADX_TIMER_RESOURCE, THREADX_TIMER_CH);
     

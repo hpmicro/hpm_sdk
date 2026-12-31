@@ -11,8 +11,8 @@
 
 typedef struct {
     struct {
-        __RW uint32_t FUNC_CTL;                /* 0x0: ALT SELECT */
-        __RW uint32_t PAD_CTL;                 /* 0x4: PAD SETTINGS */
+        HPM_REG_RW uint32_t FUNC_CTL;                /* 0x0: ALT SELECT */
+        HPM_REG_RW uint32_t PAD_CTL;                 /* 0x4: PAD SETTINGS */
     } PAD[424];
 } IOC_Type;
 

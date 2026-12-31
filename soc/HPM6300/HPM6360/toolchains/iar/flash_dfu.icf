@@ -40,7 +40,7 @@ define region FLASH = mem:[from 0x80000000 + DFU_BOOTLOADER_RESERVED_LENGTH size
 define region ILM = mem:[from 0x00000000 size 128k];        /* ILM */
 define region DLM = mem:[from 0x00080000 size 128k];        /* DLM */
 define region NONCACHEABLE_RAM = mem:[from 0x01080000 size __noncacheable_size__];    /* AXI SRAM */
-define region AXI_SRAM = mem:[from 0x01100000 - __noncacheable_size__ size 512k - __noncacheable_size__];
+define region AXI_SRAM = mem:[from 0x01080000 + __noncacheable_size__ size 512k - __noncacheable_size__];
 define region AHB_SRAM = mem:[from 0xF0300000 size 32k];
 
 /* Blocks */

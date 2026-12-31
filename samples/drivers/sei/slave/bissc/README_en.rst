@@ -1,76 +1,153 @@
 .. _sei_slave_simulate_bissc_encoder:
 
-SEI Slave: Simulate BISSC Encoder
-==================================================================
+SEI Slave: Simulate BiSS-C Encoder
+==================================
 
 Overview
-----------
+--------
 
-This demo shows SEI interface simulate BISSC encoder and generate position data, then print related information by uart console.
+This sample simulates a BiSS-C encoder and implements the slave control
+channel. It supports addressed and broadcast commands, single and sequential
+register accesses, CRC checking, invalid-register rejection, and the mandatory
+14 consecutive zero CDM cycles before returning to idle.
 
-configuration
---------------
+``BISSC_CONTROL_CDM_DATA_IDX`` selects the 32-bit circular DATA register that
+receives CDM, and ``BISSC_CONTROL_CDS_DATA_IDX`` selects the register that
+transmits CDS. The sample maps them to ``SEI_DAT_6`` and ``SEI_DAT_7`` by
+default; users can change both macros according to DATA register availability.
 
-- Two development boards are required, one as the master and one as the slave.
+Slave Register Memory
+---------------------
 
-- Master sample path is "samples/drivers/sei/master/bissc", slave is this example.
+The sample allocates a RAM shadow for the 7-bit slave register address space
+``0x00..0x7f`` and configures the implemented, readable, and writable
+attributes in the application. Its register map provides:
 
-- Master's SEI_CLK pins should bridging master side，and slave's SEI_CLK pins should bridging slave side.
+- Writable registers at ``0x00..0x3f``, except ``0x20``.
+- Profile ID ``0x1234`` at ``0x42..0x43``, read-only and big-endian.
+- Serial number ``0x01020304`` at ``0x44..0x47``, read-only and big-endian.
+- Device and manufacturer identification at ``0x78..0x7f``, read-only.
 
-- Connect master's SEI pins DATA_P/DATA_N to slave's SEI pins DATA_P/DATA_N.
+The remaining addresses (``0x40..0x41`` and ``0x48..0x77``) are unimplemented.
+Writable registers start at zero. Device ID at ``0x78..0x7d`` contains
+``10 20 30 40 50 60``; manufacturer ID at ``0x7e..0x7f`` contains ``01 a5``.
+Writes update RAM. Restarting the sample restores these initial values.
 
-- Connect master's SEI pins CLKO_P/CLKO_N to slave's SEI pins CLKI_P/CLKI_N.
+Address ``0x20`` is deliberately not implemented to test the rejection
+response. An invalid first access inverts the returned W bit. An invalid later
+sequential address returns CDS stop as one after the current byte, without
+accessing the next address. The valid current byte still counts as completed.
+An invalid header CRC, unmatched ID, missing data start, or rejected first
+address prevents further register accesses until 14 zero CDM bits restore framing.
 
-- Connect master's GND to slave's GND.
+Configuration
+-------------
 
-Running the example
--------------------
+- Use two development boards, one master and one slave.
+- Run ``samples/drivers/sei/master/bissc`` on the master board.
+- Connect DATA_P/DATA_N, CLKO_P/CLKO_N to CLKI_P/CLKI_N, and GND.
 
-- When the example runs successfully, the console shows the following log. ST's value increasing by 1 each sample, sample interval is 200ms.
+Use the board's SEI pin and transceiver configuration. ``BISSC_SLAVE_ID``
+defaults to zero, matching the companion master's register requests.
 
+Frame Service and Recovery
+--------------------------
+
+The sample transmits a 12-bit multi-turn value, a 12-bit single-turn value,
+two status bits, and a 6-bit CRC. LATCH0 updates the simulated position.
+LATCH1 calls ``bissc_slave_service_frame()`` after the timeout instruction to
+parse this frame's CDM and prepare the next frame's CDS. The command callback
+records events and the main loop prints them. A position snapshot is published
+every 200 frames, approximately every 200 ms with the companion master's
+default 1 ms frame period.
+
+Command notifications and position snapshots each use a shared buffer.
+Shared state and payloads are declared ``volatile``. The ISR checks for an empty
+slot, writes the payload, then sets ready. The main loop observes ready, copies
+the complete payload into local variables, then clears ready to release the slot.
+This sample uses one core with a SEI ISR and main loop. An occupied slot retains its pending
+notification and skips publication of a new one while protocol processing and
+position updates continue. Console notifications serve demonstration and
+diagnostics. Applications recording every command can use an event queue.
+
+Watchdog and transfer errors use ``volatile bool`` flags. The SEI ISR sets the
+flag, and the main loop clears an observed flag before printing diagnostics.
+Repeated errors while a flag is set may share one notification.
+
+On a watchdog or transfer error, the sample resets SEI and control parsing
+while preserving register RAM. A sequence of 14 zero CDM bits restores the
+control frame boundary.
+
+Running the Sample
+------------------
+
+Start this sample before the master. Use 115200 baud for the console.
+Position data continues while control communication is active.
+Addressed and broadcast commands are reported by the
+console.
+
+Command Notifications
+^^^^^^^^^^^^^^^^^^^^^
+
+Pressing ``1`` and ``2`` on the master produces these notifications respectively.
 
 .. code-block:: console
 
-   ----------------------------------------------------------------------
-   $$\   $$\ $$$$$$$\  $$\      $$\ $$\
-   $$ |  $$ |$$  __$$\ $$$\    $$$ |\__|
-   $$ |  $$ |$$ |  $$ |$$$$\  $$$$ |$$\  $$$$$$$\  $$$$$$\   $$$$$$\
-   $$$$$$$$ |$$$$$$$  |$$\$$\$$ $$ |$$ |$$  _____|$$  __$$\ $$  __$$\
-   $$  __$$ |$$  ____/ $$ \$$$  $$ |$$ |$$ /      $$ |  \__|$$ /  $$ |
-   $$ |  $$ |$$ |      $$ |\$  /$$ |$$ |$$ |      $$ |      $$ |  $$ |
-   $$ |  $$ |$$ |      $$ | \_/ $$ |$$ |\$$$$$$$\ $$ |      \$$$$$$  |
-   \__|  \__|\__|      \__|     \__|\__| \_______|\__|       \______/
-   ----------------------------------------------------------------------
-   SEI slave BiSS_C sample
-   Started sei engine!
-   MT:0xa5a, ST:0xfa5, EW:0x3, CRC:0x19, sample_tm1:198765386, sample_tm2:0, sample_interval:993826 us
-   MT:0xa5a, ST:0xfa6, EW:0x3, CRC:0xd, sample_tm1:238766086, sample_tm2:198765386, sample_interval:200003 us
-   MT:0xa5a, ST:0xfa7, EW:0x3, CRC:0x1, sample_tm1:278766786, sample_tm2:238766086, sample_interval:200003 us
-   MT:0xa5a, ST:0xfa8, EW:0x3, CRC:0x6, sample_tm1:318767486, sample_tm2:278766786, sample_interval:200003 us
-   MT:0xa5a, ST:0xfa9, EW:0x3, CRC:0xa, sample_tm1:358768187, sample_tm2:318767486, sample_interval:200003 us
-   MT:0xa5a, ST:0xfaa, EW:0x3, CRC:0x1e, sample_tm1:398768887, sample_tm2:358768187, sample_interval:200003 us
-   MT:0xa5a, ST:0xfab, EW:0x3, CRC:0x12, sample_tm1:438769588, sample_tm2:398768887, sample_interval:200003 us
-   MT:0xa5a, ST:0xfac, EW:0x3, CRC:0x36, sample_tm1:478770288, sample_tm2:438769588, sample_interval:200003 us
-   MT:0xa5a, ST:0xfad, EW:0x3, CRC:0x3a, sample_tm1:518770989, sample_tm2:478770288, sample_interval:200003 us
-   MT:0xa5a, ST:0xfae, EW:0x3, CRC:0x2e, sample_tm1:558771690, sample_tm2:518770989, sample_interval:200003 us
-   MT:0xa5a, ST:0xfaf, EW:0x3, CRC:0x22, sample_tm1:598772391, sample_tm2:558771690, sample_interval:200003 us
-   MT:0xa5a, ST:0xfb0, EW:0x3, CRC:0x20, sample_tm1:638773091, sample_tm2:598772391, sample_interval:200003 us
-   MT:0xa5a, ST:0xfb1, EW:0x3, CRC:0x2c, sample_tm1:678773792, sample_tm2:638773091, sample_interval:200003 us
-   MT:0xa5a, ST:0xfb2, EW:0x3, CRC:0x38, sample_tm1:718774493, sample_tm2:678773792, sample_interval:200003 us
-   MT:0xa5a, ST:0xfb3, EW:0x3, CRC:0x34, sample_tm1:758775195, sample_tm2:718774493, sample_interval:200003 us
-   MT:0xa5a, ST:0xfb4, EW:0x3, CRC:0x10, sample_tm1:798775896, sample_tm2:758775195, sample_interval:200003 us
-   MT:0xa5a, ST:0xfb5, EW:0x3, CRC:0x1c, sample_tm1:838776597, sample_tm2:798775896, sample_interval:200003 us
-   MT:0xa5a, ST:0xfb6, EW:0x3, CRC:0x8, sample_tm1:878777299, sample_tm2:838776597, sample_interval:200003 us
-   MT:0xa5a, ST:0xfb7, EW:0x3, CRC:0x4, sample_tm1:918778001, sample_tm2:878777299, sample_interval:200003 us
-   MT:0xa5a, ST:0xfb8, EW:0x3, CRC:0x3, sample_tm1:958778702, sample_tm2:918778001, sample_interval:200003 us
-   MT:0xa5a, ST:0xfb9, EW:0x3, CRC:0xf, sample_tm1:998779403, sample_tm2:958778702, sample_interval:200003 us
-   MT:0xa5a, ST:0xfba, EW:0x3, CRC:0x1b, sample_tm1:1038780104, sample_tm2:998779403, sample_interval:200003 us
-   MT:0xa5a, ST:0xfbb, EW:0x3, CRC:0x17, sample_tm1:1078780806, sample_tm2:1038780104, sample_interval:200003 us
-   MT:0xa5a, ST:0xfbc, EW:0x3, CRC:0x33, sample_tm1:1118781507, sample_tm2:1078780806, sample_interval:200003 us
-   MT:0xa5a, ST:0xfbd, EW:0x3, CRC:0x3f, sample_tm1:1158782209, sample_tm2:1118781507, sample_interval:200003 us
-   MT:0xa5a, ST:0xfbe, EW:0x3, CRC:0x2b, sample_tm1:1198782910, sample_tm2:1158782209, sample_interval:200003 us
-   MT:0xa5a, ST:0xfbf, EW:0x3, CRC:0x27, sample_tm1:1238783612, sample_tm2:1198782910, sample_interval:200003 us
-   MT:0xa5a, ST:0xfc0, EW:0x3, CRC:0x3b, sample_tm1:1278784313, sample_tm2:1238783612, sample_interval:200003 us
-   MT:0xa5a, ST:0xfc1, EW:0x3, CRC:0x37, sample_tm1:1318785015, sample_tm2:1278784313, sample_interval:200003 us
+   Control command:0, broadcast:0
+   Control command:1, broadcast:1
 
+Key ``1`` selects Addressed CMD=00; key ``2`` selects Broadcast CMD=01.
+The sample uses commands to demonstrate callbacks. Process Data transmission
+continues after notification. The application implements device actions
+according to command semantics.
 
+Register Access
+^^^^^^^^^^^^^^^
+
+For master keys ``3`` through ``9``, the slave handles register accesses in
+the SEI ISR and returns data or access acknowledgment through CDS. Compare
+the corresponding results and data on the master console. The slave console
+continues to report periodic position data, command notifications, and errors.
+
+.. list-table:: Register test modes
+   :header-rows: 1
+   :widths: 10 45 45
+
+   * - Master input
+     - Slave action
+     - Expected master result
+   * - ``3``
+     - Read Profile ID and serial number from ``0x42..0x47``
+     - result=0, completed=6/6, data ``12 34 01 02 03 04``
+   * - ``4``
+     - Validate write data and CRC, then store the value at RAM address ``0x10``
+     - result=0, completed=1/1; the first write value is ``5a``
+   * - ``5``
+     - Read device and manufacturer identification from ``0x78..0x7f``
+     - result=0, completed=8/8, data ``10 20 30 40 50 60 01 a5``
+   * - ``6``
+     - Validate each byte and write the three incrementing values to RAM addresses ``0x10..0x12``
+     - result=0, completed=3/3; initially ``11 22 33``, then ``12 23 34``
+   * - ``7``
+     - Read the current contents of RAM addresses ``0x10..0x12``
+     - After ``6``, result=0, completed=3/3, reading back the most recent write
+   * - ``8``
+     - Reject unimplemented first address ``0x20``, returning RW=11 for the read
+     - result=7, completed=0/1, failed address=0x20
+   * - ``9``
+     - Return data and CRC for ``0x1f``, then P=1 to reject next address ``0x20``
+     - result=8, completed=1/2, failed address=0x20; default read data ``00``
+
+These initial values assume the slave's default RAM configuration after
+restart. The first ``4`` after master restart writes ``5a``; subsequent uses
+increment the value. To check that write separately, enter ``7`` after the
+first ``4`` and before ``6``, expecting ``5a 00 00``. Keep the slave running
+after ``6`` and use ``7`` to verify the sequential write. Each use of ``6``
+increments all three write bytes by one. The master's common read-request
+function clears its receive buffer before submission. Each validated read byte
+updates the buffer, and the first ``completed_count`` bytes are valid for the
+current request.
+
+The RAM backend immediately returns CDS start. For EEPROM, load the RAM shadow
+in the application and persist changes outside interrupts. The sample uses
+fixed ID 0, normal frames, and command callbacks.

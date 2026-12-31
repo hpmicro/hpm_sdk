@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 HPMicro
+ * Copyright (c) 2025,2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -384,9 +384,57 @@ static hpm_stat_t e2p_device_i2c_page_write(hpm_eeprom_device_t *device, uint32_
             }
         }
     }
-    return status;
+return status;
+
 }
 
+#if E2P_NO_WRITE_IF_VALUE_MATCHES_EN
+/**
+ * @brief Compare existing eeprom data with new data to determine whether a
+ *        write is necessary.
+ *
+ * Reads the eeprom content at [data_addr, data_addr + len) in chunks of
+ * ``config->page_size`` bytes (matches the eeprom's natural page boundary,
+ * so a single read call covers at most one page) and compares with `data`.
+ * Sets `*changed = true` if any byte in the range already differs from
+ * `data` (i.e. a write is necessary). Sets `*changed = false` only if the
+ * entire range matches.
+ *
+ * On read failure, conservatively leaves `*changed = true` so the caller
+ * still proceeds with the write and surfaces the real error.
+ *
+ * @param [in]  device   Pointer to eeprom device structure
+ * @param [in]  data_addr Data address to inspect
+ * @param [in]  len       Number of bytes to compare
+ * @param [in]  data      Pointer to the candidate write data
+ * @param [out] changed   true if existing data differs from `data`
+ */
+static void e2p_device_i2c_check_changed(hpm_eeprom_device_t *device, uint32_t data_addr, uint32_t len, const uint8_t *data, bool *changed)
+{
+    e2p_device_i2c_attribute_t *config = (e2p_device_i2c_attribute_t *)device->config;
+    uint32_t chunk_size = config->page_size;
+    /* Sized for the largest page_size in supported_e2p_i2c_device_list[] (512). */
+    uint8_t cmp_buf[512];
+    uint32_t remaining = len;
+    uint32_t cur_addr = data_addr;
+    const uint8_t *cur_data = data;
+    *changed = true;
+
+    while (remaining > 0) {
+        uint32_t chunk = (remaining < chunk_size) ? remaining : chunk_size;
+        if (e2p_device_i2c_read(device, cur_addr, chunk, cmp_buf) != status_success) {
+            return;
+        }
+        if (memcmp(cmp_buf, cur_data, chunk) != 0) {
+            return;
+        }
+        remaining -= chunk;
+        cur_addr += chunk;
+        cur_data += chunk;
+    }
+    *changed = false;
+}
+#endif
 /**
  * @brief Write data to eeprom i2c device
  * @param [in] device Pointer to eeprom device structure
@@ -409,6 +457,17 @@ hpm_stat_t e2p_device_i2c_write(hpm_eeprom_device_t *device, uint32_t data_addr,
     if ((max_addr == 0) || (len == 0) || (data_addr > max_addr) || (len > (max_addr - data_addr + 1))) {
         return status_invalid_argument;
     }
+
+#if E2P_NO_WRITE_IF_VALUE_MATCHES_EN
+    /* no-write-on-value-match (default on): skip the write if existing data already matches */
+    {
+        bool changed;
+        e2p_device_i2c_check_changed(device, data_addr, len, data, &changed);
+        if (!changed) {
+            return status_success;
+        }
+    }
+#endif
 
     /* if no borrow_bits，means only one page, so no need to consider address change and can write directly. */
     if (config->borrow_bits == 0) {

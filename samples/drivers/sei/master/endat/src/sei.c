@@ -26,6 +26,10 @@ static void encoder_disconnect_timer_config(uint32_t time_ms)
     clock_add_to_group(BOARD_GPTMR_CLK_NAME, 0);
     gptmr_channel_get_default_config(BOARD_GPTMR, &config);
     gptmr_freq = clock_get_frequency(BOARD_GPTMR_CLK_NAME);
+#ifdef HPMSOC_HAS_HPMSDK_GPTMRV2
+    config.prescaler = 1000;
+    gptmr_freq = gptmr_freq / config.prescaler;
+#endif
     config.reload = gptmr_freq / 1000 * time_ms;
     gptmr_channel_config(BOARD_GPTMR, BOARD_GPTMR_CHANNEL, &config, false);
     gptmr_start_counter(BOARD_GPTMR, BOARD_GPTMR_CHANNEL);

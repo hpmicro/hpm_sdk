@@ -253,6 +253,7 @@
 #define HPM_TRGM0_OUTPUT_SRC_OPA3_TRIGGER_5                (0x80UL)  /*  */
 #define HPM_TRGM0_OUTPUT_SRC_OPA3_TRIGGER_6                (0x81UL)  /*  */
 #define HPM_TRGM0_OUTPUT_SRC_OPA3_TRIGGER_7                (0x82UL)  /*  */
+#define HPM_TRGM0_OUTPUT_SRC_DHC0_TRIGGER                  (0x83UL)  /*  */
 
 /* trgm0_filter mux definitions */
 #define HPM_TRGM0_FILTER_SRC_PWM0_IN0                      (0x0UL)   /* PWM0 capture in0 */

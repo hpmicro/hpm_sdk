@@ -407,14 +407,14 @@ hpm_stat_t hpm_adc_v2_set_preempt_config(adc_v2_handle_t handle, adc_v2_pmt_conf
     return status_invalid_argument;
 }
 
-void hpm_adc_v2_set_seq_stop_pos(adc_v2_handle_t handle, uint16_t stop_pos)
+void hpm_adc_v2_set_seq_stop_pos(adc_v2_handle_t handle, uint32_t stop_pos)
 {
     adc_v2_ip_t ip;
 
     ip = hpm_adc_v2_get_ip_type(handle);
     if (ip == adc_v2_ip_adc12) {
 #if HPM_ADC_V2_HAS_ADC12
-        adc12_set_seq_stop_pos((ADC12_Type *) handle.base, stop_pos);
+        adc12_set_seq_stop_pos((ADC12_Type *) handle.base, (uint16_t)stop_pos);
 #endif
     } else if (ip == adc_v2_ip_adc16) {
 #if HPM_ADC_V2_HAS_ADC16
@@ -466,9 +466,14 @@ hpm_stat_t hpm_adc_v2_init_seq_dma(adc_v2_handle_t handle, adc_v2_dma_config_t *
         adc16_dma_config_t hw_cfg;
         hw_cfg.start_addr = config->start_addr;
 #if HPM_ADC_V2_HAS_DMA_SEQ16BIT
-        hw_cfg.buff_len_in_2bytes = config->buff_len_in_2bytes;
-#endif
+        if (hpm_adc_v2_is_seq_dma_16bit_enabled(handle)) {
+            hw_cfg.buff_len_in_2bytes = config->buff_len_in_2bytes;
+        } else {
+            hw_cfg.buff_len_in_4bytes = config->buff_len_in_4bytes;
+        }
+#else
         hw_cfg.buff_len_in_4bytes = config->buff_len_in_4bytes;
+#endif
         hw_cfg.stop_pos = config->stop_pos;
         hw_cfg.stop_en = config->stop_en;
         return adc16_init_seq_dma((ADC16_Type *) handle.base, &hw_cfg);
@@ -852,6 +857,163 @@ void hpm_adc_v2_enable_motor_mode(adc_v2_handle_t handle)
     adc16_enable_motor((ADC16_Type *) handle.base);
 }
 #endif
+
+hpm_stat_t hpm_adc_v2_calc_clock_divider(adc_v2_handle_t handle, uint32_t input_hz, uint32_t target_conv_hz, uint32_t *div)
+{
+    adc_v2_ip_t ip;
+
+    ip = hpm_adc_v2_get_ip_type(handle);
+    if (ip == adc_v2_ip_adc12) {
+#if HPM_ADC_V2_HAS_ADC12
+        return adc12_calc_clock_divider(input_hz, target_conv_hz, div);
+#else
+        (void) input_hz;
+        (void) target_conv_hz;
+        (void) div;
+        return status_invalid_argument;
+#endif
+    }
+
+    if (ip == adc_v2_ip_adc16) {
+#if HPM_ADC_V2_HAS_ADC16
+        return adc16_calc_clock_divider(input_hz, target_conv_hz, div);
+#else
+        (void) input_hz;
+        (void) target_conv_hz;
+        (void) div;
+        return status_invalid_argument;
+#endif
+    }
+
+    return status_invalid_argument;
+}
+
+hpm_stat_t hpm_adc_v2_get_convert_cycles(adc_v2_handle_t handle, uint8_t resolution_bits, uint32_t *convert_cycles)
+{
+    adc_v2_ip_t ip;
+    uint8_t hw_res;
+    hpm_stat_t stat;
+
+    if (convert_cycles == NULL) {
+        return status_invalid_argument;
+    }
+
+    ip = hpm_adc_v2_get_ip_type(handle);
+    stat = adc_v2_port_resolution_to_hw(ip, resolution_bits, &hw_res);
+    if (stat != status_success) {
+        return stat;
+    }
+
+    if (ip == adc_v2_ip_adc12) {
+#if HPM_ADC_V2_HAS_ADC12
+        *convert_cycles = adc12_get_convert_cycles(hw_res);
+        return status_success;
+#else
+        return status_invalid_argument;
+#endif
+    }
+
+    if (ip == adc_v2_ip_adc16) {
+#if HPM_ADC_V2_HAS_ADC16
+        *convert_cycles = (uint32_t) hw_res;
+        return status_success;
+#else
+        return status_invalid_argument;
+#endif
+    }
+
+    return status_invalid_argument;
+}
+
+hpm_stat_t hpm_adc_v2_calc_sample_rate(adc_v2_handle_t handle, uint32_t conv_hz, uint32_t sample_cycle, uint8_t resolution_bits, uint32_t *fs_hz)
+{
+    adc_v2_ip_t ip;
+    uint32_t convert_cycles;
+    hpm_stat_t stat;
+
+    stat = hpm_adc_v2_get_convert_cycles(handle, resolution_bits, &convert_cycles);
+    if (stat != status_success) {
+        return stat;
+    }
+
+    ip = hpm_adc_v2_get_ip_type(handle);
+    if (ip == adc_v2_ip_adc12) {
+#if HPM_ADC_V2_HAS_ADC12
+        return adc12_calc_sample_rate(conv_hz, sample_cycle, convert_cycles, fs_hz);
+#else
+        (void) conv_hz;
+        (void) sample_cycle;
+        (void) fs_hz;
+        return status_invalid_argument;
+#endif
+    }
+
+    if (ip == adc_v2_ip_adc16) {
+#if HPM_ADC_V2_HAS_ADC16
+        return adc16_calc_sample_rate(conv_hz, sample_cycle, convert_cycles, fs_hz);
+#else
+        (void) conv_hz;
+        (void) sample_cycle;
+        (void) fs_hz;
+        return status_invalid_argument;
+#endif
+    }
+
+    return status_invalid_argument;
+}
+
+hpm_stat_t hpm_adc_v2_calc_prd_config(adc_v2_handle_t handle, uint32_t input_clk_hz, uint64_t target_period_ns, adc_v2_prd_config_t *cfg)
+{
+    adc_v2_ip_t ip;
+    hpm_stat_t stat;
+
+    if (cfg == NULL) {
+        return status_invalid_argument;
+    }
+
+    ip = hpm_adc_v2_get_ip_type(handle);
+    if (ip == adc_v2_ip_adc12) {
+#if HPM_ADC_V2_HAS_ADC12
+        adc12_prd_config_t hw_cfg;
+
+        hw_cfg.ch = cfg->ch;
+        hw_cfg.prescale = cfg->prescale;
+        hw_cfg.period_count = cfg->period_count;
+        stat = adc12_calc_prd_config(input_clk_hz, target_period_ns, &hw_cfg);
+        if (stat == status_success) {
+            cfg->prescale = hw_cfg.prescale;
+            cfg->period_count = hw_cfg.period_count;
+        }
+        return stat;
+#else
+        (void) input_clk_hz;
+        (void) target_period_ns;
+        return status_invalid_argument;
+#endif
+    }
+
+    if (ip == adc_v2_ip_adc16) {
+#if HPM_ADC_V2_HAS_ADC16
+        adc16_prd_config_t hw_cfg;
+
+        hw_cfg.ch = cfg->ch;
+        hw_cfg.prescale = cfg->prescale;
+        hw_cfg.period_count = cfg->period_count;
+        stat = adc16_calc_prd_config(input_clk_hz, target_period_ns, &hw_cfg);
+        if (stat == status_success) {
+            cfg->prescale = hw_cfg.prescale;
+            cfg->period_count = hw_cfg.period_count;
+        }
+        return stat;
+#else
+        (void) input_clk_hz;
+        (void) target_period_ns;
+        return status_invalid_argument;
+#endif
+    }
+
+    return status_invalid_argument;
+}
 
 void hpm_adc_v2_parse_pmt_dma_word(adc_v2_handle_t handle, uint32_t raw, adc_v2_dma_sample_t *sample)
 {

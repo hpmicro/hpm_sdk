@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 HPMicro
+ * Copyright (c) 2023,2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -9,10 +9,10 @@
 
 
 #include "includes.h"
-#include "float_task.h"
+#include "memory_monitor_task.h"
 
 #define START_TASK_PRIO		3u
-#define START_STK_SIZE 		512u
+#define START_STK_SIZE 256u
 extern OS_TCB StartTaskTCB;
 extern CPU_STK START_TASK_STK[START_STK_SIZE];
 void start_task(void *p_arg);

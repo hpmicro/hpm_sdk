@@ -11,7 +11,7 @@
 #include "includes.h"
 
 #define START_TASK_PRIO 3u
-#define START_STK_SIZE 512u
+#define START_STK_SIZE 256u
 
 #if !defined(CONFIG_UCOS_III_TIMER_RESOURCE_GPTMR)
 

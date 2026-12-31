@@ -36,6 +36,7 @@ void ppi_get_async_sram_defconfig(PPI_Type *ppi, ppi_async_sram_config_t *config
     config->reh_in_ns = 0;
     config->wel_in_ns = 50;
     config->weh_in_ns = 0;
+    config->cs_interval_in_ns = 10;
     config->dq_sig_sel[0] = ppi_dq_pins_0_7;
     config->dq_sig_sel[1] = ppi_dq_pins_8_15;
     config->dq_sig_sel[2] = ppi_dq_pins_16_23;
@@ -50,6 +51,9 @@ void ppi_config_async_sram(PPI_Type *ppi, uint8_t cs_index, uint8_t cmd_start_in
     assert(cs_index < 4);
 
     uint32_t ppi_freq = clock_get_frequency(clock_ppi0);
+    /* INTER_CMD_DLY counts clock cycles directly, including zero. */
+    uint32_t interval_cycle = HPM_DIV_ROUND_UP((uint64_t)ppi_freq * config->cs_interval_in_ns, 1000000000ULL);
+    uint32_t max_interval = PPI_CS_CFG2_INTER_CMD_DLY_MASK >> PPI_CS_CFG2_INTER_CMD_DLY_SHIFT;
     ppi_cs_pin_config_t cs_config = { 0 };
     ppi_cmd_config_t cmd_config = { 0 };
 
@@ -260,7 +264,7 @@ void ppi_config_async_sram(PPI_Type *ppi, uint8_t cs_index, uint8_t cmd_start_in
     cs_config.addr_mask = 0xFFFFu;
     cs_config.sync_clk_en = config->cs_sync_clk_en;
     cs_config.sync_clk_sel = config->cs_sync_clk_sel;
-    cs_config.interval_cycle = 2;
+    cs_config.interval_cycle = (interval_cycle > max_interval) ? max_interval : interval_cycle;
     cs_config.rcmd_start0 = cmd_start_index;
     cs_config.rcmd_end0 = cmd_start_index + 3;
     cs_config.rcmd_start1 = cmd_start_index;

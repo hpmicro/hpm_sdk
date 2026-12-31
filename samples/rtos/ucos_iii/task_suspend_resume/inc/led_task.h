@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 HPMicro
+ * Copyright (c) 2023,2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -10,7 +10,7 @@
 #include "includes.h"
 
 #define LED0_TASK_PRIO 4u
-#define LED0_STK_SIZE 4096u
+#define LED0_STK_SIZE 256u
 extern OS_TCB Led0TaskTCB;
 extern CPU_STK LED0_TASK_STK[LED0_STK_SIZE];
 

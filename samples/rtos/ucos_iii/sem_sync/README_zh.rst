@@ -17,27 +17,27 @@ uC/OS-III 信号量用作同步例程
 ------------
 
 例程构建了两个任务，使用OS_SEM信号量来实现同步的功能。
-float task会阻塞，直到led task释放信号量。
+semaphore wait会阻塞，直到semaphore post释放信号量。
 当工程正确运行后，串口终端会输出如下信息：
 
 .. code-block:: console
 
-   led0 task sfloat task weait Mutex ait Mutex SeSem tm to Sync.
-   float task get sem
-   float task wait Mutex Sem to Sync.
-   led0 task send mutex sem.
-   float task get sem
-   float task wait Mutex Sem to Sync.
-   led0 task send mutex sem.
-   float task get sem
-   float task wait Mutex Sem to Sync.
-   led0 task send mutex sem.
-   float task get sem
-   float task wait Mutex Sem to Sync.
-   led0 task send mutex sem.
-   float task get sem
-   float task wait Mutex Sem to Sync.
-   led0 task send mutex sem.
-   float task get sem
-   float task wait Mutex Sem to Sync.
+   semaphore wait: waiting for semaphore.
+   semaphore wait: semaphore received.
+   semaphore wait: waiting for semaphore.
+   semaphore post: posting semaphore.
+   semaphore wait: semaphore received.
+   semaphore wait: waiting for semaphore.
+   semaphore post: posting semaphore.
+   semaphore wait: semaphore received.
+   semaphore wait: waiting for semaphore.
+   semaphore post: posting semaphore.
+   semaphore wait: semaphore received.
+   semaphore wait: waiting for semaphore.
+   semaphore post: posting semaphore.
+   semaphore wait: semaphore received.
+   semaphore wait: waiting for semaphore.
+   semaphore post: posting semaphore.
+   semaphore wait: semaphore received.
+   semaphore wait: waiting for semaphore.
 

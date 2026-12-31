@@ -57,6 +57,7 @@ void init_clk_ref_pin(void);
 void init_brownout_indicate_pin(void);
 void init_trgm_gptmr0_cap2_invert_pins(void);
 void init_spi_nor_flash_pins(void);
+void init_dhc_pins(void);
 
 #ifdef __cplusplus
 }

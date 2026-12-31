@@ -10,21 +10,21 @@
 #define HPM_TSNS_H
 
 typedef struct {
-    __R  uint32_t T;                           /* 0x0: Temperature */
-    __R  uint32_t TMAX;                        /* 0x4: Maximum Temperature */
-    __R  uint32_t TMIN;                        /* 0x8: Minimum Temperature */
-    __R  uint32_t AGE;                         /* 0xC: Sample age */
-    __RW uint32_t STATUS;                      /* 0x10: Status */
-    __RW uint32_t CONFIG;                      /* 0x14: Configuration */
-    __RW uint32_t VALIDITY;                    /* 0x18: Sample validity */
-    __RW uint32_t FLAG;                        /* 0x1C: Temperature flag */
-    __RW uint32_t UPPER_LIM_IRQ;               /* 0x20: Maximum temperature to interrupt */
-    __RW uint32_t LOWER_LIM_IRQ;               /* 0x24: Minimum temperature to interrupt */
-    __RW uint32_t UPPER_LIM_RST;               /* 0x28: Maximum temperature to reset */
-    __RW uint32_t LOWER_LIM_RST;               /* 0x2C: Minimum temperature to reset */
-    __RW uint32_t ASYNC;                       /* 0x30: Configuration in asynchronous mode */
-    __R  uint8_t  RESERVED0[4];                /* 0x34 - 0x37: Reserved */
-    __RW uint32_t ADVAN;                       /* 0x38: Advance configuration */
+    HPM_REG_RO uint32_t T;                           /* 0x0: Temperature */
+    HPM_REG_RO uint32_t TMAX;                        /* 0x4: Maximum Temperature */
+    HPM_REG_RO uint32_t TMIN;                        /* 0x8: Minimum Temperature */
+    HPM_REG_RO uint32_t AGE;                         /* 0xC: Sample age */
+    HPM_REG_RW uint32_t STATUS;                      /* 0x10: Status */
+    HPM_REG_RW uint32_t CONFIG;                      /* 0x14: Configuration */
+    HPM_REG_RW uint32_t VALIDITY;                    /* 0x18: Sample validity */
+    HPM_REG_RW uint32_t FLAG;                        /* 0x1C: Temperature flag */
+    HPM_REG_RW uint32_t UPPER_LIM_IRQ;               /* 0x20: Maximum temperature to interrupt */
+    HPM_REG_RW uint32_t LOWER_LIM_IRQ;               /* 0x24: Minimum temperature to interrupt */
+    HPM_REG_RW uint32_t UPPER_LIM_RST;               /* 0x28: Maximum temperature to reset */
+    HPM_REG_RW uint32_t LOWER_LIM_RST;               /* 0x2C: Minimum temperature to reset */
+    HPM_REG_RW uint32_t ASYNC;                       /* 0x30: Configuration in asynchronous mode */
+    HPM_REG_RO uint8_t  RESERVED0[4];                /* 0x34 - 0x37: Reserved */
+    HPM_REG_RW uint32_t ADVAN;                       /* 0x38: Advance configuration */
 } TSNS_Type;
 
 

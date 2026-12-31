@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 HPMicro
+ * Copyright (c) 2021-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -146,7 +146,7 @@ hpm_stat_t sdmmc_enable_auto_tuning(const sdmmc_host_t *host)
 
         /* Prepare the Auto tuning environment */
         sdxc_stop_clock_during_phase_code_change(base, true);
-        sdxc_set_post_change_delay(base, 3U);
+        sdxc_set_post_change_delay(base, 4U);
         sdxc_select_cardclk_delay_source(base, false);
         sdxc_enable_power(base, true);
 

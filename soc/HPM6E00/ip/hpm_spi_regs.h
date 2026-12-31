@@ -10,29 +10,29 @@
 #define HPM_SPI_H
 
 typedef struct {
-    __R  uint8_t  RESERVED0[4];                /* 0x0 - 0x3: Reserved */
-    __RW uint32_t WR_TRANS_CNT;                /* 0x4: Transfer count for write data */
-    __RW uint32_t RD_TRANS_CNT;                /* 0x8: Transfer count for read data */
-    __R  uint8_t  RESERVED1[4];                /* 0xC - 0xF: Reserved */
-    __RW uint32_t TRANSFMT;                    /* 0x10: Transfer Format Register */
-    __RW uint32_t DIRECTIO;                    /* 0x14: Direct IO Control Register */
-    __R  uint8_t  RESERVED2[8];                /* 0x18 - 0x1F: Reserved */
-    __RW uint32_t TRANSCTRL;                   /* 0x20: Transfer Control Register */
-    __RW uint32_t CMD;                         /* 0x24: Command Register */
-    __RW uint32_t ADDR;                        /* 0x28: Address Register */
-    __RW uint32_t DATA;                        /* 0x2C: Data Register */
-    __RW uint32_t CTRL;                        /* 0x30: Control Register */
-    __R  uint32_t STATUS;                      /* 0x34: Status Register */
-    __RW uint32_t INTREN;                      /* 0x38: Interrupt Enable Register */
-    __W  uint32_t INTRST;                      /* 0x3C: Interrupt Status Register */
-    __RW uint32_t TIMING;                      /* 0x40: Interface Timing Register */
-    __R  uint8_t  RESERVED3[28];               /* 0x44 - 0x5F: Reserved */
-    __RW uint32_t SLVST;                       /* 0x60: Slave Status Register */
-    __R  uint32_t SLVDATACNT;                  /* 0x64: Slave Data Count Register */
-    __R  uint32_t SLVDATAWCNT;                 /* 0x68: WCnt */
-    __R  uint32_t SLVDATARCNT;                 /* 0x6C: RCnt */
-    __R  uint8_t  RESERVED4[12];               /* 0x70 - 0x7B: Reserved */
-    __R  uint32_t CONFIG;                      /* 0x7C: Configuration Register */
+    HPM_REG_RO uint8_t  RESERVED0[4];                /* 0x0 - 0x3: Reserved */
+    HPM_REG_RW uint32_t WR_TRANS_CNT;                /* 0x4: Transfer count for write data */
+    HPM_REG_RW uint32_t RD_TRANS_CNT;                /* 0x8: Transfer count for read data */
+    HPM_REG_RO uint8_t  RESERVED1[4];                /* 0xC - 0xF: Reserved */
+    HPM_REG_RW uint32_t TRANSFMT;                    /* 0x10: Transfer Format Register */
+    HPM_REG_RW uint32_t DIRECTIO;                    /* 0x14: Direct IO Control Register */
+    HPM_REG_RO uint8_t  RESERVED2[8];                /* 0x18 - 0x1F: Reserved */
+    HPM_REG_RW uint32_t TRANSCTRL;                   /* 0x20: Transfer Control Register */
+    HPM_REG_RW uint32_t CMD;                         /* 0x24: Command Register */
+    HPM_REG_RW uint32_t ADDR;                        /* 0x28: Address Register */
+    HPM_REG_RW uint32_t DATA;                        /* 0x2C: Data Register */
+    HPM_REG_RW uint32_t CTRL;                        /* 0x30: Control Register */
+    HPM_REG_RO uint32_t STATUS;                      /* 0x34: Status Register */
+    HPM_REG_RW uint32_t INTREN;                      /* 0x38: Interrupt Enable Register */
+    HPM_REG_WO uint32_t INTRST;                      /* 0x3C: Interrupt Status Register */
+    HPM_REG_RW uint32_t TIMING;                      /* 0x40: Interface Timing Register */
+    HPM_REG_RO uint8_t  RESERVED3[28];               /* 0x44 - 0x5F: Reserved */
+    HPM_REG_RW uint32_t SLVST;                       /* 0x60: Slave Status Register */
+    HPM_REG_RO uint32_t SLVDATACNT;                  /* 0x64: Slave Data Count Register */
+    HPM_REG_RO uint32_t SLVDATAWCNT;                 /* 0x68: WCnt */
+    HPM_REG_RO uint32_t SLVDATARCNT;                 /* 0x6C: RCnt */
+    HPM_REG_RO uint8_t  RESERVED4[12];               /* 0x70 - 0x7B: Reserved */
+    HPM_REG_RO uint32_t CONFIG;                      /* 0x7C: Configuration Register */
 } SPI_Type;
 
 

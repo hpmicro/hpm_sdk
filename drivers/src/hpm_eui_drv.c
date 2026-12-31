@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 HPMicro
+ * Copyright (c) 2024-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -110,6 +110,10 @@ void eui_config_disp(EUI_Type *eui, uint32_t eui_clk_freq, eui_disp_ctrl_idx_t i
     default:
         break;
     }
+
+#if defined(HPM_IP_FEATURE_EUI_HAS_PRD_CNT) && HPM_IP_FEATURE_EUI_HAS_PRD_CNT
+    eui_set_current_count(eui, 0u);
+#endif
 }
 
 void eui_set_scan_disp_data(EUI_Type *eui, eui_disp_data_idx_t idx, eui_scan_disp_data_t *data)

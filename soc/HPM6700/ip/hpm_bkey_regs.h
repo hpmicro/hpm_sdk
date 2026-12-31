@@ -11,10 +11,10 @@
 
 typedef struct {
     struct {
-        __RW uint32_t DATA[8];                 /* 0x0 - 0x1C: Key data */
+        HPM_REG_RW uint32_t DATA[8];                 /* 0x0 - 0x1C: Key data */
     } KEY[2];
-    __RW uint32_t ECC[2];                      /* 0x40 - 0x44: Key ECC and access control */
-    __RW uint32_t SELECT;                      /* 0x48: Key selection */
+    HPM_REG_RW uint32_t ECC[2];                      /* 0x40 - 0x44: Key ECC and access control */
+    HPM_REG_RW uint32_t SELECT;                      /* 0x48: Key selection */
 } BKEY_Type;
 
 

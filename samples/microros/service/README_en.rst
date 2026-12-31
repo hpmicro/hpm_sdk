@@ -22,7 +22,7 @@ ros2 install:
 
 1. Installation steps on the official website [https://docs.ros.org/en/kilted/Installation/Alternatives/Ubuntu-Development-Setup.html].
 
-2. Installing through APT(If necessary，change the source of ubuntu)
+2. Installing through APT(If necessary, change the source of ubuntu)
 
 .. code-block:: bash
 

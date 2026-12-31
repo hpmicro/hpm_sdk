@@ -676,11 +676,22 @@ static inline bool rom_xpi_nor_is_remap_enabled(XPI_Type *base)
 ATTR_RAMFUNC
 static inline bool rom_xpi_nor_exip_region_config(XPI_Type *base, uint32_t index, exip_region_param_t *param)
 {
-    uint32_t *ctr_32 = (uint32_t *)param->ctr;
-    uint32_t temp = ctr_32[0];
-    ctr_32[0] = ctr_32[1];
-    ctr_32[1] = temp;
-    bool result = ROM_API_TABLE_ROOT->exip_api_if->exip_region_config(base, index, param);
+    if ((base != HPM_XPI0) || (index >= 4U) || (param == NULL)) {
+        return false;
+    }
+
+    /* ROM exip_region_config writes key words to different regions. */
+    exip_region_context_t ctx;
+    ctx.region_start = param->start;
+    ctx.region_end = param->start + param->len;
+    ctx.index = (uint8_t)index;
+    ctx.enable = true;
+    ctx.valid = true;
+    ctx.lock = false;
+    memcpy(ctx.aes_key, param->key, sizeof(ctx.aes_key));
+    memcpy(&ctx.nonce[0], &param->ctr[4], sizeof(uint32_t));
+    memcpy(&ctx.nonce[4], &param->ctr[0], sizeof(uint32_t));
+    bool result = ROM_API_TABLE_ROOT->exip_api_if->configure_region(base, &ctx) == status_success;
     ROM_API_TABLE_ROOT->xpi_driver_if->software_reset(base);
     fencei();
     return result;

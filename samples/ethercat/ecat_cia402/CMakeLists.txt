@@ -3,6 +3,8 @@
 
 cmake_minimum_required(VERSION 3.13)
 
+set(CONFIG_HPM_ENET_PHY 1) # using enet phy component
+
 set(CONFIG_EEPROM_EMULATION 1) # using eeprom emulation compenent
 set(CONFIG_CIA402_USING_ACTUAL_MOTOR 1) # using actual motor
 
@@ -42,7 +44,6 @@ sdk_src(SSC/Src/sdoserv.c)
 
 sdk_inc(../port)
 sdk_src(../port/hpm_ecat_hw.c)
-sdk_src(../port/hpm_ecat_phy.c)
 if(CONFIG_EEPROM_EMULATION)
 sdk_src(../port/hpm_ecat_e2p_emulation.c)
 endif()

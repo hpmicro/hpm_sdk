@@ -1,43 +1,29 @@
 .. _rdc:
 
 RDC
-======
+===
 
-Overview
---------
+Use this example to read the resolver's mechanical angle on the debug serial port.
 
-The RDC (Resolver-to-Digital Converter) example project demonstrates how to obtain position information from a resolver using the RDC module. The example shows:
+Hardware setup
+--------------
 
-- ADC configuration for I/Q signal sampling
-- PWM and TRGM configuration for ADC triggering
-- RDC module configuration and calibration
-- Angle calculation and output
+1. Connect the resolver driver board to the development board's motor interface. Follow the board's :ref:`RDC pin description <board_resource>` to connect the excitation signal and both I/Q feedback signals.
+2. Connect the four-pole-pair **SG52-4-G12.7** resolver to the driver board and supply the driver board with 14 V.
+3. Connect the development board's debug serial port to your computer and open a serial terminal at 115200 baud.
 
-Board Setting
--------------
+Run the example
+---------------
 
-Connect the resolver driver board to the motor interface (Please refer to :ref:`RDC Pin Description <board_resource>`), then connect the resolver to the driver board.
+1. Build and download ``samples/drivers/rdc`` for your development board.
+2. Hold the rotor still at the desired zero position, reset the development board, and wait for the first ``theta`` reading before moving the rotor.
+3. Turn the rotor slowly and watch ``theta``. It shows the mechanical angle in degrees relative to the startup position, in the range [0°, 360°).
 
-- Driver board 14V power supply
-- RDC model **SG52-4-G12.7**
-- The resolver has 4 pole pairs, so one electrical revolution corresponds to 1/4 mechanical revolution
-- The initial position of the resolver needs to ensure sufficient voltage in both phases to acquire the zero-crossing position, otherwise position errors may occur during movement
-
-Running the example
--------------------
-
-When the example runs successfully, the serial terminal will output the calculated angle information. The program will:
-
-1. Initialize and calibrate the RDC module
-2. Continuously sample I/Q signals
-3. Calculate and output the angle in degrees
-
-The output will look like:
+Example serial output:
 
 .. code-block:: console
 
-    theta: 1.
-    theta: 20.5.
+    theta:0.000000.
+    theta:20.500000.
 
-Note: The angle value represents the mechanical angle in degrees.
-
+If the terminal reports a calibration failure, check the driver board’s 14 V supply, the excitation connection, and both I/Q feedback connections. Hold the rotor still at the same position and reset the board to retry.

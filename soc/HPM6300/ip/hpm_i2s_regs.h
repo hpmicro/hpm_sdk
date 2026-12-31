@@ -10,21 +10,21 @@
 #define HPM_I2S_H
 
 typedef struct {
-    __RW uint32_t CTRL;                        /* 0x0: Control Register */
-    __R  uint32_t RFIFO_FILLINGS;              /* 0x4: Rx FIFO  Filling Level */
-    __R  uint32_t TFIFO_FILLINGS;              /* 0x8: Tx FIFO  Filling Level */
-    __RW uint32_t FIFO_THRESH;                 /* 0xC: TX/RX FIFO Threshold setting. */
-    __RW uint32_t STA;                         /* 0x10: Status Registers */
-    __R  uint8_t  RESERVED0[12];               /* 0x14 - 0x1F: Reserved */
-    __R  uint32_t RXD[4];                      /* 0x20 - 0x2C: Rx Data0 */
-    __W  uint32_t TXD[4];                      /* 0x30 - 0x3C: Tx Data0 */
-    __R  uint8_t  RESERVED1[16];               /* 0x40 - 0x4F: Reserved */
-    __RW uint32_t CFGR;                        /* 0x50: Configruation Regsiters */
-    __R  uint8_t  RESERVED2[4];                /* 0x54 - 0x57: Reserved */
-    __RW uint32_t MISC_CFGR;                   /* 0x58: Misc configuration Registers */
-    __R  uint8_t  RESERVED3[4];                /* 0x5C - 0x5F: Reserved */
-    __RW uint32_t RXDSLOT[4];                  /* 0x60 - 0x6C: Rx Slots Enable for Rx Data0 */
-    __RW uint32_t TXDSLOT[4];                  /* 0x70 - 0x7C: Tx Slots Enable for Tx Data0. */
+    HPM_REG_RW uint32_t CTRL;                        /* 0x0: Control Register */
+    HPM_REG_RO uint32_t RFIFO_FILLINGS;              /* 0x4: Rx FIFO  Filling Level */
+    HPM_REG_RO uint32_t TFIFO_FILLINGS;              /* 0x8: Tx FIFO  Filling Level */
+    HPM_REG_RW uint32_t FIFO_THRESH;                 /* 0xC: TX/RX FIFO Threshold setting. */
+    HPM_REG_RW uint32_t STA;                         /* 0x10: Status Registers */
+    HPM_REG_RO uint8_t  RESERVED0[12];               /* 0x14 - 0x1F: Reserved */
+    HPM_REG_RO uint32_t RXD[4];                      /* 0x20 - 0x2C: Rx Data0 */
+    HPM_REG_WO uint32_t TXD[4];                      /* 0x30 - 0x3C: Tx Data0 */
+    HPM_REG_RO uint8_t  RESERVED1[16];               /* 0x40 - 0x4F: Reserved */
+    HPM_REG_RW uint32_t CFGR;                        /* 0x50: Configruation Regsiters */
+    HPM_REG_RO uint8_t  RESERVED2[4];                /* 0x54 - 0x57: Reserved */
+    HPM_REG_RW uint32_t MISC_CFGR;                   /* 0x58: Misc configuration Registers */
+    HPM_REG_RO uint8_t  RESERVED3[4];                /* 0x5C - 0x5F: Reserved */
+    HPM_REG_RW uint32_t RXDSLOT[4];                  /* 0x60 - 0x6C: Rx Slots Enable for Rx Data0 */
+    HPM_REG_RW uint32_t TXDSLOT[4];                  /* 0x70 - 0x7C: Tx Slots Enable for Tx Data0. */
 } I2S_Type;
 
 

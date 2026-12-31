@@ -10,20 +10,20 @@
 #define HPM_PLLCTL_H
 
 typedef struct {
-    __RW uint32_t XTAL;                        /* 0x0: Crystal control and status */
-    __R  uint8_t  RESERVED0[124];              /* 0x4 - 0x7F: Reserved */
+    HPM_REG_RW uint32_t XTAL;                        /* 0x0: Crystal control and status */
+    HPM_REG_RO uint8_t  RESERVED0[124];              /* 0x4 - 0x7F: Reserved */
     struct {
-        __RW uint32_t CFG0;                    /* 0x80: PLLx config0 */
-        __RW uint32_t CFG1;                    /* 0x84: PLLx config1 */
-        __RW uint32_t CFG2;                    /* 0x88: PLLx config2 */
-        __RW uint32_t FREQ;                    /* 0x8C: PLLx frac mode frequency adjust */
-        __RW uint32_t LOCK;                    /* 0x90: PLLx lock control */
-        __R  uint8_t  RESERVED0[12];           /* 0x94 - 0x9F: Reserved */
-        __R  uint32_t STATUS;                  /* 0xA0: PLLx status */
-        __R  uint8_t  RESERVED1[28];           /* 0xA4 - 0xBF: Reserved */
-        __RW uint32_t DIV0;                    /* 0xC0: PLLx divider0 control */
-        __RW uint32_t DIV1;                    /* 0xC4: PLLx divider1 control */
-        __R  uint8_t  RESERVED2[56];           /* 0xC8 - 0xFF: Reserved */
+        HPM_REG_RW uint32_t CFG0;                    /* 0x80: PLLx config0 */
+        HPM_REG_RW uint32_t CFG1;                    /* 0x84: PLLx config1 */
+        HPM_REG_RW uint32_t CFG2;                    /* 0x88: PLLx config2 */
+        HPM_REG_RW uint32_t FREQ;                    /* 0x8C: PLLx frac mode frequency adjust */
+        HPM_REG_RW uint32_t LOCK;                    /* 0x90: PLLx lock control */
+        HPM_REG_RO uint8_t  RESERVED0[12];           /* 0x94 - 0x9F: Reserved */
+        HPM_REG_RO uint32_t STATUS;                  /* 0xA0: PLLx status */
+        HPM_REG_RO uint8_t  RESERVED1[28];           /* 0xA4 - 0xBF: Reserved */
+        HPM_REG_RW uint32_t DIV0;                    /* 0xC0: PLLx divider0 control */
+        HPM_REG_RW uint32_t DIV1;                    /* 0xC4: PLLx divider1 control */
+        HPM_REG_RO uint8_t  RESERVED2[56];           /* 0xC8 - 0xFF: Reserved */
     } PLL[5];
 } PLLCTL_Type;
 

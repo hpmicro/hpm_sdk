@@ -14,4 +14,10 @@ project(backtrace_bm)
 sdk_compile_definitions(-DNO_BOARD_TIMER_SUPPORT=1)
 sdk_inc(src)
 sdk_app_src(../baremetal.c)
+
+if(TOOLCHAIN_VARIANT STREQUAL "zcc" AND CMAKE_BUILD_TYPE STREQUAL "release")
+    # Preserve the recursive calls and the rvbacktrace() wrapper frame.
+    sdk_zcc_compile_options(-fno-optimize-sibling-calls)
+endif()
+
 generate_ide_projects()

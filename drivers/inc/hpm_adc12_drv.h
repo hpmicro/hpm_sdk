@@ -186,8 +186,8 @@ typedef struct {
 /** @brief ADC12 configuration struct for the period mode. */
 typedef struct {
     uint8_t ch;
-    uint8_t prescale;      /** 0: 1*PRD; 1: 2*PRD; 2: 4*PRD */
-    uint8_t period_count;  /** period_count = actual period reload - 1 */
+    uint8_t prescale;      /** divide ADC input clock by 2^prescale (0..31) */
+    uint8_t period_count;  /** PRD field; 0 disables; counter runs 0 through PRD */
 } adc12_prd_config_t;
 
 /** @brief ADC12 queue configuration struct for the sequence mode. */
@@ -575,21 +575,31 @@ hpm_stat_t adc12_get_prd_result(ADC12_Type *ptr, uint8_t ch, uint16_t *result);
 hpm_stat_t adc12_calc_clock_divider(uint32_t input_hz, uint32_t target_conv_hz, uint32_t *div);
 
 /**
+ * @brief Return the period in nanoseconds for a programmed PRD field.
+ *
+ * PRD=0 disables period mode and the result is 0. Otherwise the counter runs
+ * from 0 through period_count, so the period is (period_count + 1) times
+ * 2^prescale ADC input clocks.
+ */
+uint64_t adc12_get_prd_period_ns(uint32_t input_clk_hz, uint8_t prescale, uint8_t period_count);
+
+/**
  * @brief Calculate period-mode prescale and period_count for a target period.
  *
- * Period is (2^prescale) * (period_count + 1) conversion clocks. period_count is
- * kept in 1-255 so a zero PRD field is not used. Target is nanoseconds. Actual
- * time is ticks split by adc_clk_hz so ticks * 1e9 does not overflow. The
- * period timer only hits discrete steps, so actual may differ from target. A 5
- * percent check uses |actual_ns - target_period_ns|.
+ * Period is (2^prescale) * (period_count + 1) ticks of the ADC input clock
+ * (before adc_clk_div). PRD=0 disables period mode, so this helper keeps
+ * period_count in 1-255. Target is nanoseconds. Actual time is split by
+ * input_clk_hz so ticks * 1e9 does not overflow. The period timer only hits
+ * discrete steps, so actual may differ from target. A 5 percent check uses
+ * |actual_ns - target_period_ns|.
  *
- * @param[in] adc_clk_hz Conversion clock in Hz (after adc_clk_div).
+ * @param[in] input_clk_hz ADC input clock in Hz (before adc_clk_div).
  * @param[in] target_period_ns Target period in nanoseconds.
  * @param[out] cfg Period config. ch is left unchanged.
  * @retval status_success A period setting within 5 percent was found.
  * @retval status_invalid_argument Arguments are invalid or the error exceeds 5 percent.
  */
-hpm_stat_t adc12_calc_prd_config(uint32_t adc_clk_hz, uint64_t target_period_ns, adc12_prd_config_t *cfg);
+hpm_stat_t adc12_calc_prd_config(uint32_t input_clk_hz, uint64_t target_period_ns, adc12_prd_config_t *cfg);
 
 /**
  * @brief Get ADC12 conversion clocks for one sample from the resolution setting.

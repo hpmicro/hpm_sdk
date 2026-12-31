@@ -152,7 +152,7 @@ static int32_t adc16_diff_raw_to_code(uint32_t raw, const adc16_diff_config_t *c
 #if defined(HPMSOC_HAS_HPMSDK_PWMV2)
 void init_trigger_source(PWMV2_Type *ptr)
 {
-    int mot_clock_freq;
+    uint32_t mot_clock_freq;
 
     mot_clock_freq = clock_get_frequency(BOARD_APP_ADC16_HW_TRIG_SRC_CLK_NAME);
 
@@ -198,7 +198,7 @@ void init_trigger_source(PWM_Type *ptr)
 {
     pwm_cmp_config_t pwm_cmp_cfg;
     pwm_output_channel_t pwm_output_ch_cfg;
-    int mot_clock_freq;
+    uint32_t mot_clock_freq;
 
     mot_clock_freq = clock_get_frequency(BOARD_APP_ADC16_HW_TRIG_SRC_CLK_NAME);
 
@@ -232,7 +232,7 @@ void start_trigger_source(PWM_Type *ptr)
 }
 #endif
 
-void init_trigger_mux(TRGM_Type *ptr, uint8_t input, uint8_t output)
+void init_trigger_mux(TRGM_Type *ptr, trgm_signal_t input, trgm_signal_t output)
 {
     trgm_output_t trgm_output_cfg;
 

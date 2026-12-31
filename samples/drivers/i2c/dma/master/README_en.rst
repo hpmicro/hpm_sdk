@@ -11,7 +11,7 @@ The i2c_dma_master sample project shows that I2C sends/receives data with dma wa
 Board Setting
 -------------
 
-connect  :ref:`I2C Pins <board_resource>`  on the two boards。
+connect  :ref:`I2C Pins <board_resource>`  on the two boards.
 
 Running the example
 -------------------

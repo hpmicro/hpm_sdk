@@ -287,7 +287,7 @@ HPM SDK 提供了一个全面的基于 CMake 的构建系统，具有以下特�
 
  .. code-block:: shell
 
-    cmake -GNinja -DBOARD=hpm6750evkmini ..
+    cmake -GNinja -DBOARD=hpm6750evk2 ..
 
  .. note::
 
@@ -295,7 +295,7 @@ HPM SDK 提供了一个全面的基于 CMake 的构建系统，具有以下特�
 
     .. code-block:: shell
 
-       cmake -GNinja -DBOARD=hpm6750evkmini -DCMAKE_MAKE_PROGRAM=NINJA_PATH/ninja ..
+       cmake -GNinja -DBOARD=hpm6750evk2 -DCMAKE_MAKE_PROGRAM=NINJA_PATH/ninja ..
 
 5. **构建项目**
 
@@ -348,11 +348,11 @@ HPM SDK 提供了一个全面的基于 CMake 的构建系统，具有以下特�
 
 6. **启动 OpenOCD**
 
- - 使用探针类型、核心类型和板类型的多个配置文件。例如，以下命令为 HPM6750EVKMini 上的单核设置 OpenOCD GDB 服务器，使用 FT2232 探针：
+ - 使用探针类型、核心类型和板类型的多个配置文件。例如，以下命令为 HPM6750EVK2 上的单核设置 OpenOCD GDB 服务器，使用 CMSIS-DAP 探针：
 
    .. code-block:: shell
 
-      openocd -f probes/ft2232.cfg -f soc/hpm6750-single-core.cfg -f boards/hpm6750evkmini.cfg
+      openocd -f probes/cmsis_dap.cfg -f soc/hpm6750-single-core.cfg -f boards/hpm6750evk2.cfg
 
  .. note::
 

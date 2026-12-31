@@ -15,7 +15,7 @@ configuration
 
 - Master sample path is "samples/drivers/sei/master/endat", slave is this example.
 
-- Master's SEI_CLK pins should bridging master side，and slave's SEI_CLK pins should bridging slave side.
+- Set the SEI_CLK jumper to the master position on the master board and to the slave position on the slave board.
 
 - Connect master's SEI pins DATA_P/DATA_N to slave's SEI pins DATA_P/DATA_N.
 

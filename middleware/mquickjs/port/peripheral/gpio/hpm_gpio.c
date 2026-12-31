@@ -81,10 +81,12 @@ static int hpm_pin_mode(uint32_t pin, const char *value, char *name)
     /* Handle special cases for specific GPIO ports */
     switch (gpio_idx)
     {
+#ifdef GPIO_DI_GPIOY
     case GPIO_DI_GPIOY :
         /* GPIOY requires special PIOC configuration */
         HPM_PIOC->PAD[pin].FUNC_CTL = 3;
         break;
+#endif
 #ifdef GPIO_DI_GPIOZ
     case GPIO_DI_GPIOZ :
 #ifdef HPM_BIOC

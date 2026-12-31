@@ -10,12 +10,12 @@
 #define HPM_KEYM_H
 
 typedef struct {
-    __RW uint32_t SOFTMKEY[8];                 /* 0x0 - 0x1C: software set symmetric key */
-    __RW uint32_t SOFTPKEY[8];                 /* 0x20 - 0x3C: system asymmetric key */
-    __RW uint32_t SEC_KEY_CTL;                 /* 0x40: secure key generation */
-    __RW uint32_t NSC_KEY_CTL;                 /* 0x44: non-secure key generation */
-    __RW uint32_t RNG;                         /* 0x48: Random number interface behavior */
-    __RW uint32_t READ_CONTROL;                /* 0x4C: key read out control */
+    HPM_REG_RW uint32_t SOFTMKEY[8];                 /* 0x0 - 0x1C: software set symmetric key */
+    HPM_REG_RW uint32_t SOFTPKEY[8];                 /* 0x20 - 0x3C: system asymmetric key */
+    HPM_REG_RW uint32_t SEC_KEY_CTL;                 /* 0x40: secure key generation */
+    HPM_REG_RW uint32_t NSC_KEY_CTL;                 /* 0x44: non-secure key generation */
+    HPM_REG_RW uint32_t RNG;                         /* 0x48: Random number interface behavior */
+    HPM_REG_RW uint32_t READ_CONTROL;                /* 0x4C: key read out control */
 } KEYM_Type;
 
 

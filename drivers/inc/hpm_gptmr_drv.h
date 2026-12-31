@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 HPMicro
+ * Copyright (c) 2021-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -181,7 +181,7 @@ static inline void gptmr_channel_reset_count(GPTMR_Type *ptr, uint8_t ch_index)
  *
  * @param [in] ptr GPTMR base address
  * @param [in] ch_index channel index
- * @param [in] value updated vaue
+ * @param [in] value updated value
  */
 static inline void gptmr_channel_update_count(GPTMR_Type *ptr,
                                              uint8_t ch_index,
@@ -609,7 +609,7 @@ hpm_stat_t gptmr_channel_monitor_config(GPTMR_Type *ptr, uint8_t ch_index,
  * @brief gptmr channel enable burst mode, it's burst mode, Timer stops after reaching reload value burst_cfg times.
 
  *
- * @note  reload irq will be always set at one-shot mode at end
+ * @note Returns status_invalid_argument if one-shot mode is enabled.
  *
  * @param [in] ptr GPTMR base address
  * @param [in] ch_index channel index
@@ -625,7 +625,7 @@ static inline hpm_stat_t gptmr_channel_enable_burst_mode(GPTMR_Type *ptr, uint8_
 }
 
 /**
- * @brief gptmr channel disable opmode, it's circular mode.the timer restarts from 0 after reaching the reload value.
+ * @brief Disable channel burst mode.
  *
  * @param [in] ptr GPTMR base address
  * @param [in] ch_index channel index

@@ -96,9 +96,9 @@ HPM5100EVK的VCORE电源可通过JP3跳帽选择，可以选择外部DCDC供电(
        - P1[10]
        -
      * - UART2.break
-       - PC14
-       - P1[11]
-       - 产生uart break信号
+       - PC06
+       - P1[24]
+       - 产生 UART break 信号，与 SPI3.CSN 共用引脚
 
 - UART3 串口引脚：
 
@@ -220,8 +220,8 @@ HPM5100EVK的VCORE电源可通过JP3跳帽选择，可以选择外部DCDC供电(
        - 引脚
        - 位置
      * - ADC16输入
-       - PC05
-       - P1[18]
+       - PC00
+       - P1[32]
 
 - ADC16 差分输入
 
@@ -370,3 +370,72 @@ HPM5100EVK的VCORE电源可通过JP3跳帽选择，可以选择外部DCDC供电(
      * - PB01
        - P1[12]
 
+- DHC 引脚
+
+  .. list-table::
+     :header-rows: 1
+
+     * - 示例信号
+       - DHC 功能
+       - 引脚编号
+       - 位置
+     * - SCLK
+       - DHC0_CLK
+       - PC00
+       - P1[32]
+     * - TX0
+       - DHC0_D18
+       - PC14
+       - P1[11]
+     * - TX1
+       - DHC0_D19
+       - PC13
+       - P1[19]
+     * - TX2
+       - DHC0_D20
+       - PC12
+       - P1[26]
+     * - TX3
+       - DHC0_D21
+       - PC11
+       - P1[7]
+     * - RX0
+       - DHC0_D22
+       - PC10
+       - P1[23]
+     * - RX1
+       - DHC0_D23
+       - PC09
+       - P1[6]
+     * - RX2
+       - DHC0_D24
+       - PC08
+       - P1[16]
+     * - RX3
+       - DHC0_D25
+       - PC07
+       - P1[15]
+     * - RX4
+       - DHC0_D26
+       - PC06
+       - P1[24]
+     * - RX5
+       - DHC0_D27
+       - PC05
+       - P1[18]
+     * - RX6
+       - DHC0_D28
+       - PC04
+       - P1[33]
+     * - RX7
+       - DHC0_D29
+       - PC03
+       - P1[31]
+     * - CS0
+       - DHC0_D30
+       - PC02
+       - P1[22]
+     * - CS1
+       - DHC0_D31
+       - PC01
+       - P1[29]

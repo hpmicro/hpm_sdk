@@ -25,6 +25,12 @@ Board Setting
 
   - Using WKUP pin as wake-up source
 
+- There is no PUART and no WKUP pin development board available
+
+  - Use normal uart console
+
+  - Using the user button as a wake-up source
+
 Note
 --------------
 - Please power cycle the board (boot from flash) is needed to run the demo application after this firmware is downloaded.
@@ -45,3 +51,5 @@ When the project runs correctly, and the serial port terminal will output the fo
 
 
 Switch to different power mode by enter different option on serial port terminal.
+
+Follow the prompts printed on the serial terminal to wake up the device.

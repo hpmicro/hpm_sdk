@@ -62,7 +62,7 @@ ADC16
     .. code-block:: console
 
      Please enter one of ADC conversion modes above (e.g. 1 or 2 ...): 2
-     ADC16 period: target=500000000 ns, actual=500695040 ns (prescale=17 prd=191)
+     ADC16 period: target=500000000 ns, actual=500695040 ns (prescale=19 prd=190)
      Period Mode - ADC3 [channel 2] - Result: 0xfff3
      Period Mode - ADC3 [channel 2] - Result: 0xfff5
      Period Mode - ADC3 [channel 2] - Result: 0xfff7

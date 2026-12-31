@@ -11,13 +11,13 @@
 
 typedef struct {
     struct {
-        __RW uint32_t CFG;                     /* 0x0: Configure Register */
-        __RW uint32_t DACCFG;                  /* 0x4: DAC configure register */
-        __R  uint8_t  RESERVED0[8];            /* 0x8 - 0xF: Reserved */
-        __RW uint32_t SR;                      /* 0x10: Status register */
-        __RW uint32_t IRQEN;                   /* 0x14: Interrupt request enable register */
-        __RW uint32_t DMAEN;                   /* 0x18: DMA request enable register */
-        __R  uint8_t  RESERVED1[4];            /* 0x1C - 0x1F: Reserved */
+        HPM_REG_RW uint32_t CFG;                     /* 0x0: Configure Register */
+        HPM_REG_RW uint32_t DACCFG;                  /* 0x4: DAC configure register */
+        HPM_REG_RO uint8_t  RESERVED0[8];            /* 0x8 - 0xF: Reserved */
+        HPM_REG_RW uint32_t SR;                      /* 0x10: Status register */
+        HPM_REG_RW uint32_t IRQEN;                   /* 0x14: Interrupt request enable register */
+        HPM_REG_RW uint32_t DMAEN;                   /* 0x18: DMA request enable register */
+        HPM_REG_RO uint8_t  RESERVED1[4];            /* 0x1C - 0x1F: Reserved */
     } CHANNEL[2];
 } ACMP_Type;
 

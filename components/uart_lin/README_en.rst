@@ -94,11 +94,11 @@ Master Mode APIs
      * Blocks until reception is complete
      * Use case: Simple data reception without interrupt handling
 
-2. Non-blocking Transfer APIs
+2. Frame Header and Data APIs
 
    - ``hpm_uart_lin_master_send_head``: Send frame header
-     * Function: Send sync break, sync field, and PID
-     * Returns after writing data to FIFO
+     * Function: Generate sync break using GPIO delays, then write the sync field and PID to FIFO
+     * Blocks during break generation and returns after writing the header bytes to FIFO
 
    - ``hpm_uart_lin_master_send_data``: Send data and checksum
      * Function: Write data and checksum to UART FIFO
@@ -162,13 +162,15 @@ Master Mode Examples
 
 .. code-block:: c
 
-    /* Initiate transfer in main loop */
+    /* Initiate transfer in main loop; UART and interrupt controller are configured beforehand. */
+    uart_lin_send_complete = false;
     uart_lin_config.id = TEST_MASTER_SEND_ID;
     uart_lin_config.data.buff = send_data;
     uart_lin_config.data.length = TEST_MASTER_SEND_DATA_LENGTH;
     uart_lin_config.data.enhance_checksum = TEST_MASTER_SEND_ENHANCE_CHECKSUM;
     hpm_uart_lin_master_send_head(&uart_lin_config);
     hpm_uart_lin_master_send_data(&uart_lin_config);
+    uart_enable_irq(TEST_UART, uart_intr_tx_slot_avail);
 
     /* In interrupt handler */
     void uart_isr(void)
@@ -206,6 +208,14 @@ Here's an example using interrupt mode for receiving and sending data:
         .fifo_enable = true,
     };
 
+    /* Keep the data RX threshold above the maximum 9-byte response. */
+    uart_fifo_ctrl_t fifo_ctrl_data = {
+        .tx_fifo_level = uart_tx_fifo_trg_not_full,
+        .rx_fifo_level = uart_rx_fifo_trg_gt_three_quarters,
+        .dma_enable = false,
+        .fifo_enable = true,
+    };
+
     /* Process received frame header in interrupt */
     void uart_lin_check_head_and_respond(UART_Type *ptr, uint8_t *head_buff)
     {
@@ -215,8 +225,11 @@ Here's an example using interrupt mode for receiving and sending data:
         /* Check sync field and PID */
         if (0x55 != head_buff[0] ||
             pid != hpm_uart_lin_calculate_protected_id(id)) {
+            uart_disable_irq(ptr, uart_intr_rx_data_avail_or_timeout);
             return;
         }
+
+        uart_config_fifo_ctrl(ptr, &fifo_ctrl_data);
 
         switch (id) {
         case TEST_SLAVE_RECEIVE_ID:
@@ -227,6 +240,7 @@ Here's an example using interrupt mode for receiving and sending data:
             uart_lin_config.data.enhance_checksum = TEST_SLAVE_RECEIVE_ENHANCE_CHECKSUM;
             break;
         case TEST_SLAVE_SEND_ID:
+            uart_disable_irq(ptr, uart_intr_rx_data_avail_or_timeout);
             /* Configure send parameters and send data */
             uart_lin_config.pid = pid;
             uart_lin_config.data.buff = send_data;
@@ -234,6 +248,9 @@ Here's an example using interrupt mode for receiving and sending data:
             uart_lin_config.data.enhance_checksum = TEST_SLAVE_SEND_ENHANCE_CHECKSUM;
             hpm_uart_lin_slave_send_data(&uart_lin_config);
             uart_enable_irq(ptr, uart_intr_tx_slot_avail);
+            break;
+        default:
+            uart_disable_irq(ptr, uart_intr_rx_data_avail_or_timeout);
             break;
         }
     }
@@ -254,7 +271,7 @@ Here's an example using interrupt mode for receiving and sending data:
         }
 
         /* Receive and process frame header */
-        if (irq_id == uart_intr_id_rx_data_avail) {
+        if ((irq_id == uart_intr_id_rx_data_avail) && (head_index < 2)) {
             if (uart_check_status(TEST_UART, uart_stat_data_ready)) {
                 head_buff[head_index++] = uart_read_byte(TEST_UART);
             }

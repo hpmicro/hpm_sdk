@@ -2603,7 +2603,7 @@
       <BitField name="INTERRUPT" start="1" size="1"/>
     </Register>
     <Register name="INTEN" start="+0x2000" size="0x4">
-      <BitField name="INTERRUPT" start="0" size="1"/>
+      <BitField name="INTERRUPT" start="1" size="1"/>
     </Register>
     <Register name="CLAIM" start="+0x200004" size="0x4">
       <BitField name="INTERRUPT_ID" start="0" size="1"/>
@@ -26162,12 +26162,12 @@
       <BitField name="TIMEOUT" start="13" size="1"/>
       <BitField name="TRX_ERR" start="12" size="1"/>
       <BitField name="INSTR1_END" start="11" size="1"/>
-      <BitField name="INSTR0_END" start="10" size="1"/>
-      <BitField name="PTR1_END" start="9" size="1"/>
+      <BitField name="PTR1_END" start="10" size="1"/>
+      <BitField name="INSTR0_END" start="9" size="1"/>
       <BitField name="PTR0_END" start="8" size="1"/>
       <BitField name="INSTR1_ST" start="7" size="1"/>
-      <BitField name="INSTR0_ST" start="6" size="1"/>
-      <BitField name="PTR1_ST" start="5" size="1"/>
+      <BitField name="PTR1_ST" start="6" size="1"/>
+      <BitField name="INSTR0_ST" start="5" size="1"/>
       <BitField name="PTR0_ST" start="4" size="1"/>
       <BitField name="WDOG" start="2" size="1"/>
       <BitField name="EXCEPT" start="1" size="1"/>
@@ -26190,12 +26190,12 @@
       <BitField name="TIMEOUT" start="13" size="1"/>
       <BitField name="TRX_ERR" start="12" size="1"/>
       <BitField name="INSTR1_END" start="11" size="1"/>
-      <BitField name="INSTR0_END" start="10" size="1"/>
-      <BitField name="PTR1_END" start="9" size="1"/>
+      <BitField name="PTR1_END" start="10" size="1"/>
+      <BitField name="INSTR0_END" start="9" size="1"/>
       <BitField name="PTR0_END" start="8" size="1"/>
       <BitField name="INSTR1_ST" start="7" size="1"/>
-      <BitField name="INSTR0_ST" start="6" size="1"/>
-      <BitField name="PTR1_ST" start="5" size="1"/>
+      <BitField name="PTR1_ST" start="6" size="1"/>
+      <BitField name="INSTR0_ST" start="5" size="1"/>
       <BitField name="PTR0_ST" start="4" size="1"/>
       <BitField name="WDOG" start="2" size="1"/>
       <BitField name="EXCEPT" start="1" size="1"/>
@@ -26218,12 +26218,12 @@
       <BitField name="TIMEOUT" start="13" size="1"/>
       <BitField name="TRX_ERR" start="12" size="1"/>
       <BitField name="INSTR1_END" start="11" size="1"/>
-      <BitField name="INSTR0_END" start="10" size="1"/>
-      <BitField name="PTR1_END" start="9" size="1"/>
+      <BitField name="PTR1_END" start="10" size="1"/>
+      <BitField name="INSTR0_END" start="9" size="1"/>
       <BitField name="PTR0_END" start="8" size="1"/>
       <BitField name="INSTR1_ST" start="7" size="1"/>
-      <BitField name="INSTR0_ST" start="6" size="1"/>
-      <BitField name="PTR1_ST" start="5" size="1"/>
+      <BitField name="PTR1_ST" start="6" size="1"/>
+      <BitField name="INSTR0_ST" start="5" size="1"/>
       <BitField name="PTR0_ST" start="4" size="1"/>
       <BitField name="WDOG" start="2" size="1"/>
       <BitField name="EXCEPT" start="1" size="1"/>
@@ -26987,12 +26987,12 @@
       <BitField name="TIMEOUT" start="13" size="1"/>
       <BitField name="TRX_ERR" start="12" size="1"/>
       <BitField name="INSTR1_END" start="11" size="1"/>
-      <BitField name="INSTR0_END" start="10" size="1"/>
-      <BitField name="PTR1_END" start="9" size="1"/>
+      <BitField name="PTR1_END" start="10" size="1"/>
+      <BitField name="INSTR0_END" start="9" size="1"/>
       <BitField name="PTR0_END" start="8" size="1"/>
       <BitField name="INSTR1_ST" start="7" size="1"/>
-      <BitField name="INSTR0_ST" start="6" size="1"/>
-      <BitField name="PTR1_ST" start="5" size="1"/>
+      <BitField name="PTR1_ST" start="6" size="1"/>
+      <BitField name="INSTR0_ST" start="5" size="1"/>
       <BitField name="PTR0_ST" start="4" size="1"/>
       <BitField name="WDOG" start="2" size="1"/>
       <BitField name="EXCEPT" start="1" size="1"/>
@@ -27015,12 +27015,12 @@
       <BitField name="TIMEOUT" start="13" size="1"/>
       <BitField name="TRX_ERR" start="12" size="1"/>
       <BitField name="INSTR1_END" start="11" size="1"/>
-      <BitField name="INSTR0_END" start="10" size="1"/>
-      <BitField name="PTR1_END" start="9" size="1"/>
+      <BitField name="PTR1_END" start="10" size="1"/>
+      <BitField name="INSTR0_END" start="9" size="1"/>
       <BitField name="PTR0_END" start="8" size="1"/>
       <BitField name="INSTR1_ST" start="7" size="1"/>
-      <BitField name="INSTR0_ST" start="6" size="1"/>
-      <BitField name="PTR1_ST" start="5" size="1"/>
+      <BitField name="PTR1_ST" start="6" size="1"/>
+      <BitField name="INSTR0_ST" start="5" size="1"/>
       <BitField name="PTR0_ST" start="4" size="1"/>
       <BitField name="WDOG" start="2" size="1"/>
       <BitField name="EXCEPT" start="1" size="1"/>
@@ -27043,12 +27043,12 @@
       <BitField name="TIMEOUT" start="13" size="1"/>
       <BitField name="TRX_ERR" start="12" size="1"/>
       <BitField name="INSTR1_END" start="11" size="1"/>
-      <BitField name="INSTR0_END" start="10" size="1"/>
-      <BitField name="PTR1_END" start="9" size="1"/>
+      <BitField name="PTR1_END" start="10" size="1"/>
+      <BitField name="INSTR0_END" start="9" size="1"/>
       <BitField name="PTR0_END" start="8" size="1"/>
       <BitField name="INSTR1_ST" start="7" size="1"/>
-      <BitField name="INSTR0_ST" start="6" size="1"/>
-      <BitField name="PTR1_ST" start="5" size="1"/>
+      <BitField name="PTR1_ST" start="6" size="1"/>
+      <BitField name="INSTR0_ST" start="5" size="1"/>
       <BitField name="PTR0_ST" start="4" size="1"/>
       <BitField name="WDOG" start="2" size="1"/>
       <BitField name="EXCEPT" start="1" size="1"/>
@@ -32758,6 +32758,7 @@
     <Register name="CTRL" start="+0x0" size="0x4">
       <BitField name="BTO" start="24" size="5"/>
       <BitField name="CTO" start="16" size="8"/>
+      <BitField name="WAIT_POL" start="6" size="1"/>
       <BitField name="DQS" start="2" size="1"/>
       <BitField name="DIS" start="1" size="1"/>
       <BitField name="RST" start="0" size="1"/>
@@ -32841,6 +32842,8 @@
       <BitField name="ADVH" start="11" size="1"/>
       <BitField name="ADVP" start="10" size="1"/>
       <BitField name="ADM" start="8" size="2"/>
+      <BitField name="WAITSP" start="3" size="1"/>
+      <BitField name="WAITEN" start="2" size="1"/>
       <BitField name="PORTSZ" start="0" size="1"/>
     </Register>
     <Register name="SRCTRL1" start="+0x74" size="0x4">
@@ -32852,6 +32855,9 @@
       <BitField name="AS" start="8" size="4"/>
       <BitField name="CEH" start="4" size="4"/>
       <BitField name="CES" start="0" size="4"/>
+    </Register>
+    <Register name="SRCTRL4" start="+0x78" size="0x4">
+      <BitField name="CEITV" start="24" size="4"/>
     </Register>
     <Register name="SADDR" start="+0x90" size="0x4">
       <BitField name="SA" start="0" size="32"/>
@@ -32892,6 +32898,8 @@
       <BitField name="ADVH" start="11" size="1"/>
       <BitField name="ADVP" start="10" size="1"/>
       <BitField name="ADM" start="8" size="2"/>
+      <BitField name="WAITSP" start="3" size="1"/>
+      <BitField name="WAITEN" start="2" size="1"/>
       <BitField name="PORTSZ" start="0" size="1"/>
     </Register>
     <Register name="SRCTRL3" start="+0x124" size="0x4">
@@ -32903,6 +32911,9 @@
       <BitField name="AS" start="8" size="4"/>
       <BitField name="CEH" start="4" size="4"/>
       <BitField name="CES" start="0" size="4"/>
+    </Register>
+    <Register name="SRCTRL5" start="+0x128" size="0x4">
+      <BitField name="CEITV" start="24" size="4"/>
     </Register>
     <Register name="DLYCFG" start="+0x150" size="0x4">
       <BitField name="OE" start="13" size="1"/>
@@ -40468,12 +40479,6 @@
       <BitField name="ENABLE" start="28" size="1"/>
       <BitField name="DIV" start="0" size="6"/>
     </Register>
-    <Register name="PLL_PLL0_DIV_DIV2" start="+0xc8" size="0x4">
-      <BitField name="BUSY" start="31" size="1"/>
-      <BitField name="RESPONSE" start="29" size="1"/>
-      <BitField name="ENABLE" start="28" size="1"/>
-      <BitField name="DIV" start="0" size="6"/>
-    </Register>
     <Register name="PLL_PLL1_MFI" start="+0x100" size="0x4">
       <BitField name="BUSY" start="31" size="1"/>
       <BitField name="RESPONSE" start="29" size="1"/>
@@ -40563,62 +40568,6 @@
       <BitField name="DIV" start="0" size="6"/>
     </Register>
     <Register name="PLL_PLL2_DIV_DIV1" start="+0x1c4" size="0x4">
-      <BitField name="BUSY" start="31" size="1"/>
-      <BitField name="RESPONSE" start="29" size="1"/>
-      <BitField name="ENABLE" start="28" size="1"/>
-      <BitField name="DIV" start="0" size="6"/>
-    </Register>
-    <Register name="PLL_PLL2_DIV_DIV2" start="+0x1c8" size="0x4">
-      <BitField name="BUSY" start="31" size="1"/>
-      <BitField name="RESPONSE" start="29" size="1"/>
-      <BitField name="ENABLE" start="28" size="1"/>
-      <BitField name="DIV" start="0" size="6"/>
-    </Register>
-    <Register name="PLL_PLL3_MFI" start="+0x200" size="0x4">
-      <BitField name="BUSY" start="31" size="1"/>
-      <BitField name="RESPONSE" start="29" size="1"/>
-      <BitField name="ENABLE" start="28" size="1"/>
-      <BitField name="MFI" start="0" size="7"/>
-    </Register>
-    <Register name="PLL_PLL3_MFN" start="+0x204" size="0x4">
-      <BitField name="MFN" start="0" size="30"/>
-    </Register>
-    <Register name="PLL_PLL3_MFD" start="+0x208" size="0x4">
-      <BitField name="MFD" start="0" size="30"/>
-    </Register>
-    <Register name="PLL_PLL3_SS_STEP" start="+0x20c" size="0x4">
-      <BitField name="STEP" start="0" size="30"/>
-    </Register>
-    <Register name="PLL_PLL3_SS_STOP" start="+0x210" size="0x4">
-      <BitField name="STOP" start="0" size="30"/>
-    </Register>
-    <Register name="PLL_PLL3_CONFIG" start="+0x214" size="0x4">
-      <BitField name="SPREAD" start="8" size="1"/>
-      <BitField name="REFSEL" start="0" size="1"/>
-    </Register>
-    <Register name="PLL_PLL3_LOCKTIME" start="+0x218" size="0x4">
-      <BitField name="LOCKTIME" start="0" size="16"/>
-    </Register>
-    <Register name="PLL_PLL3_STEPTIME" start="+0x21c" size="0x4">
-      <BitField name="STEPTIME" start="0" size="16"/>
-    </Register>
-    <Register name="PLL_PLL3_ADVANCED" start="+0x220" size="0x4">
-      <BitField name="SLOW" start="28" size="1"/>
-      <BitField name="DITHER" start="24" size="1"/>
-    </Register>
-    <Register name="PLL_PLL3_DIV_DIV0" start="+0x240" size="0x4">
-      <BitField name="BUSY" start="31" size="1"/>
-      <BitField name="RESPONSE" start="29" size="1"/>
-      <BitField name="ENABLE" start="28" size="1"/>
-      <BitField name="DIV" start="0" size="6"/>
-    </Register>
-    <Register name="PLL_PLL3_DIV_DIV1" start="+0x244" size="0x4">
-      <BitField name="BUSY" start="31" size="1"/>
-      <BitField name="RESPONSE" start="29" size="1"/>
-      <BitField name="ENABLE" start="28" size="1"/>
-      <BitField name="DIV" start="0" size="6"/>
-    </Register>
-    <Register name="PLL_PLL3_DIV_DIV2" start="+0x248" size="0x4">
       <BitField name="BUSY" start="31" size="1"/>
       <BitField name="RESPONSE" start="29" size="1"/>
       <BitField name="ENABLE" start="28" size="1"/>

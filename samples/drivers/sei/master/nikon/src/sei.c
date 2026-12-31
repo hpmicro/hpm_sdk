@@ -11,7 +11,11 @@
 #include "hpm_sei_drv.h"
 #include "hpm_interrupt.h"
 
+#define NIKON_RECOVERY_DELAY_MS (1000U)
+#define NIKON_IRQ_MASK (sei_irq_latch1_event | sei_irq_trx_err_event | sei_irq_wdog_event)
 #define CDF(n) (n)
+
+static volatile bool recovery_pending;
 
 int main(void)
 {
@@ -269,8 +273,8 @@ int main(void)
     sei_set_engine_enable(BOARD_SEI, BOARD_SEI_CTRL, true);
 
     /* [8] interrupt config */
-    sei_clear_irq_flag(BOARD_SEI, BOARD_SEI_CTRL, sei_irq_latch1_event | sei_irq_trx_err_event | sei_irq_wdog_event);
-    sei_set_irq_enable(BOARD_SEI, BOARD_SEI_CTRL, sei_irq_latch1_event | sei_irq_trx_err_event | sei_irq_wdog_event, true);
+    sei_clear_irq_flag(BOARD_SEI, BOARD_SEI_CTRL, NIKON_IRQ_MASK);
+    sei_set_irq_enable(BOARD_SEI, BOARD_SEI_CTRL, NIKON_IRQ_MASK, true);
     intc_m_enable_irq_with_priority(BOARD_SEI_IRQn, 1);
 
     /* [9] trigger config */
@@ -284,7 +288,29 @@ int main(void)
     sei_trigger_input_config_init(BOARD_SEI, BOARD_SEI_CTRL, &trigger_input_conifg);
 
     while (1) {
-        ;
+        if (recovery_pending) {
+            /* Keep communication stopped during the retry delay; do not wait in the ISR. */
+            board_delay_ms(NIKON_RECOVERY_DELAY_MS);
+            sei_set_engine_rewind(BOARD_SEI, BOARD_SEI_CTRL);
+            sei_set_command_rewind(BOARD_SEI, BOARD_SEI_CTRL);
+            sei_set_data_rewind(BOARD_SEI, SEI_DAT_2);
+            sei_set_data_rewind(BOARD_SEI, SEI_DAT_3);
+            sei_set_data_rewind(BOARD_SEI, SEI_DAT_4);
+            sei_set_data_rewind(BOARD_SEI, SEI_DAT_5);
+            sei_set_data_rewind(BOARD_SEI, SEI_DAT_6);
+            sei_set_data_rewind(BOARD_SEI, SEI_DAT_7);
+            sei_set_data_rewind(BOARD_SEI, SEI_DAT_8);
+            sei_set_data_rewind(BOARD_SEI, SEI_DAT_9);
+            /* Discard any partial reception collected while the data lines were settling. */
+            sei_restart_asynchronous_xcvr(BOARD_SEI, BOARD_SEI_CTRL);
+            sei_clear_irq_flag(BOARD_SEI, BOARD_SEI_CTRL, sei_get_irq_flag(BOARD_SEI, BOARD_SEI_CTRL));
+            recovery_pending = false;
+            printf("Restarting sei communication!\n");
+            sei_set_irq_enable(BOARD_SEI, BOARD_SEI_CTRL, NIKON_IRQ_MASK, true);
+            sei_set_engine_enable(BOARD_SEI, BOARD_SEI_CTRL, true);
+            /* Direct periodic triggering starts communication immediately; enable it last. */
+            sei_set_trig_input_period_enable(BOARD_SEI, BOARD_SEI_CTRL, true);
+        }
     }
 }
 
@@ -295,10 +321,30 @@ void isr_sei(void)
     uint32_t sample_latch_tm;
     uint32_t update_latch_tm;
     uint32_t delta;
+    bool wdog_event;
+    bool trx_error;
 
     irq_flag = sei_get_irq_flag(BOARD_SEI, BOARD_SEI_CTRL);
     sei_clear_irq_flag(BOARD_SEI, BOARD_SEI_CTRL, irq_flag);
     irq_flag &= sei_get_irq_enable_status(BOARD_SEI, BOARD_SEI_CTRL);
+
+    wdog_event = ((irq_flag & sei_irq_wdog_event) != 0U) ? true : false;
+    trx_error = ((irq_flag & sei_irq_trx_err_event) != 0U) ? true : false;
+    /* Watchdog timeouts require delayed recovery. */
+    if (wdog_event) {
+        sei_set_irq_enable(BOARD_SEI, BOARD_SEI_CTRL, NIKON_IRQ_MASK, false);
+        sei_set_trig_input_period_enable(BOARD_SEI, BOARD_SEI_CTRL, false);
+        sei_set_engine_enable(BOARD_SEI, BOARD_SEI_CTRL, false);
+        recovery_pending = true;
+        printf("WDG Active!\n");
+    }
+    if (trx_error) {
+        printf("TRX Error!\n");
+    }
+    /* Skip position output when a watchdog timeout or transfer error is reported. */
+    if (wdog_event || trx_error) {
+        return;
+    }
 
     if ((irq_flag & sei_irq_latch1_event) != 0) {
         sample_latch_tm = sei_get_latch_time(BOARD_SEI, BOARD_SEI_CTRL, SEI_LATCH_0);
@@ -309,27 +355,6 @@ void isr_sei(void)
                 sei_get_data_value(BOARD_SEI, SEI_DAT_8),
                 sei_get_crc_value(BOARD_SEI, SEI_DAT_9),
                 delta / (clock_get_frequency(BOARD_MOTOR_CLK_NAME) / 10000000));
-    }
-
-    if ((irq_flag & sei_irq_wdog_event) != 0) {
-        sei_set_engine_enable(BOARD_SEI, BOARD_SEI_CTRL, false);
-        sei_set_engine_rewind(BOARD_SEI, BOARD_SEI_CTRL);
-        sei_set_command_rewind(BOARD_SEI, BOARD_SEI_CTRL);
-        sei_set_data_rewind(BOARD_SEI, SEI_DAT_2);
-        sei_set_data_rewind(BOARD_SEI, SEI_DAT_3);
-        sei_set_data_rewind(BOARD_SEI, SEI_DAT_4);
-        sei_set_data_rewind(BOARD_SEI, SEI_DAT_5);
-        sei_set_data_rewind(BOARD_SEI, SEI_DAT_6);
-        sei_set_data_rewind(BOARD_SEI, SEI_DAT_7);
-        sei_set_data_rewind(BOARD_SEI, SEI_DAT_8);
-        sei_set_data_rewind(BOARD_SEI, SEI_DAT_9);
-        sei_restart_asynchronous_xcvr(BOARD_SEI, BOARD_SEI_CTRL);
-        sei_set_engine_enable(BOARD_SEI, BOARD_SEI_CTRL, true);
-        printf("WDG Active!\n");
-    }
-
-    if ((irq_flag & sei_irq_trx_err_event) != 0) {
-        printf("TRX Error!\n");
     }
 }
 

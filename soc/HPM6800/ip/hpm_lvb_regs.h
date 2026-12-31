@@ -10,13 +10,13 @@
 #define HPM_LVB_H
 
 typedef struct {
-    __RW uint32_t CTRL;                        /* 0x0: control register */
-    __R  uint8_t  RESERVED0[12];               /* 0x4 - 0xF: Reserved */
-    __R  uint32_t PHY_STAT;                    /* 0x10: LVDS TX PHY Status register */
-    __RW uint32_t PHY_POW_CTRL[2];             /* 0x14 - 0x18: LVDS0 PHY power control register */
+    HPM_REG_RW uint32_t CTRL;                        /* 0x0: control register */
+    HPM_REG_RO uint8_t  RESERVED0[12];               /* 0x4 - 0xF: Reserved */
+    HPM_REG_RO uint32_t PHY_STAT;                    /* 0x10: LVDS TX PHY Status register */
+    HPM_REG_RW uint32_t PHY_POW_CTRL[2];             /* 0x14 - 0x18: LVDS0 PHY power control register */
     struct {
-        __RW uint32_t CTL0;                    /* 0x1C: TX PHY Setting */
-        __RW uint32_t CTL1;                    /* 0x20: TX_PHY Setting */
+        HPM_REG_RW uint32_t CTL0;                    /* 0x1C: TX PHY Setting */
+        HPM_REG_RW uint32_t CTL1;                    /* 0x20: TX_PHY Setting */
     } TX_PHY[10];
 } LVB_Type;
 

@@ -16,7 +16,7 @@ OpENer Motor示例用于演示使用OpENer通过Ethernet/IP(EIP)协议实现远�
 
   - 带Ethernet的开发板，请参考具体开发板  :ref:`引脚描述 <board_resource>`  查看Ethernet硬件
 
-    - **根据开发板的硬件配置，在CMakeLists.txt中选择相应的RMII/RGMII，和phy芯片。**
+    - **ENET 接口（RMII/RGMII）和 PHY 芯片由 board 配置自动选择，无需修改 CMakeLists.txt。**
 
   - 带网口的PC
 
@@ -174,15 +174,9 @@ IO操作
    LwIP Version: 2.1.2
 
    Speed mode, motor run, speed is: 0.000000.
-   Enet phy init passed !
-   Link Status: Down
-   Link Status: Down
-   Link Status: Up
-   Link Speed:  100Mbps
-   Link Duplex: Full duplex
+
    IPv4 Address: 192.168.100.10
-   IPv4 Netmask: 255.255.255.0
-   IPv4 Gateway: 192.168.100.1
+   [lwip_enet] [I: hpm_lwip_enet_phy_adjust_link:1739]: en0(RTL8211F@2): link up speed=1000M duplex=full
    Message received from host!
 
 当主机改变电机速度时，将根据控制信息打印以下信息。

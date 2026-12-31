@@ -47,8 +47,6 @@ UAC2 Speaker and Microphone
 
   ​	（1） 打开PC音乐播放器，选择一首歌曲，点击“播放”按钮
 
-
-
 	  .. image:: doc/uac2_speaker_mic_play.png
 	     :alt:
 

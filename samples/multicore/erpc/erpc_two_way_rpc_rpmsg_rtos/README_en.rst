@@ -61,7 +61,7 @@ Please reference :ref:`Multicore General Description <multicore_general_descript
 Running Results
 ---------------
 
-- Taking HPM6750EVKMINI as an example, when the project runs successfully, The serial port terminal will output the following information:
+- When the project runs successfully, The serial port terminal will output the following information:
 
 
 .. code-block:: console

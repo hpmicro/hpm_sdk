@@ -1,15 +1,15 @@
 {
-  "clientKey": "dd7aab4f6940693cda5868edc3e9b353",
-  "secretKey": "83fb3d28e426f9f74766c1c8a9552204",
+  "clientKey": "348767986e8c1f1bf24b070387939a71",
+  "secretKey": "4818c6bbbb01ab0c3f793723d4912622",
   "content": {
-    "pid": "deaa06dd-89f3-4a98-bf45-04febccdb241",
+    "pid": "52292f55-f637-493e-8ffc-59ac629fc256",
     "info": {
       "projectName": "tool_config",
       "sdkName": "1.12.0",
       "socName": "HPM6750",
       "packageName": "BGA289",
-      "createTime": 1781447351173,
-      "updateTime": 1781447352705,
+      "createTime": 1796113918956,
+      "updateTime": 1796113919047,
       "vscodePid": "2759cdff-7ebe-46e5-a305-5c0b928fe16d"
     },
     "pinmux": {
@@ -2501,6 +2501,15 @@
             "clk_ptmr": 1
           }
         },
+        "init_puart_clock": {
+          "selectClocks": {
+            "srcClocks": [],
+            "funcClocks": []
+          },
+          "enableClocks": {
+            "clk_puart": 0
+          }
+        },
         "init_sdxc0_clock": {
           "selectClocks": {
             "srcClocks": [],
@@ -2742,6 +2751,7 @@
         "init_uart6_clock",
         "init_uart13_clock",
         "init_uart14_clock",
+        "init_puart_clock",
         "init_i2c0_clock",
         "init_i2c1_clock",
         "init_i2c2_clock",

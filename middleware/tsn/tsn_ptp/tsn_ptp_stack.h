@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2026 HPMicro
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ */
 /*!
  * Copyright (C) Fraunhofer-Institut for Photonic Microsystems (IPMS)
  * Maria-Reiche-Str. 2
@@ -190,6 +196,12 @@ typedef struct {
     int32_t clkFrqOfsScaled;
     int32_t gmOffset;
     int32_t gmOffsetSum;
+    int32_t servoY;
+    int32_t servoN;
+    int64_t servoDriftPpb;
+    uint8_t servoOutStreak;
+    uint8_t servoLastSkip;
+    uint8_t servoLastPath;
     int8_t logSyncIval;
     uint8_t hasSyncRcvd;
 } tsn_ptp_sync_t;

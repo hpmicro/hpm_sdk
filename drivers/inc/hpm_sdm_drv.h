@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2025 HPMicro
+ * Copyright (c) 2022-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -241,7 +241,7 @@ static inline void sdm_enable_channel_by_mask(SDM_Type *ptr, uint32_t ch_mask)
 static inline void sdm_set_channel_sampling_mode(SDM_Type *ptr, uint8_t ch_index, sdm_sampling_mode_t mode)
 {
     ptr->CTRL &= ~CHN_SAMPLING_MODE_MASK(ch_index);
-    ptr->CTRL |= mode << (SDM_CTRL_CHMD_SHIFT + ch_index);
+    ptr->CTRL |= mode << CHN_SAMPLING_MODE_SHIFT(ch_index);
 }
 
 /**

@@ -25,9 +25,7 @@ I2C
 
 - 支持总线死锁恢复。此项支持需要看SOC的 `hpm_soc_ip_feature.h` 是否定义 `HPM_IP_FEATURE_I2C_SUPPORT_RESET` 宏
 - 具有4字节硬件FIFO缓冲。具体深度可查看 `hpm_soc_feature.h` 的 `I2C_SOC_FIFO_SIZE` 宏定义或者使用 `hpm_i2c_drv.h` 的 `i2c_get_fifo_size` API接口获取
-- 单次传输支持最大长度为4096字节。具体长度可查看 `hpm_soc_feature.h` 的 `I2C_SOC_TRANSFER_COUNT_MAX` 宏定义
-
-
+- 单次传输的最大长度取决于SOC，具体请查看对应 `hpm_soc_feature.h` 的 `I2C_SOC_TRANSFER_COUNT_MAX` 宏定义
 
 I2C初始化
 --------------
@@ -114,13 +112,13 @@ I2C初始化
 
   .. code-block:: c
 
-        /* I20C时钟源开启，相关引脚初始化，不做举例... */
+        /* I2C时钟源开启，相关引脚初始化，不做举例... */
         /* I2C0初始化，作为主机。 */
 
         i2c_config_t i2c_config;
         uint32_t i2c_clk_freq = clock_get_frequency(clock_i2c0);
-        i2c_config.is_10bit_addressing = false,
-        i2c_config.i2c_mode = i2c_mode_normal,
+        i2c_config.is_10bit_addressing = false;
+        i2c_config.i2c_mode = i2c_mode_normal;
         hpm_stat_t status = i2c_init_master(HPM_I2C0, i2c_clk_freq, &i2c_config);
 
 
@@ -174,12 +172,12 @@ I2C初始化
 
     .. code-block:: c
 
-        /* I20C时钟源开启，相关引脚初始化，不做举例... */
+        /* I2C时钟源开启，相关引脚初始化，不做举例... */
         /* I2C0初始化，作为从机。 */
         i2c_config_t i2c_config;
         uint32_t i2c_clk_freq = clock_get_frequency(clock_i2c0);
-        i2c_config.is_10bit_addressing = false,
-        i2c_config.i2c_mode = i2c_mode_normal,
+        i2c_config.is_10bit_addressing = false;
+        i2c_config.i2c_mode = i2c_mode_normal;
         hpm_stat_t status = i2c_init_slave(HPM_I2C0, i2c_clk_freq, &i2c_config, 0x10);
 
 
@@ -515,10 +513,11 @@ polling传输
       .. code-block:: c
 
             uint8_t buf[10];
+            hpm_stat_t stat;
 
-            /* 等待主机写入数据 */
+            /* 等待主机从本从机读取数据 */
             do {
-                stat = i2c_slave_write(TEST_I2C, data_buff, TEST_TRANSFER_DATA_IN_BYTE);
+                stat = i2c_slave_write(HPM_I2C0, buf, sizeof(buf));
             } while (stat == status_fail);
 
     - 从机从主机读取10个字节的数据
@@ -526,10 +525,11 @@ polling传输
       .. code-block:: c
 
             uint8_t buf[10];
+            hpm_stat_t stat;
 
-            /* 等待主机读取数据 */
+            /* 等待主机向本从机写入数据 */
             do {
-                stat = i2c_slave_read(TEST_I2C, data_buff, TEST_TRANSFER_DATA_IN_BYTE);
+                stat = i2c_slave_read(HPM_I2C0, buf, sizeof(buf));
             } while (stat == status_fail);
 
 
@@ -658,7 +658,7 @@ polling传输
   - 注意：
 
     - 配置DMA参数后，需要先调用此API设置DMA传输参数。具体可参考 **I2C示例** 中的DMA示例。
-    - 等待地址命中，再读取传输方向，若是读取方向，则DMA配置比如源地址为I2C数据寄存器地址等，若是写入方向，则DMA配置比如源地址为I2C数据寄存器地址等。
+    - 等待地址命中后再判断方向：从机接收时，DMA源地址为I2C数据寄存器，目的地址为接收缓冲区；从机发送时，DMA源地址为发送缓冲区，目的地址为I2C数据寄存器。
     - 等待地址命中可以使用地址命中中断，也可以使用轮询方式等待地址命中。
     - 轮询方式可以使用 `i2c_get_status` API获取地址命中状态。
     - 读取传输方向可以使用 `i2c_is_writing` 和 `i2c_is_reading` API获取传输方向。
@@ -689,10 +689,10 @@ polling传输
             }
             /* 等待I2C传输完成 */
             do {
-                status = i2c_get_status(ptr);
+                status = i2c_get_status(HPM_I2C0);
             } while (!(status & I2C_STATUS_CMPL_MASK));
             /* 清除CMPL标志位 避免影响下一次传输 */
-            i2c_clear_status(ptr, status);
+            i2c_clear_status(HPM_I2C0, status);
 
     - 从机轮询方式从主机读取10个字节的数据
 
@@ -718,10 +718,10 @@ polling传输
             }
             /* 等待I2C传输完成 */
             do {
-                status = i2c_get_status(ptr);
+                status = i2c_get_status(HPM_I2C0);
             } while (!(status & I2C_STATUS_CMPL_MASK));
             /* 清除CMPL标志位 避免影响下一次传输 */
-            i2c_clear_status(ptr, status);
+            i2c_clear_status(HPM_I2C0, status);
 
 
 I2C中断
@@ -767,7 +767,7 @@ I2C中断
 
     .. code-block:: c
 
-        hpm_stat_t i2c_enable_irq(I2C_Type *ptr, uint32_t mask);
+        void i2c_enable_irq(I2C_Type *ptr, uint32_t mask);
 
     - 参数说明：
 
@@ -788,7 +788,7 @@ I2C中断
 
     .. code-block:: c
 
-        hpm_stat_t i2c_disable_irq(I2C_Type *ptr, uint32_t mask);
+        void i2c_disable_irq(I2C_Type *ptr, uint32_t mask);
 
     - 参数说明：
 

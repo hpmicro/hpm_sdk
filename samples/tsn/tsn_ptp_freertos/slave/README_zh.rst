@@ -20,7 +20,7 @@ tsn_ptp_freertos_slave
 工程配置
 ------------
 
-- 无
+- 可选 ``-DPTP4TSYNC_BOOT_VERBOSE=1``，打印 ``add domain`` 、 ``add port`` 、 ``set prio`` 等启动流水。默认关闭
 
 运行示例
 ------------
@@ -35,15 +35,17 @@ tsn_ptp_freertos_slave
    This is a TSW demo: PTP Slave
    TSW phy init passed !
    starting task 'syn eth0' ... done
-   PTP4TSYNC | add domain 0
-   PTP4TSYNC | set ptp traffic priority=0 (Background) for domain 0
-   PTP4TSYNC | add eth0 to domain 0
+   PTP4TSYNC | SYNC INTERVAL TIMER : 125 ms
+   PTP4TSYNC | ANNOUNCE INTERVAL TIMER : 1000 ms
+   PTP4TSYNC | PDELAY INTERVAL TIMER : 1000 ms
+   PTP4TSYNC | logSync=-3 logAnnc=0 logPdelay=0
+   PTP4TSYNC | defer tx pdreq=1 annc=1
+   PTP4TSYNC | syncReceiptTimeout=3 announceReceiptTimeout=3
+   PTP4TSYNC | prio1=254 prio2=255 clockClass=248
    Link Status: Down
    Link Status: Up
    Link Speed:  1000Mbps
    Link Duplex: Full duplex
-   domain   0: domaintime=1725874203.019739580 or Mon Sep 09 09:30:03 2024
    PTP4TSYNC | assign sync source to domain 0
-   domain   0: domaintime=1726133607.430393244 or Thu Sep 12 09:33:27 2024
-   domain   0: domaintime=1726133610.436395863 or Thu Sep 12 09:33:30 2024
+   domain 0 slave t=1726133427.100366719 gmOffset=-5ns delay=18904ns ppb=-6924 skip=0 last=ch
 

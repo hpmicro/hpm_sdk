@@ -71,7 +71,7 @@ struct usb_bos_descriptor bos_desc = {
 };
 
 static const uint8_t device_descriptor[] = {
-    USB_DEVICE_DESCRIPTOR_INIT(USB_2_1, 0xEF, 0x02, 0x01, 0xcafe, USBD_PID, 0x0002, 0x01)
+    USB_DEVICE_DESCRIPTOR_INIT(USB_2_1, 0xEF, 0x02, 0x01, 0xcafe, 0xffff, 0x0002, 0x01)
 };
 
 static const uint8_t config_descriptor_hs[] = {

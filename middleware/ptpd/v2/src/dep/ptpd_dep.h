@@ -135,11 +135,16 @@ Boolean netShutdown(NetPath*);
 Integer32 netSelect(NetPath*, const TimeInternal*);
 ssize_t netRecvEvent(NetPath*, Octet*, TimeInternal*);
 ssize_t netRecvGeneral(NetPath*, Octet*, TimeInternal*);
-ssize_t netSendEvent(NetPath*, const Octet*, UInteger16, TimeInternal*);
+ssize_t netSendEvent(NetPath*, const Octet*, UInteger16, struct pbuf **out_pbuf);
 ssize_t netSendGeneral(NetPath*, const Octet*, UInteger16);
 ssize_t netSendPeerGeneral(NetPath*, const Octet*, UInteger16);
-ssize_t netSendPeerEvent(NetPath*, const Octet*, UInteger16, TimeInternal*);
+ssize_t netSendPeerEvent(NetPath*, const Octet*, UInteger16, struct pbuf **out_pbuf);
 void netEmptyEventQ(NetPath *netPath);
+
+/* Transmit-timestamp harvesting: read and release are separate so a slot can be
+ * released without consuming its value. */
+ts_state_t netTsGet(struct pbuf *pbuf, TimeInternal *time);
+void       netTsDrop(struct pbuf *pbuf);
 /** \}*/
 
 /** \name servo.c

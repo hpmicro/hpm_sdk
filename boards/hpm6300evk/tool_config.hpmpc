@@ -1,15 +1,15 @@
 {
-  "clientKey": "79127c65a30927b2384eac8fdd615826",
-  "secretKey": "0fedcab461e92a2604c2db051bafb87f",
+  "clientKey": "48515190fbc4d26729c488952a68758e",
+  "secretKey": "fa9a2cae06ce6b033052847533128e6c",
   "content": {
-    "pid": "66358f7d-7d95-400c-824d-444218e9803a",
+    "pid": "48f753ab-b675-48aa-984b-d1745fe029fb",
     "info": {
       "projectName": "tool_config",
       "sdkName": "1.12.0",
       "socName": "HPM6360",
       "packageName": "LQFP144",
-      "createTime": 1787129548195,
-      "updateTime": 1789026385397,
+      "createTime": 1796113918378,
+      "updateTime": 1796610387502,
       "vscodePid": "e4f7df54-856d-4289-8325-e965d40bffed"
     },
     "pinmux": {
@@ -89,6 +89,18 @@
               "signal": "DAC0.A.OUT",
               "padCtls": {},
               "annotation": "DAC0.OUT"
+            }
+          }
+        },
+        "init_dao_pins": {
+          "selectPins": {
+            "PC11": {
+              "signal": "DAOL.C.N",
+              "padCtls": {}
+            },
+            "PC12": {
+              "signal": "DAOL.C.P",
+              "padCtls": {}
             }
           }
         },
@@ -523,6 +535,30 @@
             }
           }
         },
+        "init_i2s1_pins": {
+          "selectPins": {
+            "PC07": {
+              "signal": "I2S1.A.MCLK",
+              "padCtls": {}
+            },
+            "PC09": {
+              "signal": "I2S1.AB.BCLK",
+              "padCtls": {}
+            },
+            "PC08": {
+              "signal": "I2S1.AB.FCLK",
+              "padCtls": {}
+            },
+            "PC10": {
+              "signal": "I2S1.AB.RXD[0]",
+              "padCtls": {}
+            },
+            "PC06": {
+              "signal": "I2S1.AB.TXD[0]",
+              "padCtls": {}
+            }
+          }
+        },
         "init_led_pins": {
           "selectPins": {
             "PA07": {
@@ -945,7 +981,9 @@
         "init_gptmr2_channel2_pin_as_output",
         "init_gptmr2_channel0_pin_as_capture",
         "init_brownout_indicate_pin",
-        "init_trgm_gptmr2_cap2_invert_pins"
+        "init_trgm_gptmr2_cap2_invert_pins",
+        "init_i2s1_pins",
+        "init_dao_pins"
       ]
     },
     "clock": {
@@ -1117,10 +1155,14 @@
             ]
           },
           "enableClocks": {},
-          "funcClkConfig": {
-            "clk_top_mct0": {
-              "from": "osc24m",
-              "divFactor": 1
+          "pllClkConfig": {
+            "pll1": {
+              "params": {
+                "mfd": 240000000,
+                "mfi": 27,
+                "mfn": 0,
+                "frequency": 648000000
+              }
             }
           },
           "srcClkConfig": {
@@ -1131,14 +1173,10 @@
               "divFactor": 5
             }
           },
-          "pllClkConfig": {
-            "pll1": {
-              "params": {
-                "mfd": 240000000,
-                "mfi": 27,
-                "mfn": 0,
-                "frequency": 648000000
-              }
+          "funcClkConfig": {
+            "clk_top_mct0": {
+              "from": "osc24m",
+              "divFactor": 1
             }
           }
         },
@@ -1245,16 +1283,13 @@
             "funcClocks": [
               "clk_top_eth0"
             ],
-            "pllVcoClocks": []
+            "pllVcoClocks": [],
+            "selfOnlyFuncClocks": []
           },
           "enableClocks": {},
-          "pllClkConfig": {
-            "pll2": {
-              "params": {
-                "mfi": 41,
-                "mfn": 160000000,
-                "mfd": 240000000
-              }
+          "srcClkConfig": {
+            "clk1_pll2": {
+              "divFactor": 15
             }
           },
           "funcClkConfig": {
@@ -1266,11 +1301,6 @@
           "annotation": {
             "clk_top_eth0": "eth0 = pll2_clk1 / 5 = 50MHz RMII reference",
             "clk1_pll2": "pll2_clk1 = PLL2(1GHz) / 4 = 250MHz; board_init_enet_rmii_reference_clock() already set PLL2 to 1GHz"
-          },
-          "srcClkConfig": {
-            "clk1_pll2": {
-              "divFactor": 15
-            }
           }
         },
         "init_enet_ptp0_clock": {
@@ -1447,7 +1477,7 @@
             ]
           },
           "enableClocks": {
-            "clk_top_i2s0": "0"
+            "clk_top_i2s0": 0
           },
           "funcClkConfig": {
             "clk_top_aud0": {
@@ -1472,7 +1502,7 @@
             ]
           },
           "enableClocks": {
-            "clk_top_i2s0": "0"
+            "clk_top_i2s0": 0
           }
         },
         "init_i2s1_clock_22050": {
@@ -1491,7 +1521,7 @@
             ]
           },
           "enableClocks": {
-            "clk_top_i2s1": "0"
+            "clk_top_i2s1": 0
           },
           "funcClkConfig": {
             "clk_top_aud1": {
@@ -1523,7 +1553,7 @@
             ]
           },
           "enableClocks": {
-            "clk_top_i2s1": "0"
+            "clk_top_i2s1": 0
           },
           "funcClkConfig": {
             "clk_top_aud1": {
@@ -1548,6 +1578,15 @@
           },
           "enableClocks": {
             "clk_ptmr": 1
+          }
+        },
+        "init_puart_clock": {
+          "selectClocks": {
+            "srcClocks": [],
+            "funcClocks": []
+          },
+          "enableClocks": {
+            "clk_puart": 0
           }
         },
         "init_sdxc0_clock": {
@@ -1626,6 +1665,7 @@
         "init_uart0_clock",
         "init_uart1_clock",
         "init_uart2_clock",
+        "init_puart_clock",
         "init_i2c0_clock",
         "init_i2c1_clock",
         "init_i2c2_clock",

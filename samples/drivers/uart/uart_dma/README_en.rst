@@ -90,7 +90,7 @@ Configuration
 Note
 ----
 
-- The input string length should not exceed TEST_BUFF_SIZE defined in the program every time
+- The input string length should not exceed TEST_BUFFER_SIZE defined in the program every time
 
 Running the example
 -------------------

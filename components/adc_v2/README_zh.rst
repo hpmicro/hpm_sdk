@@ -56,6 +56,12 @@ ADC v2 组件在 HPMicro ADC12 与 ADC16 外设之上提供统一 HAL，应用�
    - ``hpm_adc_v2_parse_pmt_dma_word`` / ``hpm_adc_v2_parse_seq_dma_word`` 解析
      打包 DMA 字（ADC16 布局随 SoC IP 版本变化，勿在应用层写死位域）
 
+5. 时钟 / 采样率 / period 辅助计算
+
+   - ``hpm_adc_v2_calc_clock_divider``
+   - ``hpm_adc_v2_get_convert_cycles`` / ``hpm_adc_v2_calc_sample_rate``
+   - ``hpm_adc_v2_calc_prd_config``（按 ADC 输入时钟；语义与 drv helper 一致）
+
 数据结构
 --------
 

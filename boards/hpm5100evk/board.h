@@ -43,6 +43,33 @@
 #define BOARD_RUNNING_CORE HPM_CORE0
 #endif
 
+/* DHC sample pin assignments. init_dhc_pins() routes PC00 to DHC0_CLK. */
+#define BOARD_DHC_APP_BASE             HPM_DHC
+#define BOARD_DHC_APP_CLK_NAME         clock_dhc
+#define BOARD_DHC_APP_IRQ              IRQn_DHC
+#define BOARD_DHC_APP_TX_DMA_REQ       HPM_DMA_SRC_DHC_TX
+#define BOARD_DHC_APP_RX_DMA_REQ       HPM_DMA_SRC_DHC_RX
+
+/* DHC assigns D18-D21 to TX, D22-D29 to RX, and D30-D31 to CS.
+ * DMA packs active lines in ascending DHC line order.
+ */
+#define BOARD_DHC_APP_TX_LINE0 BIT18_MASK /* PC14, DHC0_D18 */
+#define BOARD_DHC_APP_TX_LINE1 BIT19_MASK /* PC13, DHC0_D19 */
+#define BOARD_DHC_APP_TX_LINE2 BIT20_MASK /* PC12, DHC0_D20 */
+#define BOARD_DHC_APP_TX_LINE3 BIT21_MASK /* PC11, DHC0_D21 */
+
+#define BOARD_DHC_APP_RX_LINE0 BIT22_MASK /* PC10, DHC0_D22 */
+#define BOARD_DHC_APP_RX_LINE1 BIT23_MASK /* PC09, DHC0_D23 */
+#define BOARD_DHC_APP_RX_LINE2 BIT24_MASK /* PC08, DHC0_D24 */
+#define BOARD_DHC_APP_RX_LINE3 BIT25_MASK /* PC07, DHC0_D25 */
+#define BOARD_DHC_APP_RX_LINE4 BIT26_MASK /* PC06, DHC0_D26 */
+#define BOARD_DHC_APP_RX_LINE5 BIT27_MASK /* PC05, DHC0_D27 */
+#define BOARD_DHC_APP_RX_LINE6 BIT28_MASK /* PC04, DHC0_D28 */
+#define BOARD_DHC_APP_RX_LINE7 BIT29_MASK /* PC03, DHC0_D29 */
+
+#define BOARD_DHC_APP_CS_LINE0 BIT30_MASK /* PC02, DHC0_D30 */
+#define BOARD_DHC_APP_CS_LINE1 BIT31_MASK /* PC01, DHC0_D31 */
+
 /* uart section */
 #ifndef BOARD_APP_UART_BASE
 #define BOARD_APP_UART_BASE       HPM_UART2
@@ -53,7 +80,7 @@
 #define BOARD_APP_UART_TX_DMA_REQ HPM_DMA_SRC_UART2_TX
 #endif
 
-#define BOARD_APP_UART_BREAK_SIGNAL_PIN IOC_PAD_PC14
+#define BOARD_APP_UART_BREAK_SIGNAL_PIN IOC_PAD_PC06
 
 #define BOARD_APP_UART_TRIG HPM_TRGM0_OUTPUT_SRC_UART_TRIG1 /* need to match UART instance */
 #define BOARD_UART_TRGM                     HPM_TRGM0
@@ -68,6 +95,12 @@
 #define BOARD_UART_LIN_CLK_NAME clock_uart3
 #define BOARD_UART_LIN_TX_PORT  GPIO_DI_GPIOC
 #define BOARD_UART_LIN_TX_PIN   (0U) /* PC00 should align with used pin in pinmux configuration */
+
+#define BOARD_DHC_TRGM                HPM_TRGM0
+#define BOARD_DHC_GPTMR               HPM_GPTMR1
+#define BOARD_DHC_GPTMR_CLK           clock_gptmr1
+#define BOARD_DHC_GPTMR_CH            2
+#define BOARD_DHC_TRIG_INPUT_SRC      HPM_TRGM0_INPUT_SRC_GPTMR1_OUT2
 
 #if !defined(CONFIG_NDEBUG_CONSOLE) || !CONFIG_NDEBUG_CONSOLE
 #ifndef BOARD_CONSOLE_TYPE
@@ -168,7 +201,7 @@
 #define BOARD_APP_ADC16_NAME     "ADC0"
 #define BOARD_APP_ADC16_BASE     HPM_ADC0
 #define BOARD_APP_ADC16_IRQn     IRQn_ADC0
-#define BOARD_APP_ADC16_CH_1     (2U)
+#define BOARD_APP_ADC16_CH_1     (7U)
 #define BOARD_APP_ADC16_CLK_NAME (clock_adc0)
 #define BOARD_APP_ADC16_CLK_BUS  (clk_adc_src_ahb0)
 
@@ -201,7 +234,7 @@
 /* Flash section */
 #define BOARD_APP_XPI_NOR_XPI_BASE     (HPM_XPI0)
 #define BOARD_APP_XPI_NOR_CFG_OPT_HDR  (0xfcf90002U)
-#define BOARD_APP_XPI_NOR_CFG_OPT_OPT0 (0x00000006U)
+#define BOARD_APP_XPI_NOR_CFG_OPT_OPT0 (0x00000005U)
 #define BOARD_APP_XPI_NOR_CFG_OPT_OPT1 (0x00001000U)
 
 /* MCAN section */

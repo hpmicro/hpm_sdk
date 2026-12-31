@@ -18,7 +18,7 @@ Connect external PWM signal to GPTMR capture pin.
 Note
 ----
 
-The example uses a default reload value of 0xFFFF. For better observation of LED blinking, it suggests using an external PWM frequency above 50KHz.
+The example uses a default reload value of 0xFFFF. For better observation of LED blinking, it suggests using an external PWM frequency above 50kHz.
 
 Running the example
 -------------------

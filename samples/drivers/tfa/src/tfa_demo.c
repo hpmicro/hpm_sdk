@@ -215,7 +215,7 @@ void tfa_invsqrt_test(void)
 
 void tfa_atanpu2_test(void)
 {
-#if defined(TFA_SOC_ATANPU2_CORDIC_SUPPORT) && (TFA_SOC_ATANPU2_CORDIC_SUPPORT == 1)
+#if defined(TFA_SOC_ATANPU2_CORDIC32_SUPPORT) && (TFA_SOC_ATANPU2_CORDIC32_SUPPORT == 1)
     uint32_t start_time_math = 0;
     uint32_t start_time_tfa = 0;
     uint32_t end_time_math = 0;
@@ -243,7 +243,7 @@ void tfa_atanpu2_test(void)
 
 void tfa_cordic32_test(void)
 {
-#if defined(TFA_SOC_ATANPU2_CORDIC_SUPPORT) && (TFA_SOC_ATANPU2_CORDIC_SUPPORT == 1)
+#if defined(TFA_SOC_ATANPU2_CORDIC32_SUPPORT) && (TFA_SOC_ATANPU2_CORDIC32_SUPPORT == 1)
     uint32_t start_time_math = 0;
     uint32_t start_time_tfa = 0;
     uint32_t end_time_math = 0;
@@ -258,7 +258,7 @@ void tfa_cordic32_test(void)
     volatile float result_math_mod = sqrtf((float)x_val_in * (float)x_val_in + (float)y_val_in * (float)y_val_in);
     end_time_math = read_csr(CSR_MCYCLE);
 
-    /* calculate math value and record the time */
+    /* calculate TFA value and record the time */
     start_time_tfa = read_csr(CSR_MCYCLE);
     volatile cordic_res_t result_tfa_cordic = hpm_tfa_cordic_f32(x_val_in, y_val_in);
     end_time_tfa = read_csr(CSR_MCYCLE);
@@ -271,6 +271,39 @@ void tfa_cordic32_test(void)
         end_time_math - start_time_math, end_time_tfa - start_time_tfa);
 #else
     printf("CORDIC32 OPERATION is not supported on this SOC\n");
+#endif
+}
+
+void tfa_cordic16_test(void)
+{
+#if defined(TFA_SOC_CORDIC16_SUPPORT) && (TFA_SOC_CORDIC16_SUPPORT == 1)
+    uint32_t start_time_math = 0;
+    uint32_t start_time_tfa = 0;
+    uint32_t end_time_math = 0;
+    uint32_t end_time_tfa = 0;
+
+    volatile int16_t x_val_in = 98;
+    volatile int16_t y_val_in = 12;
+
+    /* calculate math value and record the time */
+    start_time_math = read_csr(CSR_MCYCLE);
+    volatile float result_math_angle = atan2f((float)y_val_in, (float)x_val_in) * (180 / M_PI);
+    volatile float result_math_mod = sqrtf((float)x_val_in * (float)x_val_in + (float)y_val_in * (float)y_val_in);
+    end_time_math = read_csr(CSR_MCYCLE);
+
+    /* calculate TFA value and record the time */
+    start_time_tfa = read_csr(CSR_MCYCLE);
+    volatile cordic_res_t result_tfa_cordic = hpm_tfa_cordic_f16(x_val_in, y_val_in);
+    end_time_tfa = read_csr(CSR_MCYCLE);
+
+    printf("math angle value:%f, tfa angle value:%f, tfa and math angle diff value:%f,"
+        "math mode value:%f, tfa mode value:%f, tfa and math mode diff value:%f,"
+        "math calculation time:%d ticks, tfa calculation time:%d ticks.\n",
+        result_math_angle, result_tfa_cordic.angle, result_tfa_cordic.angle - result_math_angle,
+        result_math_mod, result_tfa_cordic.mod, result_tfa_cordic.mod - result_math_mod,
+        end_time_math - start_time_math, end_time_tfa - start_time_tfa);
+#else
+    printf("CORDIC16 OPERATION is not supported on this SOC\n");
 #endif
 }
 
@@ -348,6 +381,10 @@ void handle_tfa_test(void)
             break;
         case 'A':
         case 'a':
+            tfa_cordic16_test();
+            break;
+        case 'B':
+        case 'b':
             tfa_mixed_test();
             break;
         }
@@ -371,7 +408,8 @@ void show_help(void)
                                     "* 7 - INVSQRT TEST                                                              *\n"
                                     "* 8 - ANANPU2 TEST                                                              *\n"
                                     "* 9 - CORDIC32 OPERATION                                                        *\n"
-                                    "* A - MIXED OPERATION                                                           *\n"
+                                    "* A - CORDIC16 OPERATION                                                        *\n"
+                                    "* B - MIXED OPERATION                                                           *\n"
                                     "*                                                                               *\n"
                                     "*********************************************************************************\n";
     printf("%s\n", help_info);
@@ -385,4 +423,3 @@ int main(void)
 
     return 0;
 }
-

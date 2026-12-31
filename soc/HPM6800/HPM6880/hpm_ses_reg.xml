@@ -3272,7 +3272,7 @@
       <BitField name="INTERRUPT" start="1" size="1"/>
     </Register>
     <Register name="INTEN" start="+0x2000" size="0x4">
-      <BitField name="INTERRUPT" start="0" size="1"/>
+      <BitField name="INTERRUPT" start="1" size="1"/>
     </Register>
     <Register name="CLAIM" start="+0x200004" size="0x4">
       <BitField name="INTERRUPT_ID" start="0" size="1"/>
@@ -56664,18 +56664,6 @@
       <BitField name="ENABLE" start="28" size="1"/>
       <BitField name="DIV" start="0" size="6"/>
     </Register>
-    <Register name="PLL_PLL0_DIV_DIV1" start="+0xc4" size="0x4">
-      <BitField name="BUSY" start="31" size="1"/>
-      <BitField name="RESPONSE" start="29" size="1"/>
-      <BitField name="ENABLE" start="28" size="1"/>
-      <BitField name="DIV" start="0" size="6"/>
-    </Register>
-    <Register name="PLL_PLL0_DIV_DIV2" start="+0xc8" size="0x4">
-      <BitField name="BUSY" start="31" size="1"/>
-      <BitField name="RESPONSE" start="29" size="1"/>
-      <BitField name="ENABLE" start="28" size="1"/>
-      <BitField name="DIV" start="0" size="6"/>
-    </Register>
     <Register name="PLL_PLL1_MFI" start="+0x100" size="0x4">
       <BitField name="BUSY" start="31" size="1"/>
       <BitField name="RESPONSE" start="29" size="1"/>
@@ -56715,12 +56703,6 @@
       <BitField name="DIV" start="0" size="6"/>
     </Register>
     <Register name="PLL_PLL1_DIV_DIV1" start="+0x144" size="0x4">
-      <BitField name="BUSY" start="31" size="1"/>
-      <BitField name="RESPONSE" start="29" size="1"/>
-      <BitField name="ENABLE" start="28" size="1"/>
-      <BitField name="DIV" start="0" size="6"/>
-    </Register>
-    <Register name="PLL_PLL1_DIV_DIV2" start="+0x148" size="0x4">
       <BitField name="BUSY" start="31" size="1"/>
       <BitField name="RESPONSE" start="29" size="1"/>
       <BitField name="ENABLE" start="28" size="1"/>
@@ -56770,12 +56752,6 @@
       <BitField name="ENABLE" start="28" size="1"/>
       <BitField name="DIV" start="0" size="6"/>
     </Register>
-    <Register name="PLL_PLL2_DIV_DIV2" start="+0x1c8" size="0x4">
-      <BitField name="BUSY" start="31" size="1"/>
-      <BitField name="RESPONSE" start="29" size="1"/>
-      <BitField name="ENABLE" start="28" size="1"/>
-      <BitField name="DIV" start="0" size="6"/>
-    </Register>
     <Register name="PLL_PLL3_MFI" start="+0x200" size="0x4">
       <BitField name="BUSY" start="31" size="1"/>
       <BitField name="RESPONSE" start="29" size="1"/>
@@ -56814,18 +56790,6 @@
       <BitField name="ENABLE" start="28" size="1"/>
       <BitField name="DIV" start="0" size="6"/>
     </Register>
-    <Register name="PLL_PLL3_DIV_DIV1" start="+0x244" size="0x4">
-      <BitField name="BUSY" start="31" size="1"/>
-      <BitField name="RESPONSE" start="29" size="1"/>
-      <BitField name="ENABLE" start="28" size="1"/>
-      <BitField name="DIV" start="0" size="6"/>
-    </Register>
-    <Register name="PLL_PLL3_DIV_DIV2" start="+0x248" size="0x4">
-      <BitField name="BUSY" start="31" size="1"/>
-      <BitField name="RESPONSE" start="29" size="1"/>
-      <BitField name="ENABLE" start="28" size="1"/>
-      <BitField name="DIV" start="0" size="6"/>
-    </Register>
     <Register name="PLL_PLL4_MFI" start="+0x280" size="0x4">
       <BitField name="BUSY" start="31" size="1"/>
       <BitField name="RESPONSE" start="29" size="1"/>
@@ -56859,18 +56823,6 @@
       <BitField name="DITHER" start="24" size="1"/>
     </Register>
     <Register name="PLL_PLL4_DIV_DIV0" start="+0x2c0" size="0x4">
-      <BitField name="BUSY" start="31" size="1"/>
-      <BitField name="RESPONSE" start="29" size="1"/>
-      <BitField name="ENABLE" start="28" size="1"/>
-      <BitField name="DIV" start="0" size="6"/>
-    </Register>
-    <Register name="PLL_PLL4_DIV_DIV1" start="+0x2c4" size="0x4">
-      <BitField name="BUSY" start="31" size="1"/>
-      <BitField name="RESPONSE" start="29" size="1"/>
-      <BitField name="ENABLE" start="28" size="1"/>
-      <BitField name="DIV" start="0" size="6"/>
-    </Register>
-    <Register name="PLL_PLL4_DIV_DIV2" start="+0x2c8" size="0x4">
       <BitField name="BUSY" start="31" size="1"/>
       <BitField name="RESPONSE" start="29" size="1"/>
       <BitField name="ENABLE" start="28" size="1"/>

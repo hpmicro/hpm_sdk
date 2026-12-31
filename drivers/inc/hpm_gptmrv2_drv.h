@@ -104,6 +104,28 @@ typedef enum gptmr_counter_mode {
     gptmr_counter_mode_external,
 } gptmr_counter_mode_t;
 
+#if defined(HPM_IP_FEATURE_GPTMRV2_QEI_MODE) && (HPM_IP_FEATURE_GPTMRV2_QEI_MODE == 1)
+/** @brief GPTMRV2 QEI channel pair selection. */
+typedef enum gptmr_qei_channel_pair {
+    gptmr_qei_channel_pair_01 = 0, /**< Select QEI channels 0 and 1. */
+    gptmr_qei_channel_pair_23 = 1, /**< Select QEI channels 2 and 3. */
+} gptmr_qei_channel_pair_t;
+
+/** @brief GPTMRV2 QEI decoding mode. */
+typedef enum gptmr_qei_mode {
+    gptmr_qei_mode_ud = 0, /**< Up/down (UD) mode, hardware encoding 2'b00. */
+    gptmr_qei_mode_pd = 2, /**< Pulse/direction (PD) mode, hardware encoding 2'b10. */
+    gptmr_qei_mode_ab = 1, /**< Quadrature (AB) mode, hardware encoding 2'b01. */
+} gptmr_qei_mode_t;
+
+/** @brief GPTMRV2 QEI configuration. */
+typedef struct gptmr_qei_config {
+    gptmr_qei_channel_pair_t channel_pair; /**< Channel pair to configure. */
+    gptmr_qei_mode_t mode;                 /**< QEI decoding mode. */
+    uint32_t phmax;                        /**< Phase-count period in timer counts. */
+} gptmr_qei_config_t;
+#endif
+
 typedef enum gptmr_channel_monitor_type {
     monitor_signal_period = 0,
     monitor_signal_high_level_time,
@@ -140,6 +162,9 @@ typedef struct gptmr_channel_cfg {
     bool enable_opmode;                                 /**< Enable one-shot mode (timer stops at reload) */
     bool enable_shadow;                                 /**< Enable shadow register (reload/cmp updated on reload event) */
     uint16_t prescaler;                                 /**< Clock prescaler: 1 = no division, N = divide-by-N */
+#if defined(HPM_IP_FEATURE_GPTMRV2_CAP_SAME_ADDR) && (HPM_IP_FEATURE_GPTMRV2_CAP_SAME_ADDR == 1)
+    bool capture_same_addr;                             /**< Enable storing both rising- and falling-edge capture values in CAPPOS. */
+#endif
 } gptmr_channel_config_t;
 
 
@@ -163,6 +188,25 @@ static inline void gptmr_channel_enable(GPTMRV2_Type *ptr, uint8_t ch_index, boo
         | GPTMRV2_CHANNEL_CR_CMPEN_SET(enable);
 }
 
+#if defined(HPM_IP_FEATURE_GPTMRV2_GLB_EN) && (HPM_IP_FEATURE_GPTMRV2_GLB_EN == 1)
+/**
+ * @brief Enable or disable multiple GPTMRV2 channels.
+ *
+ * @param [in] ptr GPTMRV2 base address.
+ * @param [in] channel_mask Channel mask.
+ * @param [in] enable true to enable, false to disable.
+ */
+static inline void gptmr_multiple_channels_enable(GPTMRV2_Type *ptr, uint8_t channel_mask, bool enable)
+{
+    uint32_t mask = GPTMRV2_GCR_GLB_ENABLE_SET(channel_mask);
+    if (enable) {
+        ptr->GCR |= mask;
+    } else {
+        ptr->GCR &= ~mask;
+    }
+}
+#endif
+
 /**
  * @brief gptmr channel reset counter
  *
@@ -180,7 +224,7 @@ static inline void gptmr_channel_reset_count(GPTMRV2_Type *ptr, uint8_t ch_index
  *
  * @param [in] ptr GPTMR base address
  * @param [in] ch_index channel index
- * @param [in] value updated vaue
+ * @param [in] value updated value
  */
 static inline void gptmr_channel_update_count(GPTMRV2_Type *ptr,
                                              uint8_t ch_index,
@@ -370,6 +414,21 @@ static inline void gptmr_channel_set_capmode(GPTMRV2_Type *ptr, uint8_t ch_index
     ptr->CHANNEL[ch_index].CR = (ptr->CHANNEL[ch_index].CR & ~GPTMRV2_CHANNEL_CR_CAPMODE_MASK) | GPTMRV2_CHANNEL_CR_CAPMODE_SET(mode);
 }
 
+#if defined(HPM_IP_FEATURE_GPTMRV2_CAP_SAME_ADDR) && (HPM_IP_FEATURE_GPTMRV2_CAP_SAME_ADDR == 1)
+/**
+ * @brief Configure same-address capture.
+ *
+ * @param [in] ptr GPTMRV2 base address.
+ * @param [in] ch_index Channel index.
+ * @param [in] enable true to enable, false to disable.
+ */
+static inline void gptmr_channel_set_capture_same_addr(GPTMRV2_Type *ptr, uint8_t ch_index, bool enable)
+{
+    ptr->CHANNEL[ch_index].CR = (ptr->CHANNEL[ch_index].CR & ~GPTMRV2_CHANNEL_CR_CAP_SAME_ADDR_MASK)
+        | GPTMRV2_CHANNEL_CR_CAP_SAME_ADDR_SET(enable);
+}
+#endif
+
 /**
  * @brief gptmr channel get capmode
  *
@@ -489,6 +548,43 @@ static inline gptmr_counter_mode_t gptmr_channel_get_counter_mode(GPTMRV2_Type *
             gptmr_counter_mode_external : gptmr_counter_mode_internal;
 }
 
+#if defined(HPM_IP_FEATURE_GPTMRV2_QEI_MODE) && (HPM_IP_FEATURE_GPTMRV2_QEI_MODE == 1)
+/**
+ * @brief Configure GPTMRV2 QEI mode.
+ *
+ * @param [in] ptr GPTMRV2 base address.
+ * @param [in] qei_config QEI configuration.
+ * @retval hpm_stat_t status_invalid_argument or status_success
+ */
+hpm_stat_t gptmr_config_qei_mode(GPTMRV2_Type *ptr, gptmr_qei_config_t *qei_config);
+
+/**
+ * @brief Get GPTMRV2 QEI phase count.
+ *
+ * In AB/UD/PD modes, the lower-numbered channel counts forward rotation and
+ * the higher-numbered channel counts reverse rotation. In AB mode, forward
+ * rotation means the higher-numbered input leads the lower-numbered input.
+ * The phase count is (forward count - reverse count) modulo the count period.
+ *
+ * @param [in] ptr GPTMRV2 base address.
+ * @param [in] channel_pair QEI channel pair.
+ * @retval QEI phase count.
+ */
+uint32_t gptmr_get_qei_phcnt(GPTMRV2_Type *ptr, gptmr_qei_channel_pair_t channel_pair);
+
+/**
+ * @brief Configure QEI AB-mode input channel masking. When a channel is masked, its counter will not increment upon input AB waveforms.
+ *
+ * @param [in] ptr GPTMRV2 base address.
+ * @param [in] channel_mask AB-mode input channel mask.
+ */
+static inline void gptmr_config_qei_ab_ch_off(GPTMRV2_Type *ptr, uint8_t channel_mask)
+{
+    ptr->GCR = (ptr->GCR & ~GPTMRV2_GCR_QEI_AB_CH_OFF_MASK)
+        | GPTMRV2_GCR_QEI_AB_CH_OFF_SET(channel_mask);
+}
+#endif
+
 /**
  * @brief gptmr channel enable opmode, it's one-shot mode, timer will stopped at reload point.
  *
@@ -599,7 +695,7 @@ hpm_stat_t gptmr_channel_monitor_config(GPTMRV2_Type *ptr, uint8_t ch_index,
  * @brief gptmr channel enable burst mode, it's burst mode, Timer stops after reaching reload value burst_cfg times.
 
  *
- * @note  reload irq will be always set at one-shot mode at end
+ * @note Returns status_invalid_argument if one-shot mode is enabled.
  *
  * @param [in] ptr GPTMR base address
  * @param [in] ch_index channel index
@@ -615,7 +711,7 @@ static inline hpm_stat_t gptmr_channel_enable_burst_mode(GPTMRV2_Type *ptr, uint
 }
 
 /**
- * @brief gptmr channel disable opmode, it's circular mode.the timer restarts from 0 after reaching the reload value.
+ * @brief Disable channel burst mode.
  *
  * @param [in] ptr GPTMR base address
  * @param [in] ch_index channel index
@@ -768,16 +864,17 @@ static inline bool gptmr_channel_get_shadow_en(GPTMRV2_Type *ptr, uint8_t ch_ind
  * @brief gptmr channel set prescaler
  * @param [in] ptr GPTMR base address
  * @param [in] ch_index channel index
- * @param [in] prescaler prescaler value
+ * @param [in] prescaler Clock divisor, 1 to 65535; zero is invalid.
  * @retval hpm_stat_t status_invalid_argument or status_success
- * @note prescaler: 1 = no division (timer clock), 2 = divide-by-2, N = divide-by-(N)
+ * @note The PRE_DIV register field is programmed with prescaler - 1. A prescaler of 1 means no clock division 2 means divide-by-2,
+       and N means divide-by-N
  */
 static inline hpm_stat_t gptmr_channel_set_prescaler(GPTMRV2_Type *ptr, uint8_t ch_index, uint16_t prescaler)
 {
     if (prescaler == 0) {
         return status_invalid_argument;
     }
-    ptr->CHANNEL[ch_index].BURST_CFG = (ptr->CHANNEL[ch_index].BURST_CFG & ~GPTMRV2_CHANNEL_BURST_CFG_PRE_DIV_MASK) | GPTMRV2_CHANNEL_BURST_CFG_PRE_DIV_SET(prescaler);
+    ptr->CHANNEL[ch_index].BURST_CFG = (ptr->CHANNEL[ch_index].BURST_CFG & ~GPTMRV2_CHANNEL_BURST_CFG_PRE_DIV_MASK) | GPTMRV2_CHANNEL_BURST_CFG_PRE_DIV_SET(prescaler - 1);
     return status_success;
 }
 
@@ -786,11 +883,11 @@ static inline hpm_stat_t gptmr_channel_set_prescaler(GPTMRV2_Type *ptr, uint8_t 
  * @param [in] ptr GPTMR base address
  * @param [in] ch_index channel index
  * @retval uint16_t prescaler value
- * @note prescaler: 1 = no division (timer clock), 2 = divide-by-2, N = divide-by-(N)
+ * @note A prescaler of 1 means no clock division 2 means divide-by-2 and N means divide-by-N
  */
 static inline uint16_t gptmr_channel_get_prescaler(GPTMRV2_Type *ptr, uint8_t ch_index)
 {
-    return (GPTMRV2_CHANNEL_BURST_CFG_PRE_DIV_GET(ptr->CHANNEL[ch_index].BURST_CFG) - 1);
+    return (GPTMRV2_CHANNEL_BURST_CFG_PRE_DIV_GET(ptr->CHANNEL[ch_index].BURST_CFG) + 1);
 }
 
 /**

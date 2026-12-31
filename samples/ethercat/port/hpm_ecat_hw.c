@@ -16,6 +16,9 @@
 #else
 #include "hpm_gptmr_drv.h"
 #endif
+#ifdef HPMSOC_HAS_HPMSDK_OTN_GPR
+#include "hpm_otn_drv.h"
+#endif
 #include "hpm_ppor_drv.h"
 #include "hpm_sysctl_drv.h"
 #include "esc.h"
@@ -55,6 +58,35 @@ void ecat_time_init_rtos(void);
 /* I2C init actual EEPROM content function */
 #if defined(ESC_EEPROM_EMULATION) && (!ESC_EEPROM_EMULATION)
 hpm_stat_t esc_eeprom_content_init(void);
+#endif
+
+#if defined(CONFIG_HPM_ENET_PHY) && CONFIG_HPM_ENET_PHY
+static void ecat_phy_init(void)
+{
+    hpm_enet_phy_bd_info_t bd_info;
+    hpm_enet_phy_dev_t *phydev;
+
+    board_ecat_phy_reset_all();
+
+    for (uint32_t port = 0; port < 4; port++) {
+        if (board_ecat_phy_get_bd_info(port, &bd_info) != status_success) {
+            continue;
+        }
+
+        phydev = hpm_enet_phy_create(&bd_info);
+        if (phydev == NULL) {
+            printf("ESC port%u: phy create failed, mdio addr %d, addr %d, offset %u\n",
+                   port, bd_info.phy_addr + bd_info.offset, bd_info.phy_addr, bd_info.offset);
+            continue;
+        }
+
+        printf("ESC port%u: phy %s(0x%08x), mdio addr %d, addr %d, offset %u\n",
+               port, hpm_enet_phy_get_name(phydev), phydev->phy_id,
+               phydev->bd_info.phy_addr + phydev->bd_info.offset,
+               phydev->bd_info.phy_addr, phydev->bd_info.offset);
+        hpm_enet_phy_poll_start(phydev);
+    }
+}
 #endif
 
 /* ecat hwardware init */
@@ -112,24 +144,21 @@ hpm_stat_t ecat_hardware_init(ESC_Type *esc_ptr)
         printf("EEPROM loading successful, no checksum error.\n");
     }
 
-    /* PHY reset */
-    ecat_phy_reset();
-
-    /* Set PHY OFFSET */
-    esc_set_phy_offset(esc_ptr, BOARD_ECAT_PHY_ADDR_OFFSET);
-
-    /* PHY LED mode configuration */
-    stat = ecat_phy_config(esc_ptr);
-    if (stat != status_success) {
-        printf("PHY configuration failed.\n");
-        return stat;
-    }
+#if defined(CONFIG_HPM_ENET_PHY) && CONFIG_HPM_ENET_PHY
+    ecat_phy_init();
+#endif
 
 #if defined(HPM_IP_FEATURE_ESC_SYNC_IRQ_MASK) && HPM_IP_FEATURE_ESC_SYNC_IRQ_MASK
     /* disable sync0/sync1 map to PDI irq */
     esc_enable_sync_irq_to_pdi_irq(esc_ptr, false, false);
 #endif
 
+#if defined(HPM_IP_FEATURE_ESC_SYNC_LENGTH_CONFIG) && HPM_IP_FEATURE_ESC_SYNC_LENGTH_CONFIG
+    /* SYNC signal length 200ns */
+    esc_config_sync_signal_length(esc_ptr, 200U);
+#endif
+
+#ifndef HPMSOC_HAS_HPMSDK_OTN_GPR
     /* assign ESC_CTRLx to specific function, check with hardware connection */
     esc_config_ctrl_signal_function(esc_ptr, BOARD_ECAT_NMII_LINK0_CTRL_INDEX, esc_ctrl_signal_func_alt_nmii_link0, BOARD_ECAT_PORT0_LINK_INVERT); /* NMII_LINK0 */
 #if defined(BOARD_ECAT_SUPPORT_PORT1) && BOARD_ECAT_SUPPORT_PORT1
@@ -138,7 +167,6 @@ hpm_stat_t ecat_hardware_init(ESC_Type *esc_ptr)
 #if defined(BOARD_ECAT_SUPPORT_PORT2) && BOARD_ECAT_SUPPORT_PORT2
     esc_config_ctrl_signal_function(esc_ptr, BOARD_ECAT_NMII_LINK2_CTRL_INDEX, esc_ctrl_signal_func_alt_nmii_link2, BOARD_ECAT_PORT2_LINK_INVERT); /* NMII_LINK2 */
 #endif
-    esc_config_nmii_link_source(esc_ptr, true, BOARD_ECAT_SUPPORT_PORT1, BOARD_ECAT_SUPPORT_PORT2); /* configure nmii_link source */
 
 #if defined(BOARD_ECAT_SUPPORT_RUN_ERROR_LED) && BOARD_ECAT_SUPPORT_RUN_ERROR_LED
 #if defined(ESC_SUPPORT_ECAT_LED) && ESC_SUPPORT_ECAT_LED
@@ -146,6 +174,9 @@ hpm_stat_t ecat_hardware_init(ESC_Type *esc_ptr)
     esc_config_ctrl_signal_function(esc_ptr, BOARD_ECAT_LED_ERROR_CTRL_INDEX, esc_ctrl_signal_func_alt_led_err, false); /* LED_ERROR */
 #endif
 #endif
+#endif /* HPMSOC_HAS_HPMSDK_OTN_GPR */
+
+    esc_config_nmii_link_source(esc_ptr, true, BOARD_ECAT_SUPPORT_PORT1, BOARD_ECAT_SUPPORT_PORT2); /* configure nmii_link source */
 
     if (status_success == stat) {
 #if defined(ECAT_SSC_TIMER_USE_RTOS_TICK) && ECAT_SSC_TIMER_USE_RTOS_TICK
@@ -263,14 +294,16 @@ void ecat_pdi_isr(void)
 SDK_DECLARE_EXT_ISR_M(IRQn_ESC_SYNC0, ecat_sync0_isr)
 void ecat_sync0_isr(void)
 {
+#if !(defined(HPM_IP_FEATURE_ESC_SYNC_LENGTH_CONFIG) && HPM_IP_FEATURE_ESC_SYNC_LENGTH_CONFIG)
 #if defined(HPM_IP_FEATURE_ESC_BYTE_READ) && HPM_IP_FEATURE_ESC_BYTE_READ
     volatile UINT8 SyncState = 0;
-    HW_EscReadByte(SyncState, 0x098E); /* Readbyte, acknowledge Sync0 */
+    HW_EscReadByteIsr(SyncState, 0x098E); /* Readbyte, acknowledge Sync0 */
 #else
     volatile UINT32 SyncState = 0;
-    HW_EscReadDWord(SyncState, ESC_DC_SYNC_STATUS); /* ReadDWord, acknowledge Sync0 and Sync1 */
+    HW_EscReadDWordIsr(SyncState, ESC_DC_SYNC_STATUS); /* ReadDWord, acknowledge Sync0 and Sync1 */
 #endif
     (void) SyncState;
+#endif
 
     /* call handler in SSC */
     Sync0_Isr();
@@ -282,14 +315,16 @@ void ecat_sync0_isr(void)
 SDK_DECLARE_EXT_ISR_M(IRQn_ESC_SYNC1, ecat_sync1_isr)
 void ecat_sync1_isr(void)
 {
+#if !(defined(HPM_IP_FEATURE_ESC_SYNC_LENGTH_CONFIG) && HPM_IP_FEATURE_ESC_SYNC_LENGTH_CONFIG)
 #if defined(HPM_IP_FEATURE_ESC_BYTE_READ) && HPM_IP_FEATURE_ESC_BYTE_READ
     volatile UINT8 SyncState = 0;
-    HW_EscReadByte(SyncState, 0x098F); /* Readbyte, acknowledge Sync0 */
+    HW_EscReadByteIsr(SyncState, 0x098F); /* Readbyte, acknowledge Sync0 */
 #else
     volatile UINT32 SyncState = 0;
-    HW_EscReadDWord(SyncState, ESC_DC_SYNC_STATUS); /* ReadDWord, acknowledge Sync0 and Sync1 */
+    HW_EscReadDWordIsr(SyncState, ESC_DC_SYNC_STATUS); /* ReadDWord, acknowledge Sync0 and Sync1 */
 #endif
     (void) SyncState;
+#endif
 
     /* call handler in SSC */
     Sync1_Isr();
@@ -304,7 +339,7 @@ void ecat_reset_isr(void)
     /* SSC ESC reset Interrupt handler */
 #if defined(ECAT_RESET_ESC_PERIPHERAL) && ECAT_RESET_ESC_PERIPHERAL
     /* keep phy in reset before reset esc peripheral */
-    ecat_phy_keep_reset();
+    board_ecat_phy_keep_reset();
     /* reset OTN module by sysctl */
     sysctl_resource_target_set_mode(HPM_SYSCTL, sysctl_resource_rst_otn, sysctl_resource_mode_force_off);
     while (sysctl_resource_target_is_busy(HPM_SYSCTL, sysctl_resource_rst_otn)) {
@@ -316,7 +351,7 @@ void ecat_reset_isr(void)
     esc_hardware_init(HPM_ESC); /* reconfig ESC peripheral */
 #elif defined(ECAT_RESET_ESC_WITH_MCU) && ECAT_RESET_ESC_WITH_MCU
     /* keep phy in reset before reset esc peripheral */
-    ecat_phy_keep_reset();
+    board_ecat_phy_keep_reset();
     ppor_sw_reset(HPM_PPOR, 2); /* software reset */
     while (1) {
     }
@@ -530,6 +565,98 @@ void hw_esc_read_4bytes(void *dest, const void *src, uint16_t size)
         memcpy(&d[index], &last_4bytes, remainder); /* Copy only the remaining bytes */
     }
 }
+
+#if defined(ESC_USING_ASYNC_ACCESS) && ESC_USING_ASYNC_ACCESS
+/* ESC async access with irq protection: the busy handshake + core_rdata channel is a single shared
+ * resource, an async access from an ESC ISR in between would overwrite core_rdata and make the task
+ * context read wrong data. Only the ESC interrupts are disabled (they are the only concurrent users
+ * of the async channel), per word/half word/byte transfer instead of around the whole access, so
+ * other interrupts keep running and the ESC-irq-off window stays around one async transfer (~1us)
+ * even for large buffer accesses (mailbox/process data)
+ */
+uint16_t hw_esc_async_get_al_event_locked(void)
+{
+    uint16_t value;
+
+    DISABLE_ESC_INT();
+    value = esc_async_get_al_event((ESC_Type *) pEsc);
+    ENABLE_ESC_INT();
+
+    return value;
+}
+
+void hw_esc_async_read_locked(uint32_t offset, void *buffer, uint32_t len)
+{
+    uint8_t *buf = (uint8_t *) buffer;
+    uint32_t val;
+    uint16_t halfword;
+
+    /* same 4/2/1 split as esc_async_read, but every transfer is a separate irq-on/off section */
+    while (len != 0U) {
+        if (((offset & 0x3U) == 0U) && (len >= 4U)) {
+            DISABLE_ESC_INT();
+            esc_async_read_word((ESC_Type *) pEsc, offset, &val);
+            ENABLE_ESC_INT();
+            buf[0] = (uint8_t) (val >> 0);
+            buf[1] = (uint8_t) (val >> 8);
+            buf[2] = (uint8_t) (val >> 16);
+            buf[3] = (uint8_t) (val >> 24);
+            buf += 4;
+            offset += 4;
+            len -= 4;
+        } else if (((offset & 0x1U) == 0U) && (len >= 2U)) {
+            DISABLE_ESC_INT();
+            esc_async_read_half_word((ESC_Type *) pEsc, offset, &halfword);
+            ENABLE_ESC_INT();
+            buf[0] = (uint8_t) (halfword >> 0);
+            buf[1] = (uint8_t) (halfword >> 8);
+            buf += 2;
+            offset += 2;
+            len -= 2;
+        } else {
+            DISABLE_ESC_INT();
+            esc_async_read_byte((ESC_Type *) pEsc, offset, buf);
+            ENABLE_ESC_INT();
+            buf += 1;
+            offset += 1;
+            len -= 1;
+        }
+    }
+}
+
+void hw_esc_async_write_locked(uint32_t offset, const void *buffer, uint32_t len)
+{
+    const uint8_t *buf = (const uint8_t *) buffer;
+    uint32_t val;
+
+    while (len != 0U) {
+        if (((offset & 0x3U) == 0U) && (len >= 4U)) {
+            val = ((uint32_t) buf[0] << 0) | ((uint32_t) buf[1] << 8) | ((uint32_t) buf[2] << 16) | ((uint32_t) buf[3] << 24);
+            DISABLE_ESC_INT();
+            esc_async_write_word((ESC_Type *) pEsc, offset, val);
+            ENABLE_ESC_INT();
+            buf += 4;
+            offset += 4;
+            len -= 4;
+        } else if (((offset & 0x1U) == 0U) && (len >= 2U)) {
+            val = ((uint32_t) buf[0] << 0) | ((uint32_t) buf[1] << 8);
+            DISABLE_ESC_INT();
+            esc_async_write_half_word((ESC_Type *) pEsc, offset, (uint16_t) val);
+            ENABLE_ESC_INT();
+            buf += 2;
+            offset += 2;
+            len -= 2;
+        } else {
+            DISABLE_ESC_INT();
+            esc_async_write_byte((ESC_Type *) pEsc, offset, buf[0]);
+            ENABLE_ESC_INT();
+            buf += 1;
+            offset += 1;
+            len -= 1;
+        }
+    }
+}
+#endif /* ESC_USING_ASYNC_ACCESS */
 
 /* actual EEPROM initialization */
 #if defined(ESC_EEPROM_EMULATION) && (!ESC_EEPROM_EMULATION)

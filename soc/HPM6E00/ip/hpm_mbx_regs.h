@@ -10,13 +10,13 @@
 #define HPM_MBX_H
 
 typedef struct {
-    __RW uint32_t CR;                          /* 0x0: Command Registers */
-    __RW uint32_t SR;                          /* 0x4: Status Registers */
-    __W  uint32_t TXREG;                       /* 0x8: Transmit word message to other core. */
-    __R  uint32_t RXREG;                       /* 0xC: Receive word message from other core. */
-    __W  uint32_t TXWRD[1];                    /* 0x10: TXFIFO for sending message to other core */
-    __R  uint8_t  RESERVED0[12];               /* 0x14 - 0x1F: Reserved */
-    __R  uint32_t RXWRD[1];                    /* 0x20: RXFIFO for receiving message from other core */
+    HPM_REG_RW uint32_t CR;                          /* 0x0: Command Registers */
+    HPM_REG_RW uint32_t SR;                          /* 0x4: Status Registers */
+    HPM_REG_WO uint32_t TXREG;                       /* 0x8: Transmit word message to other core. */
+    HPM_REG_RO uint32_t RXREG;                       /* 0xC: Receive word message from other core. */
+    HPM_REG_WO uint32_t TXWRD[1];                    /* 0x10: TXFIFO for sending message to other core */
+    HPM_REG_RO uint8_t  RESERVED0[12];               /* 0x14 - 0x1F: Reserved */
+    HPM_REG_RO uint32_t RXWRD[1];                    /* 0x20: RXFIFO for receiving message from other core */
 } MBX_Type;
 
 

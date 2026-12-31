@@ -65,5 +65,3 @@ SEGMENT LED KEY
 
    esc: 0, up: 0, enter: 1
   left: 0, dn: 0, right: 0
-
-  ```

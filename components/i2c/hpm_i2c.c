@@ -15,7 +15,7 @@
 typedef struct {
     I2C_Type *i2c_ptr;
     clock_name_t i2c_clock_name;
-#if USE_I2C_DMA_MGR
+#if I2C_USE_DMA_MGR
     uint8_t dmamux_src;
     dma_resource_t dma_resource;
     hpm_i2c_dma_complete_cb dma_complete;
@@ -27,7 +27,7 @@ static hpm_i2c_cfg_t i2c_cfg_table[] = {
     {
         .i2c_ptr = HPM_I2C0,
         .i2c_clock_name = clock_i2c0,
-#if USE_I2C_DMA_MGR
+#if I2C_USE_DMA_MGR
         .dmamux_src = HPM_DMA_SRC_I2C0,
         .dma_complete = NULL,
 #endif
@@ -38,7 +38,7 @@ static hpm_i2c_cfg_t i2c_cfg_table[] = {
     {
         .i2c_ptr = HPM_I2C1,
         .i2c_clock_name = clock_i2c1,
-#if USE_I2C_DMA_MGR
+#if I2C_USE_DMA_MGR
         .dmamux_src = HPM_DMA_SRC_I2C1,
         .dma_complete = NULL,
 #endif
@@ -49,7 +49,7 @@ static hpm_i2c_cfg_t i2c_cfg_table[] = {
     {
         .i2c_ptr = HPM_I2C2,
         .i2c_clock_name = clock_i2c2,
-#if USE_I2C_DMA_MGR
+#if I2C_USE_DMA_MGR
         .dmamux_src = HPM_DMA_SRC_I2C2,
         .dma_complete = NULL,
 #endif
@@ -60,7 +60,7 @@ static hpm_i2c_cfg_t i2c_cfg_table[] = {
     {
         .i2c_ptr = HPM_I2C3,
         .i2c_clock_name = clock_i2c3,
-#if USE_I2C_DMA_MGR
+#if I2C_USE_DMA_MGR
         .dmamux_src = HPM_DMA_SRC_I2C3,
         .dma_complete = NULL,
 #endif
@@ -71,7 +71,7 @@ static hpm_i2c_cfg_t i2c_cfg_table[] = {
     {
         .i2c_ptr = HPM_I2C4,
         .i2c_clock_name = clock_i2c4,
-#if USE_I2C_DMA_MGR
+#if I2C_USE_DMA_MGR
         .dmamux_src = HPM_DMA_SRC_I2C4,
         .dma_complete = NULL,
 #endif
@@ -82,7 +82,7 @@ static hpm_i2c_cfg_t i2c_cfg_table[] = {
     {
         .i2c_ptr = HPM_I2C5,
         .i2c_clock_name = clock_i2c5,
-#if USE_I2C_DMA_MGR
+#if I2C_USE_DMA_MGR
         .dmamux_src = HPM_DMA_SRC_I2C5,
         .dma_complete = NULL,
 #endif
@@ -93,7 +93,7 @@ static hpm_i2c_cfg_t i2c_cfg_table[] = {
     {
         .i2c_ptr = HPM_I2C6,
         .i2c_clock_name = clock_i2c6,
-#if USE_I2C_DMA_MGR
+#if I2C_USE_DMA_MGR
         .dmamux_src = HPM_DMA_SRC_I2C6,
         .dma_complete = NULL,
 #endif
@@ -104,7 +104,7 @@ static hpm_i2c_cfg_t i2c_cfg_table[] = {
     {
         .i2c_ptr = HPM_I2C7,
         .i2c_clock_name = clock_i2c7,
-#if USE_I2C_DMA_MGR
+#if I2C_USE_DMA_MGR
         .dmamux_src = HPM_DMA_SRC_I2C7,
         .dma_complete = NULL,
 #endif
@@ -115,7 +115,7 @@ static hpm_i2c_cfg_t i2c_cfg_table[] = {
     {
         .i2c_ptr = HPM_I2C8,
         .i2c_clock_name = clock_i2c8,
-#if USE_I2C_DMA_MGR
+#if I2C_USE_DMA_MGR
         .dmamux_src = HPM_DMA_SRC_I2C8,
         .dma_complete = NULL,
 #endif
@@ -126,7 +126,7 @@ static hpm_i2c_cfg_t i2c_cfg_table[] = {
     {
         .i2c_ptr = HPM_I2C9,
         .i2c_clock_name = clock_i2c9,
-#if USE_I2C_DMA_MGR
+#if I2C_USE_DMA_MGR
         .dmamux_src = HPM_DMA_SRC_I2C9,
         .dma_complete = NULL,
 #endif
@@ -137,7 +137,7 @@ static hpm_i2c_cfg_t i2c_cfg_table[] = {
     {
         .i2c_ptr = HPM_I2C10,
         .i2c_clock_name = clock_i2c10,
-#if USE_I2C_DMA_MGR
+#if I2C_USE_DMA_MGR
         .dmamux_src = HPM_DMA_SRC_I2C10,
         .dma_complete = NULL,
 #endif
@@ -760,7 +760,7 @@ hpm_stat_t hpm_i2c_master_seq_transfer_blocking(hpm_i2c_context_t *context, uint
     return stat;
 }
 
-#if USE_I2C_DMA_MGR
+#if I2C_USE_DMA_MGR
 void hpm_i2c_dma_channel_tc_callback(DMA_Type *ptr, uint32_t channel, void *user_data)
 {
     hpm_i2c_cfg_t *obj = (hpm_i2c_cfg_t *)user_data;

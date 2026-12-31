@@ -17,7 +17,7 @@
 #include "ptp4tsync.h"
 #include "kernel/base/rtc.h"
 #include "hpm_tsw_drv.h"
-#include "hpm_tsw_phy.h"
+#include "tsw_phy_common.h"
 #include "tsn_ptp_slave_freertos.h"
 
 #define APP_TSW_SZ_MEMPOOL           (100 * 1024)
@@ -25,6 +25,7 @@
 #define APP_TSW_OFFS_TSN_PORTN(port) ((port) * APP_TSW_OFFS_TSN_PORT)
 #define APP_TSW_PORT_NUM             BOARD_TSW_PORT_NUM
 #define APP_TSW_IRQ                  BOARD_TSW_IRQ
+#define APP_TSW_PPS_IDX              BOARD_TSW_PPS_IDX
 #define APP_TSW_RTC_PORT_NUM         TSW_SOC_RTC_PORT + 1
 
 static uint8_t mac[MAC_ADDR_LEN] = { MAC_ADDR0, MAC_ADDR1, MAC_ADDR2, MAC_ADDR3, MAC_ADDR4, MAC_ADDR5 };
@@ -42,8 +43,6 @@ extern void _tsn_irq_handler(struct tsn_ctrl_dev_s *tsn_dev);
 
 ATTR_PLACE_AT_NONCACHEABLE_WITH_ALIGNMENT(4) uint8_t mempool[APP_TSW_SZ_MEMPOOL];
 
-static tsw_phy_status_t last_status = {.tsw_phy_link = tsw_phy_link_unknown};
-
 static void preset_system_rtc(struct rtc_s *rtc, uint32_t presetvalue)
 {
     struct timespec64 rtc_offset;
@@ -58,6 +57,10 @@ static void preset_system_rtc(struct rtc_s *rtc, uint32_t presetvalue)
  *---------------------------------------------------------------------*/
 hpm_stat_t tsw_init(TSW_Type *ptr)
 {
+    hpm_enet_phy_bd_info_t bd_info;
+
+    board_tsw_phy_get_bd_info(&bd_info);
+
     /* Disable all MACs(TX/RX) */
     tsw_ep_disable_all_mac_ctrl(ptr, tsw_mac_type_emac);
 
@@ -65,10 +68,9 @@ hpm_stat_t tsw_init(TSW_Type *ptr)
     tsw_ep_set_mac_addr(ptr, BOARD_TSW_PORT, mac, true);
 
     /* Set MAC Mode: GMII, CLKSEL: refclk */
-    tsw_ep_set_mac_mode(ptr, BOARD_TSW_PORT, BOARD_TSW_PORT_ITF == tsw_port_phy_itf_rgmii ? tsw_mac_mode_gmii : tsw_mac_mode_mii);
-
-    /* Set port PHY interface */
-    tsw_set_port_interface(ptr, BOARD_TSW_PORT, BOARD_TSW_PORT_ITF);
+    tsw_ep_set_mac_mode(ptr, bd_info.port,
+                        bd_info.if_type == HPM_ENET_PHY_INTERFACE_RGMII ?
+                        tsw_mac_mode_gmii : tsw_mac_mode_mii);
 
     /* Enable all MACs(TX/RX) */
     tsw_ep_enable_all_mac_ctrl(ptr, tsw_mac_type_emac);
@@ -82,18 +84,13 @@ hpm_stat_t tsw_init(TSW_Type *ptr)
     /* Enable VLAN-ID 1 at all ports */
     tsw_set_cam_vlan_port(ptr);
 
-    /* Set MDC clock frequency to 2.5MHz */
-    tsw_ep_set_mdio_config(BOARD_TSW, BOARD_TSW_PORT, 19);
-
     /* Initialize PHY */
-    if (board_init_tsw_port_phy(ptr) == status_success) {
-        printf("TSW phy init passed !\n");
-        return status_success;
-    } else {
+    if (tsw_phy_init() == NULL) {
         printf("TSW phy init failed !\n");
         return status_fail;
     }
 
+    printf("TSW phy init passed !\n");
     return status_success;
 }
 
@@ -103,42 +100,11 @@ void isr_tsw(void)
     _tsn_irq_handler(p);
 }
 
-void tsw_self_adaptive_port_speed(void)
-{
-    tsw_phy_status_t status = { 0 };
-
-    tsw_port_speed_t port_speed[] = { tsw_port_speed_10mbps, tsw_port_speed_100mbps, tsw_port_speed_1000mbps };
-    char *speed_str[] = { "10Mbps", "100Mbps", "1000Mbps" };
-    char *duplex_str[] = { "Half duplex", "Full duplex" };
-
-    board_get_tsw_port_phy_status(BOARD_TSW_PORT, &status);
-
-    if (status.tsw_phy_link || (status.tsw_phy_link != last_status.tsw_phy_link)) {
-        if (memcmp(&last_status, &status, sizeof(tsw_phy_status_t)) != 0) {
-            memcpy(&last_status, &status, sizeof(tsw_phy_status_t));
-            if (status.tsw_phy_link) {
-                printf("Link Status: Up\n");
-                printf("Link Speed:  %s\n", speed_str[status.tsw_phy_speed]);
-                printf("Link Duplex: %s\n", duplex_str[status.tsw_phy_duplex]);
-
-                tsw_set_port_speed(BOARD_TSW, BOARD_TSW_PORT, port_speed[status.tsw_phy_speed]);
-
-                if (!status.tsw_phy_duplex) {
-                    printf("Error: PHY is in half duplex now, but TSW MAC supports only full duplex mode!\n");
-                    return;
-                }
-            } else {
-                printf("Link Status: Down\n");
-            }
-        }
-    }
-}
-
 void timer_callback(TimerHandle_t xTimer)
 {
     (void)xTimer;
 
-    tsw_self_adaptive_port_speed();
+    hpm_enet_phy_dev_poll_per_sec();
 }
 
 static void task_tsw_init(void *pvParameters)
@@ -188,7 +154,7 @@ static void task_tsw_init(void *pvParameters)
         p->rtc->adjFine = _rtc_adjfine;
     }
 
-    tsw_set_pps_tod_output(HPM_TSW);
+    tsw_set_pps_tod(HPM_TSW, APP_TSW_PPS_IDX);
 
     _tsync_init(HPM_TSW_BASE + APP_TSW_OFFS_TSN_PORTN(APP_TSW_PORT_NUM), TSW_BUS_FREQ);
 
@@ -235,14 +201,7 @@ int main(void)
     /* Initialize GPIOs */
     board_init_tsw_pins(BOARD_TSW);
 
-    /* Reset an TSW PHY */
-    board_reset_tsw_phy(BOARD_TSW, BOARD_TSW_PORT);
-
     printf("This is a TSW demo: PTP Slave\n");
-
-#if defined(HPM_TSW_RGMII) && HPM_TSW_RGMII
-    board_init_tsw_rgmii_clock_delay(BOARD_TSW, BOARD_TSW_PORT);
-#endif
 
     tsw_init(BOARD_TSW);
 

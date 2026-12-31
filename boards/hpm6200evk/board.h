@@ -96,14 +96,14 @@
 
 /* sdm section */
 #define BOARD_SDM                 HPM_SDM
-#define BOARD_SDM_IRQ             IRQn_SDFM
+#define BOARD_SDM_IRQ             IRQn_SDM
 #define BOARD_SDM_CHANNEL         3
 #define BOARD_SDM_TRGM            HPM_TRGM3
 #define BOARD_SDM_TRGM_GPTMR      HPM_GPTMR3
 #define BOARD_SDM_TRGM_GPTMR_CLK  clock_gptmr3
 #define BOARD_SDM_TRGM_GPTMR_CH   2
 #define BOARD_SDM_TRGM_INPUT_SRC  HPM_TRGM3_INPUT_SRC_GPTMR3_OUT2
-#define BOARD_SDM_TRGM_OUTPUT_DST HPM_TRGM3_OUTPUT_SRC_SDFM_TRG15
+#define BOARD_SDM_TRGM_OUTPUT_DST HPM_TRGM3_OUTPUT_SRC_SDM_TRG15
 #define BOARD_SDM_TRGM_SYNC_SRC   (15)
 
 /* lin section */
@@ -193,14 +193,14 @@
 /* Flash section */
 #define BOARD_APP_XPI_NOR_XPI_BASE     (HPM_XPI0)
 #define BOARD_APP_XPI_NOR_CFG_OPT_HDR  (0xfcf90001U)
-#define BOARD_APP_XPI_NOR_CFG_OPT_OPT0 (0x00000005U)
+#define BOARD_APP_XPI_NOR_CFG_OPT_OPT0 (0x00000007U)
 #define BOARD_APP_XPI_NOR_CFG_OPT_OPT1 (0x00001000U)
 
 /* ADC section */
 #define BOARD_APP_ADC16_NAME     "ADC0"
 #define BOARD_APP_ADC16_BASE     HPM_ADC0
 #define BOARD_APP_ADC16_IRQn     IRQn_ADC0
-#define BOARD_APP_ADC16_CH_1     (8U)
+#define BOARD_APP_ADC16_CH_1     (12U)
 #define BOARD_APP_ADC16_CLK_NAME (clock_adc0)
 #define BOARD_APP_ADC16_CLK_BUS  (clk_adc_src_ahb0)
 

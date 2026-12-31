@@ -18,6 +18,7 @@
 #endif
 
 #define PWM_PERIOD_IN_MS (1)
+
 uint32_t reload;
 
 void plb_set_counter(uint32_t val)
@@ -86,14 +87,18 @@ void init_pwm_plb_trgm(TRGM_Type *ptr)
 
     trgm_output_cfg.invert = true;
     trgm_output_cfg.type   = trgm_output_same_as_input;
-    trgm_output_cfg.input  = HPM_TRGM0_INPUT_SRC_PLB_OUT01;
+    trgm_output_cfg.input  = PLB_SOC_TYPEA_TRGM_OUTPUT0 + 1U;
     trgm_output_config(ptr, PLB_SOC_TYPEB_TRGM_INPUT0, &trgm_output_cfg);
 
     trgm_output_cfg.invert = false;
     trgm_output_cfg.type   = trgm_output_same_as_input;
     trgm_output_cfg.input  = BOARD_PLB_TO_TRG_IN;
     trgm_output_config(ptr, BOARD_PLB_TRG_OUT, &trgm_output_cfg);
+#if !defined(TRGM_SOC_HAS_IO_OUTPUT_ENABLE) || TRGM_SOC_HAS_IO_OUTPUT_ENABLE
     trgm_enable_io_output(ptr, 1 << BOARD_PLB_IO_TRG_SHIFT);
+#else
+    enable_plb_output();
+#endif
 }
 
 void init_pwm(void)

@@ -18,17 +18,12 @@
 #include "hpm_pllctlv2_drv.h"
 #include "hpm_pcfg_drv.h"
 #include "hpm_enet_drv.h"
-#if defined(CONFIG_ENET_PHY) && CONFIG_ENET_PHY
-#include "hpm_enet_phy_port.h"
-#endif
+#include "hpm_otp_drv.h"
 #include "hpm_usb_drv.h"
 #include "hpm_femc_drv.h"
 #include "hpm_pwmv2_drv.h"
 #include "hpm_esc_drv.h"
 #include "hpm_tsw_drv.h"
-#if defined(CONFIG_TSW_PHY) && CONFIG_TSW_PHY
-#include "hpm_tsw_phy_port.h"
-#endif
 
 /**
  * @brief FLASH configuration option definitions:
@@ -107,15 +102,9 @@ void board_init_console(void)
      */
     init_uart_pins((UART_Type *) BOARD_CONSOLE_UART_BASE);
 
-#if BOARD_RUNNING_CORE == HPM_CORE0
-    init_uart0_clock();
-#else
-    init_uart1_clock();
-#endif
-
     cfg.type = BOARD_CONSOLE_TYPE;
     cfg.base = (uint32_t) BOARD_CONSOLE_UART_BASE;
-    cfg.src_freq_in_hz = clock_get_frequency(BOARD_CONSOLE_UART_CLK_NAME);
+    cfg.src_freq_in_hz = board_init_uart_clock((UART_Type *) BOARD_CONSOLE_UART_BASE);
     cfg.baudrate = BOARD_CONSOLE_UART_BAUDRATE;
 
     if (status_success != console_init(&cfg)) {
@@ -263,8 +252,7 @@ void board_timer_create(uint32_t ms, board_timer_cb cb)
     timer_cb = cb;
     gptmr_channel_get_default_config(BOARD_CALLBACK_TIMER, &config);
 
-    init_gptmr3_clock();
-    gptmr_freq = clock_get_frequency(BOARD_CALLBACK_TIMER_CLK_NAME);
+    gptmr_freq = board_init_gptmr_clock(BOARD_CALLBACK_TIMER);
 
     config.reload = gptmr_freq / 1000 * ms;
     gptmr_channel_config(BOARD_CALLBACK_TIMER, BOARD_CALLBACK_TIMER_CH, &config, false);
@@ -462,7 +450,6 @@ void board_led_write(uint8_t state)
     gpio_write_pin(BOARD_LED_GPIO_CTRL, BOARD_LED_GPIO_INDEX, BOARD_LED_GPIO_PIN, state);
 }
 
-
 void board_init_rgb_pwm_pins(void)
 {
     board_turnoff_rgb_led();
@@ -603,6 +590,9 @@ uint32_t board_init_uart_clock(UART_Type *ptr)
     } else if (ptr == HPM_UART6) {
         init_uart6_clock();
         freq = clock_get_frequency(clock_uart6);
+    } else if (ptr == HPM_PUART) {
+        init_puart_clock();
+        freq = clock_get_frequency(clock_puart);
     } else {
         /* Not supported */
     }
@@ -870,78 +860,177 @@ hpm_stat_t board_init_enet_pins(ENET_Type *ptr)
     return status_success;
 }
 
-hpm_stat_t board_reset_enet_phy(ENET_Type *ptr)
+#if defined(CONFIG_HPM_ENET_PHY) && CONFIG_HPM_ENET_PHY
+static int board_enet_mdio_read(hpm_enet_phy_bd_info_t *bd_info, int phy_addr, uint16_t reg, uint16_t *val)
 {
-    if (ptr == HPM_ENET0) {
-        gpio_write_pin(BOARD_ENET_RGMII_RST_GPIO, BOARD_ENET_RGMII_RST_GPIO_INDEX, BOARD_ENET_RGMII_RST_GPIO_PIN, 0);
-        board_delay_ms(1);
-        gpio_write_pin(BOARD_ENET_RGMII_RST_GPIO, BOARD_ENET_RGMII_RST_GPIO_INDEX, BOARD_ENET_RGMII_RST_GPIO_PIN, 1);
-        board_delay_ms(BOARD_ENET_RGMII_RST_DELAY_MS);
-    } else {
+    ENET_Type *base = (ENET_Type *)bd_info->priv;
+
+    return (enet_read_phy(base, (uint32_t)phy_addr, reg, val) == status_success) ? 0 : -1;
+}
+
+static int board_enet_mdio_write(hpm_enet_phy_bd_info_t *bd_info, int phy_addr, uint16_t reg, uint16_t val)
+{
+    ENET_Type *base = (ENET_Type *)bd_info->priv;
+
+    return (enet_write_phy(base, (uint32_t)phy_addr, reg, val) == status_success) ? 0 : -1;
+}
+
+static void board_enet_phy_hw_init(hpm_enet_phy_dev_t *phydev)
+{
+    ENET_Type *base = (ENET_Type *)phydev->bd_info.priv;
+
+    board_init_enet_rgmii_clock_delay(base);
+    init_enet0_pins();
+    gpio_set_pin_output_with_initial(BOARD_ENET_RGMII_RST_GPIO, BOARD_ENET_RGMII_RST_GPIO_INDEX,
+                                     BOARD_ENET_RGMII_RST_GPIO_PIN, 0);
+}
+
+static void board_enet_phy_hw_reset(hpm_enet_phy_dev_t *phydev)
+{
+    (void) phydev;
+
+    gpio_write_pin(BOARD_ENET_RGMII_RST_GPIO, BOARD_ENET_RGMII_RST_GPIO_INDEX, BOARD_ENET_RGMII_RST_GPIO_PIN, 0);
+    board_delay_ms(BOARD_ENET_RGMII_RST_HOLD_MS);
+    gpio_write_pin(BOARD_ENET_RGMII_RST_GPIO, BOARD_ENET_RGMII_RST_GPIO_INDEX, BOARD_ENET_RGMII_RST_GPIO_PIN, 1);
+    board_delay_ms(BOARD_ENET_RGMII_RST_SETTLE_MS);
+}
+
+hpm_stat_t board_enet_phy_get_bd_info(hpm_enet_phy_bd_info_t *bd_info)
+{
+    return board_enet_phy_get_bd_info_by_idx(BOARD_ENET_DEF_IDX, bd_info);
+}
+
+hpm_stat_t board_enet_phy_get_bd_info_by_idx(uint8_t idx, hpm_enet_phy_bd_info_t *bd_info)
+{
+    if ((idx >= BOARD_ENET_COUNT) || (bd_info == NULL)) {
         return status_invalid_argument;
     }
 
+    memset(bd_info, 0, sizeof(*bd_info));
+
+    bd_info->phy_addr = HPM_ENET_PHY_PHY_ADDR_AUTO;
+    bd_info->ops.read = board_enet_mdio_read;
+    bd_info->ops.write = board_enet_mdio_write;
+    bd_info->ops.init = board_enet_phy_hw_init;
+    bd_info->ops.reset = board_enet_phy_hw_reset;
+    bd_info->if_type = HPM_ENET_PHY_INTERFACE_RGMII;
+    bd_info->priv = HPM_ENET0;
+
     return status_success;
 }
+#endif
 
-#if defined(CONFIG_ENET_PHY) && CONFIG_ENET_PHY
-static hpm_stat_t board_get_enet_phy_config(ENET_Type *ptr, hpm_enet_phy_port_config_t *phy_config)
+#if defined(CONFIG_LWIP_ENET_PORT) && CONFIG_LWIP_ENET_PORT
+static void board_enet_hw_init(hpm_lwip_bd_info_t *bd_info)
 {
-    if ((ptr != HPM_ENET0) || (phy_config == NULL)) {
+    board_init_enet_rgmii_clock_delay((ENET_Type *)bd_info->reg_base);
+}
+
+hpm_stat_t board_enet_get_bd_info(hpm_lwip_bd_info_t *bd_info)
+{
+    return board_enet_get_bd_info_by_idx(BOARD_ENET_DEF_IDX, bd_info);
+}
+
+hpm_stat_t board_enet_get_bd_info_by_idx(uint8_t idx, hpm_lwip_bd_info_t *bd_info)
+{
+    if ((idx >= BOARD_ENET_COUNT) || (bd_info == NULL)) {
         return status_invalid_argument;
     }
 
-    phy_config->base = ptr;
-#if defined(__USE_RTL8211) && __USE_RTL8211
-    phy_config->type = hpm_enet_phy_rtl8211;
-#else
-    return status_invalid_argument;
-#endif
-    phy_config->addr = HPM_ENET_PHY_USE_DEFAULT_ADDR;
-    phy_config->rmii_refclk_dir = 0;
-    phy_config->init_flags = 0;
-#if defined(HPM_ENET_RGMII) && HPM_ENET_RGMII
-    phy_config->interface = BOARD_ENET_RGMII_PHY_ITF;
-#elif defined(HPM_ENET_RMII) && HPM_ENET_RMII
-    phy_config->interface = BOARD_ENET_RMII_PHY_ITF;
-    if (hpm_enet_phy_port_needs_rmii_refclk(phy_config->interface)) {
-        phy_config->rmii_refclk_dir = BOARD_ENET_RMII_INT_REF_CLK;
+    memset(bd_info, 0, sizeof(*bd_info));
+
+    bd_info->name[0] = 'e';
+    bd_info->name[1] = 'n';
+    bd_info->mtu = 1500;
+    bd_info->if_type = ENET_LL_MAC_IF_RGMII;
+    bd_info->reg_base = HPM_ENET0;
+    bd_info->irq_num = IRQn_ENET0;
+    bd_info->rxdesc_num = 20U;
+    bd_info->txdesc_num = 10U;
+    bd_info->hw_init = board_enet_hw_init;
+    board_enet_get_mac_by_idx(idx, bd_info->mac);
+
+#if CONFIG_HPM_ENET_LWIP_PTP_ENABLE
+    if (board_init_enet_ptp_clock((ENET_Type *)bd_info->reg_base) == status_success) {
+        bd_info->ptp_enable = true;
+        bd_info->ptp_clk_freq_hz = clock_get_frequency(clock_ptp0);
     }
-#else
-    return status_invalid_argument;
 #endif
 
     return status_success;
 }
-
-hpm_stat_t board_init_enet_phy(ENET_Type *ptr)
-{
-    hpm_enet_phy_port_config_t phy_config;
-    hpm_stat_t stat;
-
-    stat = board_get_enet_phy_config(ptr, &phy_config);
-    if (stat != status_success) {
-        return stat;
-    }
-
-    return hpm_enet_phy_port_init(&phy_config);
-}
-
-void board_get_enet_phy_status(uint8_t idx, void *status)
-{
-    hpm_enet_phy_port_config_t phy_config;
-
-    if ((idx != 0U) || (status == NULL)) {
-        return;
-    }
-
-    if (board_get_enet_phy_config(HPM_ENET0, &phy_config) != status_success) {
-        return;
-    }
-
-    (void) hpm_enet_phy_port_get_status(&phy_config, (enet_phy_status_t *)status);
-}
 #endif
+
+static bool board_enet_mac_is_valid(const uint8_t *mac)
+{
+    uint32_t i;
+    bool all_zero = true;
+    bool all_one = true;
+
+    if ((mac[0] & 0x01U) != 0U) {
+        return false;
+    }
+
+    for (i = 0; i < 6U; i++) {
+        if (mac[i] != 0x00U) {
+            all_zero = false;
+        }
+        if (mac[i] != 0xffU) {
+            all_one = false;
+        }
+    }
+
+    return !all_zero && !all_one;
+}
+
+void board_enet_get_mac(uint8_t mac[6])
+{
+    board_enet_get_mac_by_idx(0, mac);
+}
+
+ATTR_WEAK void board_enet_get_mac_by_idx(uint8_t idx, uint8_t mac[6])
+{
+    static const uint8_t mac_default[BOARD_ENET_COUNT][6] = {
+        {0x98, 0x2c, 0xbc, 0xb1, 0x9f, 0x17},
+    };
+    uint32_t macl, mach;
+    uint32_t uuid[OTP_SOC_UUID_LEN / sizeof(uint32_t)];
+    const uint8_t *uuid_bytes = (const uint8_t *)uuid;
+    uint32_t i;
+
+    if ((idx >= BOARD_ENET_COUNT) || (mac == NULL)) {
+        return;
+    }
+
+    macl = otp_read_from_shadow(OTP_SOC_MAC0_IDX);
+    mach = otp_read_from_shadow(OTP_SOC_MAC0_IDX + 1U);
+
+    mac[0] = (macl >> 0) & 0xff;
+    mac[1] = (macl >> 8) & 0xff;
+    mac[2] = (macl >> 16) & 0xff;
+    mac[3] = (macl >> 24) & 0xff;
+    mac[4] = (mach >> 0) & 0xff;
+    mac[5] = (mach >> 8) & 0xff;
+
+    if (board_enet_mac_is_valid(mac)) {
+        return;
+    }
+
+    for (i = 0; i < ARRAY_SIZE(uuid); i++) {
+        uuid[i] = otp_read_from_shadow(OTP_SOC_UUID_IDX + i);
+    }
+    mac[0] = uuid_bytes[0] & 0xfc;
+    mac[1] = uuid_bytes[1];
+    mac[2] = uuid_bytes[2];
+    mac[3] = uuid_bytes[3];
+    mac[4] = uuid_bytes[4];
+    mac[5] = uuid_bytes[5];
+    if (board_enet_mac_is_valid(mac)) {
+        return;
+    }
+
+    memcpy(mac, mac_default[idx], sizeof(mac_default[idx]));
+}
 
 uint8_t board_get_enet_dma_pbl(ENET_Type *ptr)
 {
@@ -1009,9 +1098,8 @@ void board_init_ethercat(ESC_Type *ptr)
     init_esc0_clock();
 
     init_esc_pins();
-    /* keep ECAT PHY reset */
-    gpio_set_pin_output_with_initial(BOARD_ECAT_PHY0_RESET_GPIO, BOARD_ECAT_PHY0_RESET_GPIO_PORT_INDEX, BOARD_ECAT_PHY0_RESET_PIN_INDEX, BOARD_ECAT_PHY_RESET_LEVEL);
-    gpio_set_pin_output_with_initial(BOARD_ECAT_PHY1_RESET_GPIO, BOARD_ECAT_PHY1_RESET_GPIO_PORT_INDEX, BOARD_ECAT_PHY1_RESET_PIN_INDEX, BOARD_ECAT_PHY_RESET_LEVEL);
+
+    board_ecat_phy_keep_reset();
 }
 
 /* input and output pin for ethercat io test */
@@ -1025,6 +1113,101 @@ void board_init_switch_led(void)
     gpio_set_pin_output_with_initial(BOARD_ECAT_OUT1_GPIO, BOARD_ECAT_OUT1_GPIO_PORT_INDEX, BOARD_ECAT_OUT1_GPIO_PIN_INDEX, 0);
     gpio_set_pin_output_with_initial(BOARD_ECAT_OUT2_GPIO, BOARD_ECAT_OUT2_GPIO_PORT_INDEX, BOARD_ECAT_OUT2_GPIO_PIN_INDEX, 0);
 }
+
+void board_ecat_phy_keep_reset(void)
+{
+    gpio_set_pin_output_with_initial(BOARD_ECAT_PHY0_RESET_GPIO, BOARD_ECAT_PHY0_RESET_GPIO_PORT_INDEX,
+                                     BOARD_ECAT_PHY0_RESET_PIN_INDEX, BOARD_ECAT_PHY_RESET_LEVEL);
+#if defined(BOARD_ECAT_SUPPORT_PORT1) && BOARD_ECAT_SUPPORT_PORT1
+    gpio_set_pin_output_with_initial(BOARD_ECAT_PHY1_RESET_GPIO, BOARD_ECAT_PHY1_RESET_GPIO_PORT_INDEX,
+                                     BOARD_ECAT_PHY1_RESET_PIN_INDEX, BOARD_ECAT_PHY_RESET_LEVEL);
+#endif
+#if defined(BOARD_ECAT_SUPPORT_PORT2) && BOARD_ECAT_SUPPORT_PORT2
+    gpio_set_pin_output_with_initial(BOARD_ECAT_PHY2_RESET_GPIO, BOARD_ECAT_PHY2_RESET_GPIO_PORT_INDEX,
+                                     BOARD_ECAT_PHY2_RESET_PIN_INDEX, BOARD_ECAT_PHY_RESET_LEVEL);
+#endif
+    board_delay_ms(BOARD_ECAT_PHY_RESET_HOLD_TIME_MS);
+}
+
+void board_ecat_phy_reset_all(void)
+{
+    /* assert, hold, then release all the PHY reset lines */
+    gpio_write_pin(BOARD_ECAT_PHY0_RESET_GPIO, BOARD_ECAT_PHY0_RESET_GPIO_PORT_INDEX,
+                   BOARD_ECAT_PHY0_RESET_PIN_INDEX, BOARD_ECAT_PHY_RESET_LEVEL);
+#if defined(BOARD_ECAT_SUPPORT_PORT1) && BOARD_ECAT_SUPPORT_PORT1
+    gpio_write_pin(BOARD_ECAT_PHY1_RESET_GPIO, BOARD_ECAT_PHY1_RESET_GPIO_PORT_INDEX,
+                   BOARD_ECAT_PHY1_RESET_PIN_INDEX, BOARD_ECAT_PHY_RESET_LEVEL);
+#endif
+#if defined(BOARD_ECAT_SUPPORT_PORT2) && BOARD_ECAT_SUPPORT_PORT2
+    gpio_write_pin(BOARD_ECAT_PHY2_RESET_GPIO, BOARD_ECAT_PHY2_RESET_GPIO_PORT_INDEX,
+                   BOARD_ECAT_PHY2_RESET_PIN_INDEX, BOARD_ECAT_PHY_RESET_LEVEL);
+#endif
+    board_delay_ms(BOARD_ECAT_PHY_RESET_HOLD_TIME_MS);
+
+    gpio_write_pin(BOARD_ECAT_PHY0_RESET_GPIO, BOARD_ECAT_PHY0_RESET_GPIO_PORT_INDEX,
+                   BOARD_ECAT_PHY0_RESET_PIN_INDEX, !BOARD_ECAT_PHY_RESET_LEVEL);
+#if defined(BOARD_ECAT_SUPPORT_PORT1) && BOARD_ECAT_SUPPORT_PORT1
+    gpio_write_pin(BOARD_ECAT_PHY1_RESET_GPIO, BOARD_ECAT_PHY1_RESET_GPIO_PORT_INDEX,
+                   BOARD_ECAT_PHY1_RESET_PIN_INDEX, !BOARD_ECAT_PHY_RESET_LEVEL);
+#endif
+#if defined(BOARD_ECAT_SUPPORT_PORT2) && BOARD_ECAT_SUPPORT_PORT2
+    gpio_write_pin(BOARD_ECAT_PHY2_RESET_GPIO, BOARD_ECAT_PHY2_RESET_GPIO_PORT_INDEX,
+                   BOARD_ECAT_PHY2_RESET_PIN_INDEX, !BOARD_ECAT_PHY_RESET_LEVEL);
+#endif
+    board_delay_ms(BOARD_ECAT_PHY_RESET_WAIT_TIME_MS);
+}
+
+#if defined(CONFIG_HPM_ENET_PHY) && CONFIG_HPM_ENET_PHY
+static int board_ecat_mdio_read(hpm_enet_phy_bd_info_t *bd_info, int phy_addr, uint16_t reg, uint16_t *val)
+{
+    return (esc_mdio_read((ESC_Type *)bd_info->priv, (uint8_t)phy_addr, (uint8_t)reg, val) == status_success) ? 0 : -1;
+}
+
+static int board_ecat_mdio_write(hpm_enet_phy_bd_info_t *bd_info, int phy_addr, uint16_t reg, uint16_t val)
+{
+    return (esc_mdio_write((ESC_Type *)bd_info->priv, (uint8_t)phy_addr, (uint8_t)reg, val) == status_success) ? 0 : -1;
+}
+
+static void board_ecat_phy_hw_init(hpm_enet_phy_dev_t *phydev)
+{
+    esc_set_phy_offset((ESC_Type *)phydev->bd_info.priv, BOARD_ECAT_PHY_ADDR_OFFSET);
+}
+
+hpm_stat_t board_ecat_phy_get_bd_info(uint8_t port, hpm_enet_phy_bd_info_t *bd_info)
+{
+    uint32_t phy_addr;
+
+    if (bd_info == NULL) {
+        return status_invalid_argument;
+    }
+
+    switch (port) {
+    case 0:
+        phy_addr = BOARD_ECAT_PORT0_PHY_ADDR;
+        break;
+#if defined(BOARD_ECAT_SUPPORT_PORT1) && BOARD_ECAT_SUPPORT_PORT1
+    case 1:
+        phy_addr = BOARD_ECAT_PORT1_PHY_ADDR;
+        break;
+#endif
+    default:
+        return status_invalid_argument;
+    }
+
+    memset(bd_info, 0, sizeof(*bd_info));
+    bd_info->if_type = HPM_ENET_PHY_INTERFACE_MII;
+    bd_info->phy_addr = (int)phy_addr;
+    bd_info->offset = BOARD_ECAT_PHY_ADDR_OFFSET;
+    bd_info->feature = HPM_ENET_PHY_BD_FEATURE_ECAT_FUNCTION;
+    bd_info->port = (uint8_t)port;
+    bd_info->priv = HPM_ESC;
+    bd_info->ops.read = board_ecat_mdio_read;
+    bd_info->ops.write = board_ecat_mdio_write;
+    bd_info->ops.init = board_ecat_phy_hw_init;
+
+    return status_success;
+}
+#endif
 
 hpm_stat_t board_switch_tsw_smi_group(uint8_t i)
 {
@@ -1068,175 +1251,199 @@ void board_init_tsw_pins(TSW_Type *ptr)
     esc_phy_enable_clock(HPM_ESC, true);
 }
 
-void board_reset_tsw_phy(TSW_Type *ptr, uint8_t port)
+#if defined(CONFIG_HPM_ENET_PHY) && CONFIG_HPM_ENET_PHY
+
+/* Port1/Port2: JL1111 on the ENET SMI bus, base in bd_info->priv */
+static int board_tsw_mdio_read_by_enet(hpm_enet_phy_bd_info_t *bd_info, int phy_addr,
+                               uint16_t reg, uint16_t *val)
 {
-    (void) ptr;
+    ENET_Type *base = (ENET_Type *)bd_info->priv;
 
-    if (port == TSW_TSNPORT_PORT1 || port == TSW_TSNPORT_PORT2) {
-        gpio_set_pin_output_with_initial(BOARD_TSW_PORT1_PORT2_PHY_RST_GPIO, BOARD_TSW_PORT1_PORT2_PHY_RST_GPIO_INDEX, BOARD_TSW_PORT1_PORT2_PHY_RST_GPIO_PIN, 0);
-        gpio_write_pin(BOARD_TSW_PORT1_PORT2_PHY_RST_GPIO, BOARD_TSW_PORT1_PORT2_PHY_RST_GPIO_INDEX, BOARD_TSW_PORT1_PORT2_PHY_RST_GPIO_PIN, 0);
-        board_delay_ms(100);
-        gpio_write_pin(BOARD_TSW_PORT1_PORT2_PHY_RST_GPIO, BOARD_TSW_PORT1_PORT2_PHY_RST_GPIO_INDEX, BOARD_TSW_PORT1_PORT2_PHY_RST_GPIO_PIN, 1);
-    }
-
-    if (port == TSW_TSNPORT_PORT3) {
-        gpio_set_pin_output_with_initial(BOARD_TSW_PORT3_PHY_RST_GPIO, BOARD_TSW_PORT3_PHY_RST_GPIO_INDEX, BOARD_TSW_PORT3_PHY_RST_GPIO_PIN, 0);
-        gpio_write_pin(BOARD_TSW_PORT3_PHY_RST_GPIO, BOARD_TSW_PORT3_PHY_RST_GPIO_INDEX, BOARD_TSW_PORT3_PHY_RST_GPIO_PIN, 0);
-        board_delay_ms(100);
-        gpio_write_pin(BOARD_TSW_PORT3_PHY_RST_GPIO, BOARD_TSW_PORT3_PHY_RST_GPIO_INDEX, BOARD_TSW_PORT3_PHY_RST_GPIO_PIN, 1);
-    }
+    return (enet_read_phy(base, (uint32_t)phy_addr, reg, val) == status_success) ? 0 : -1;
 }
 
-void board_init_tsw_rgmii_clock_delay(TSW_Type *ptr, uint8_t port)
+static int board_tsw_mdio_write_by_enet(hpm_enet_phy_bd_info_t *bd_info, int phy_addr,
+                                uint16_t reg, uint16_t val)
 {
-    tsw_set_port_clock_delay(ptr, port, BOARD_TSW_PORT3_RGMII_TX_DLY, BOARD_TSW_PORT3_RGMII_TX_DLY);
+    ENET_Type *base = (ENET_Type *)bd_info->priv;
+
+    return (enet_write_phy(base, (uint32_t)phy_addr, reg, val) == status_success) ? 0 : -1;
 }
 
-#if defined(CONFIG_ENET_PHY) && CONFIG_ENET_PHY
-static hpm_stat_t board_get_tsw_phy_config(uint8_t port, hpm_enet_phy_port_config_t *phy_config)
+/* Port3: RTL8211 on the TSW port EP MDIO.  bd_info->port selects the port. */
+static int board_tsw_port_mdio_read(hpm_enet_phy_bd_info_t *bd_info, int phy_addr,
+                                   uint16_t reg, uint16_t *val)
 {
-    if (phy_config == NULL) {
+    TSW_Type *base = (TSW_Type *)bd_info->priv;
+
+    return (tsw_ep_mdio_read(base, bd_info->port, (uint32_t)phy_addr, reg, val)
+            == status_success) ? 0 : -1;
+}
+
+static int board_tsw_port_mdio_write(hpm_enet_phy_bd_info_t *bd_info, int phy_addr,
+                                    uint16_t reg, uint16_t val)
+{
+    TSW_Type *base = (TSW_Type *)bd_info->priv;
+
+    return (tsw_ep_mdio_write(base, bd_info->port, (uint32_t)phy_addr, reg, val)
+            == status_success) ? 0 : -1;
+}
+
+/* Configure the SoC-side TSNPORT: rated MAC speed, PHY interface and clock delay. */
+static void board_tsw_port_gpr_config(hpm_enet_phy_dev_t *phydev)
+{
+    const hpm_enet_phy_bd_info_t *bd = &phydev->bd_info;
+    uint8_t phy_itf;
+    uint8_t gpr_speed;
+    uint8_t tx_dly = 0;
+    uint8_t rx_dly = 0;
+
+    switch (bd->if_type) {
+    case HPM_ENET_PHY_INTERFACE_MII:
+        phy_itf = tsw_port_phy_itf_mii;
+        gpr_speed = tsw_port_speed_100mbps;
+        break;
+    case HPM_ENET_PHY_INTERFACE_RMII:
+        phy_itf = tsw_port_phy_itf_rmii;
+        gpr_speed = tsw_port_speed_100mbps;
+        break;
+    default:
+        phy_itf = tsw_port_phy_itf_rgmii;
+        gpr_speed = tsw_port_speed_1000mbps;
+        break;
+    }
+
+    switch (bd->port) {
+    case TSW_TSNPORT_PORT1:
+        tx_dly = 0;
+        rx_dly = 0;
+        break;
+    case TSW_TSNPORT_PORT2:
+        tx_dly = 0;
+        rx_dly = 0;
+        break;
+    case TSW_TSNPORT_PORT3:
+        tx_dly = BOARD_TSW_PORT3_RGMII_TX_DLY;
+        rx_dly = BOARD_TSW_PORT3_RGMII_RX_DLY;
+        break;
+    default:
+        break;
+    }
+
+    tsw_port_gpr(BOARD_TSW, bd->port, gpr_speed, phy_itf, tx_dly, rx_dly);
+}
+
+/* Port1/Port2 share PA10 as their PHY reset line. */
+static void board_tsw_phy_port1_port2_init(hpm_enet_phy_dev_t *phydev)
+{
+    init_tsw_smi_clock();
+    init_tsw_smi_pins_group0();
+
+    gpio_set_pin_output_with_initial(BOARD_TSW_PORT1_PORT2_PHY_RST_GPIO,
+                                     BOARD_TSW_PORT1_PORT2_PHY_RST_GPIO_INDEX,
+                                     BOARD_TSW_PORT1_PORT2_PHY_RST_GPIO_PIN, 1);
+
+    board_tsw_port_gpr_config(phydev);
+}
+
+/* Port3 has a dedicated reset pin and its own MDIO bus. */
+static void board_tsw_phy_port3_init(hpm_enet_phy_dev_t *phydev)
+{
+    tsw_ep_set_mdio_config(BOARD_TSW, BOARD_TSW_PORT, 19);   /* 2.5 MHz */
+
+    board_tsw_port_gpr_config(phydev);
+}
+
+/*
+ * NOTE: ports 1 and 2 share one PHY reset line, but the PHY component calls
+ * ops.reset once per device. Asserting the shared line again after the first
+ * PHY has been released would restart it and drop its link, so the sequence
+ * is latched and executed only once.
+ */
+static void board_tsw_phy_port1_port2_reset(hpm_enet_phy_dev_t *phydev)
+{
+    static bool done;
+
+    (void) phydev;
+    if (done) {
+        return;
+    }
+    done = true;
+
+    gpio_set_pin_output_with_initial(BOARD_TSW_PORT1_PORT2_PHY_RST_GPIO,
+                                     BOARD_TSW_PORT1_PORT2_PHY_RST_GPIO_INDEX,
+                                     BOARD_TSW_PORT1_PORT2_PHY_RST_GPIO_PIN, 0);
+    board_delay_ms(BOARD_TSW_PORT1_PORT2_PHY_RST_HOLD_MS);
+    gpio_write_pin(BOARD_TSW_PORT1_PORT2_PHY_RST_GPIO,
+                   BOARD_TSW_PORT1_PORT2_PHY_RST_GPIO_INDEX,
+                   BOARD_TSW_PORT1_PORT2_PHY_RST_GPIO_PIN, 1);
+    board_delay_ms(BOARD_TSW_PORT1_PORT2_PHY_RST_SETTLE_MS);
+}
+
+static void board_tsw_phy_port3_reset(hpm_enet_phy_dev_t *phydev)
+{
+    (void)phydev;
+
+    gpio_write_pin(BOARD_TSW_PORT3_PHY_RST_GPIO,
+                   BOARD_TSW_PORT3_PHY_RST_GPIO_INDEX,
+                   BOARD_TSW_PORT3_PHY_RST_GPIO_PIN, 0);
+    board_delay_ms(BOARD_TSW_PORT3_PHY_RST_HOLD_MS);
+    gpio_write_pin(BOARD_TSW_PORT3_PHY_RST_GPIO,
+                   BOARD_TSW_PORT3_PHY_RST_GPIO_INDEX,
+                   BOARD_TSW_PORT3_PHY_RST_GPIO_PIN, 1);
+    board_delay_ms(BOARD_TSW_PORT3_PHY_RST_SETTLE_MS);
+}
+
+hpm_stat_t board_tsw_phy_get_bd_info(hpm_enet_phy_bd_info_t *bd_info)
+{
+    return board_tsw_phy_get_bd_info_by_idx(BOARD_TSW_PORT, bd_info);
+}
+
+hpm_stat_t board_tsw_phy_get_bd_info_by_idx(uint8_t idx, hpm_enet_phy_bd_info_t *bd_info)
+{
+    if ((idx >= BOARD_TSW_PORT_NUM) || (bd_info == NULL)) {
         return status_invalid_argument;
     }
 
-    phy_config->base = BOARD_TSW_PHY_SMI;
-    phy_config->rmii_refclk_dir = 0;
-    phy_config->init_flags = 0;
-    if (port == TSW_TSNPORT_PORT1) {
-        phy_config->type = hpm_enet_phy_jl1111;
-        phy_config->addr = BOARD_TSW_PORT1_PHY_ADDR;
-        phy_config->interface = BOARD_TSW_PORT1_PHY_ITF;
-    } else if (port == TSW_TSNPORT_PORT2) {
-        phy_config->type = hpm_enet_phy_jl1111;
-        phy_config->addr = BOARD_TSW_PORT2_PHY_ADDR;
-        phy_config->interface = BOARD_TSW_PORT2_PHY_ITF;
-        /* Port1 uses PHY address 0, so disable port2 broadcast response in the shared SMI group. */
-        phy_config->init_flags = HPM_ENET_PHY_PORT_INIT_FLAG_DISABLE_BROADCAST_RESPONSE;
-    } else if (port == TSW_TSNPORT_PORT3) {
-        phy_config->type = hpm_enet_phy_rtl8211;
-        phy_config->addr = BOARD_TSW_PORT3_PHY_ADDR;
-        phy_config->interface = BOARD_TSW_PORT3_PHY_ITF;
+    hpm_enet_phy_bd_info_init(bd_info);
+
+    if (idx == TSW_TSNPORT_PORT1) {
+        bd_info->if_type       = HPM_ENET_PHY_INTERFACE_MII;
+        bd_info->phy_addr      = BOARD_TSW_PORT1_PHY_ADDR;
+        bd_info->port          = (uint8_t)TSW_TSNPORT_PORT1;
+        bd_info->priv          = HPM_ENET0;
+        bd_info->ops.read      = board_tsw_mdio_read_by_enet;
+        bd_info->ops.write     = board_tsw_mdio_write_by_enet;
+        bd_info->ops.init      = board_tsw_phy_port1_port2_init;
+        bd_info->ops.reset     = board_tsw_phy_port1_port2_reset;
+    } else if (idx == TSW_TSNPORT_PORT2) {
+        bd_info->if_type       = HPM_ENET_PHY_INTERFACE_MII;
+        bd_info->phy_addr      = BOARD_TSW_PORT2_PHY_ADDR;
+        bd_info->port          = (uint8_t)TSW_TSNPORT_PORT2;
+        bd_info->priv          = HPM_ENET0;
+        bd_info->ops.read      = board_tsw_mdio_read_by_enet;
+        bd_info->ops.write     = board_tsw_mdio_write_by_enet;
+        bd_info->ops.init      = board_tsw_phy_port1_port2_init;
+        bd_info->ops.reset     = board_tsw_phy_port1_port2_reset;
     } else {
-        return status_invalid_argument;
+        bd_info->if_type       = HPM_ENET_PHY_INTERFACE_RGMII;
+        bd_info->phy_addr      = BOARD_TSW_PORT3_PHY_ADDR;
+        bd_info->port          = (uint8_t)TSW_TSNPORT_PORT3;
+        bd_info->priv          = BOARD_TSW;
+        bd_info->rgmii.tx_delay_type = HPM_ENET_PHY_RGMII_DELAY_STRAP;
+        bd_info->rgmii.rx_delay_type = HPM_ENET_PHY_RGMII_DELAY_STRAP;
+        bd_info->rgmii.tx_delay_val  = 0;
+        bd_info->rgmii.rx_delay_val  = 0;
+        bd_info->ops.read      = board_tsw_port_mdio_read;
+        bd_info->ops.write     = board_tsw_port_mdio_write;
+        bd_info->ops.init      = board_tsw_phy_port3_init;
+        bd_info->ops.reset     = board_tsw_phy_port3_reset;
     }
 
     return status_success;
 }
 
-static hpm_stat_t board_switch_tsw_phy_smi_group(uint8_t port)
-{
-    if (port == TSW_TSNPORT_PORT1) {
-        return board_switch_tsw_smi_group(BOARD_TSW_PORT1_SMI_GROUP);
-    } else if (port == TSW_TSNPORT_PORT2) {
-        return board_switch_tsw_smi_group(BOARD_TSW_PORT2_SMI_GROUP);
-    } else if (port == TSW_TSNPORT_PORT3) {
-        return board_switch_tsw_smi_group(BOARD_TSW_PORT3_SMI_GROUP);
-    }
-
-    return status_invalid_argument;
-}
-
-hpm_stat_t board_init_tsw_phy(ENET_Type *smi_base)
-{
-    hpm_enet_phy_port_config_t phy_config;
-    hpm_stat_t stat;
-    uint8_t port;
-
-    if (smi_base != BOARD_TSW_PHY_SMI) {
-        return status_invalid_argument;
-    }
-
-    for (port = TSW_TSNPORT_PORT1; port <= TSW_TSNPORT_PORT3; port++) {
-        stat = board_get_tsw_phy_config(port, &phy_config);
-        if (stat != status_success) {
-            return stat;
-        }
-        stat = board_switch_tsw_phy_smi_group(port);
-        if (stat != status_success) {
-            return stat;
-        }
-        stat = hpm_enet_phy_port_init(&phy_config);
-        if (stat != status_success) {
-            return stat;
-        }
-    }
-
-    return status_success;
-}
-
-hpm_stat_t board_get_tsw_phy_status(uint8_t port, enet_phy_status_t *status)
-{
-    hpm_enet_phy_port_config_t phy_config;
-    hpm_stat_t stat;
-
-    if (status == NULL) {
-        return status_invalid_argument;
-    }
-
-    stat = board_get_tsw_phy_config(port, &phy_config);
-    if (stat != status_success) {
-        return stat;
-    }
-    stat = board_switch_tsw_phy_smi_group(port);
-    if (stat != status_success) {
-        return stat;
-    }
-
-    return hpm_enet_phy_port_get_status(&phy_config, status);
-}
-#endif
-
-#if defined(CONFIG_TSW_PHY) && CONFIG_TSW_PHY
-static hpm_stat_t board_get_tsw_port_phy_config(TSW_Type *ptr, uint8_t port, hpm_tsw_phy_port_config_t *phy_config)
-{
-    if ((ptr == NULL) || (phy_config == NULL)) {
-        return status_invalid_argument;
-    }
-
-    if (port != BOARD_TSW_PORT) {
-        return status_invalid_argument;
-    }
-
-    phy_config->base = ptr;
-    phy_config->type = hpm_tsw_phy_rtl8211;
-    phy_config->addr = HPM_TSW_PHY_USE_DEFAULT_ADDR;
-    phy_config->port = port;
-    phy_config->init_flags = 0;
-    phy_config->interface = BOARD_TSW_PORT_ITF;
-
-    return status_success;
-}
-
-hpm_stat_t board_init_tsw_port_phy(TSW_Type *ptr)
-{
-    hpm_tsw_phy_port_config_t phy_config;
-    hpm_stat_t stat;
-
-    stat = board_get_tsw_port_phy_config(ptr, BOARD_TSW_PORT, &phy_config);
-    if (stat != status_success) {
-        return stat;
-    }
-
-    return hpm_tsw_phy_port_init(&phy_config);
-}
-
-hpm_stat_t board_get_tsw_port_phy_status(uint8_t port, tsw_phy_status_t *status)
-{
-    hpm_tsw_phy_port_config_t phy_config;
-    hpm_stat_t stat;
-
-    if (status == NULL) {
-        return status_invalid_argument;
-    }
-
-    stat = board_get_tsw_port_phy_config(BOARD_TSW, port, &phy_config);
-    if (stat != status_success) {
-        return stat;
-    }
-
-    return hpm_tsw_phy_port_get_status(&phy_config, status);
-}
-#endif
+#endif /* CONFIG_HPM_ENET_PHY */
 
 void board_init_sei_pins(SEI_Type *ptr, uint8_t sei_ctrl_idx)
 {

@@ -1,4 +1,4 @@
-# Copyright (c) 2021 HPMicro
+# Copyright (c) 2021-2026 HPMicro
 # SPDX-License-Identifier: BSD-3-Clause
 
 cmake_minimum_required(VERSION 3.13)
@@ -12,6 +12,7 @@ find_package(hpm-sdk REQUIRED HINTS $ENV{HPM_SDK_BASE})
 project(power_mode_switch)
 
 sdk_app_src(src/power_mode_switch.c)
+sdk_app_inc(src)
 
 if("${HPM_SOC}" STREQUAL "HPM6750")
     sdk_compile_definitions(-DBOARD_CONSOLE_UART_BASE=HPM_PUART)

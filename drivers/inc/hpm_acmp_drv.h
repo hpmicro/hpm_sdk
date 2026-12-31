@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 HPMicro
+ * Copyright (c) 2021-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -60,6 +60,11 @@
  */
 #define ACMP_EVENT_RISING_EDGE  (1U)
 #define ACMP_EVENT_FALLING_EDGE (2U)
+
+/**
+ * @brief ACMP DAC logical maximum value (8-bit or 12-bit, from SoC DACCFG field)
+ */
+#define ACMP_DAC_MAX_VALUE (ACMP_CHANNEL_DACCFG_DACCFG_MASK >> ACMP_CHANNEL_DACCFG_DACCFG_SHIFT)
 
 /**
  * @brief ACMP cap selection mask

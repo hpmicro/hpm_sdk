@@ -346,12 +346,17 @@ void spi_format_init(SPI_Type *ptr, spi_format_config_t *config);
  *
  * @param [in] ptr SPI base address
  * @param [in] config spi_control_config_t
- * @param [in,out] cmd spi transfer command address
- * @param [in] addr spi transfer target address
+ * @param [in,out] cmd Command byte pointer: input in master mode, output in slave non-data-only mode
+ * @param [in] addr Pointer to the address value sent during the master address phase
  * @param [in] wbuff spi sent data buff address
- * @param [in] wcount spi sent data count, not greater than SPI_SOC_TRANSFER_COUNT_MAX
+ * @param [in] wcount Number of data units to send, not greater than SPI_SOC_TRANSFER_COUNT_MAX
  * @param [out] rbuff spi receive data buff address
- * @param [in] rcount spi receive data count, not greater than SPI_SOC_TRANSFER_COUNT_MAX
+ * @param [in] rcount Number of data units to receive, not greater than SPI_SOC_TRANSFER_COUNT_MAX
+ * @note A data unit has the bit width configured by spi_format_init(). With data merging disabled,
+ *       each buffer stores (data_len_in_bits + 7) / 8 bytes per data unit.
+ *       Counts for unused data phases may be zero. In spi_trans_no_data mode, both counts may be zero.
+ *       Required command/address pointers and data buffers/counts are checked before control setup
+ *       or starting a transfer. Unused data buffers may be NULL.
  * @retval hpm_stat_t status_success if spi transfer without any error
  */
 hpm_stat_t spi_transfer(SPI_Type *ptr,
@@ -362,14 +367,18 @@ hpm_stat_t spi_transfer(SPI_Type *ptr,
 /**
  * @brief spi setup dma transfer
  *
- * @note for DMA-based SPI transmit, disable the SPI TX DMA request before configuring and enabling the DMA channels, and then start the SPI transfer.
+ * @note For DMA-based SPI transmit, disable the SPI TX DMA request before configuring and enabling
+ *       the DMA channels, then call this function to configure SPI and start the master transfer.
+ *       This function does not configure the DMA controller or wait for transfer completion.
  *
  * @param [in] ptr SPI base address
  * @param [in] config spi_control_config_t
- * @param [in] cmd spi transfer command address
- * @param [in] addr spi transfer target address
- * @param [in] wcount spi sent data count, not greater than SPI_SOC_TRANSFER_COUNT_MAX
- * @param [in] rcount spi receive data count, not greater than SPI_SOC_TRANSFER_COUNT_MAX
+ * @param [in] cmd Pointer to the command byte sent during the master command phase
+ * @param [in] addr Pointer to the address value sent during the master address phase
+ * @param [in] wcount Number of data units to send, not greater than SPI_SOC_TRANSFER_COUNT_MAX
+ * @param [in] rcount Number of data units to receive, not greater than SPI_SOC_TRANSFER_COUNT_MAX
+ * @note Counts are SPI data units of the configured bit width, not DMA bytes or DMA access counts.
+ *       Counts for unused data phases may be zero. In spi_trans_no_data mode, both counts may be zero.
  * @retval hpm_stat_t status_success if spi setup dma transfer without any error
  */
 hpm_stat_t spi_setup_dma_transfer(SPI_Type *ptr,
@@ -510,11 +519,11 @@ static inline void spi_disable_interrupt(SPI_Type *ptr, uint32_t mask)
  * The order of reading and writing is controlled by spi_control_init.
  *
  * @param [in] ptr SPI base address
- * @param [in] data_len_in_bytes data length in bytes
+ * @param [in] data_len_in_bytes Bytes stored per data unit, from 1 to 4
  * @param [in] wbuff spi sent data buff address
- * @param [in] wcount spi sent data count, not greater than SPI_SOC_TRANSFER_COUNT_MAX
+ * @param [in] wcount Number of data units to send, not greater than SPI_SOC_TRANSFER_COUNT_MAX
  * @param [out] rbuff spi receive data buff address
- * @param [in] rcount spi receive data count, not greater than SPI_SOC_TRANSFER_COUNT_MAX
+ * @param [in] rcount Number of data units to receive, not greater than SPI_SOC_TRANSFER_COUNT_MAX
  * @retval hpm_stat_t status_success if spi transfer without any error
  */
 hpm_stat_t spi_write_read_data(SPI_Type *ptr, uint8_t data_len_in_bytes, uint8_t *wbuff, uint32_t wcount, uint8_t *rbuff, uint32_t rcount);
@@ -525,9 +534,9 @@ hpm_stat_t spi_write_read_data(SPI_Type *ptr, uint8_t data_len_in_bytes, uint8_t
  * @note Call this function after SPI CONTROL is configured by spi_control_init.
  *
  * @param [in] ptr SPI base address
- * @param [in] data_len_in_bytes data length in bytes
+ * @param [in] data_len_in_bytes Bytes stored per data unit, from 1 to 4
  * @param [out] buff spi receive data buff address
- * @param [in] count spi receive data count, not greater than SPI_SOC_TRANSFER_COUNT_MAX
+ * @param [in] count Number of data units to receive, not greater than SPI_SOC_TRANSFER_COUNT_MAX
  * @retval hpm_stat_t status_success if spi transfer without any error
  */
 hpm_stat_t spi_read_data(SPI_Type *ptr, uint8_t data_len_in_bytes, uint8_t *buff, uint32_t count);
@@ -538,9 +547,9 @@ hpm_stat_t spi_read_data(SPI_Type *ptr, uint8_t data_len_in_bytes, uint8_t *buff
  * @note Call this function after SPI CONTROL is configured by spi_control_init.
  *
  * @param [in] ptr SPI base address
- * @param [in] data_len_in_bytes data length in bytes
+ * @param [in] data_len_in_bytes Bytes stored per data unit, from 1 to 4
  * @param [in] buff spi sent data buff address
- * @param [in] count spi sent data count, not greater than SPI_SOC_TRANSFER_COUNT_MAX
+ * @param [in] count Number of data units to send, not greater than SPI_SOC_TRANSFER_COUNT_MAX
  * @retval hpm_stat_t status_success if spi transfer without any error
  */
 hpm_stat_t spi_write_data(SPI_Type *ptr, uint8_t data_len_in_bytes, uint8_t *buff, uint32_t count);
@@ -589,9 +598,16 @@ hpm_stat_t spi_write_address(SPI_Type *ptr, spi_mode_selection_t mode, spi_contr
  *
  * @param [in] ptr SPI base address
  * @param [in] config point to spi_control_config_t
- * @param [in] wcount spi sent data count, not greater than SPI_SOC_TRANSFER_COUNT_MAX
- * @param [in] rcount spi receive count, not greater than SPI_SOC_TRANSFER_COUNT_MAX
- * @retval hpm_stat_t status_success if spi transfer without any error
+ * @param [in] wcount Number of data units to send, not greater than SPI_SOC_TRANSFER_COUNT_MAX
+ * @param [in] rcount Number of data units to receive, not greater than SPI_SOC_TRANSFER_COUNT_MAX
+ * @retval status_success Control configuration and FIFO/controller reset completed
+ * @retval status_invalid_argument Invalid pointer, mode, count or unsupported mode combination
+ * @retval status_timeout FIFO/controller reset did not complete before the timeout
+ * @note Invalid arguments are rejected before changing any register.
+ *       Simultaneous read/write requires single IO, unidirectional MOSI and equal nonzero counts.
+ *       Slave data-only mode requires simultaneous read/write with the same IO restrictions.
+ *       Each used data phase requires a nonzero count; unused phase counts may be zero.
+ *       In master no-data mode, enable at least the command phase or the address phase.
  */
 hpm_stat_t spi_control_init(SPI_Type *ptr, spi_control_config_t *config, uint32_t wcount, uint32_t rcount);
 
@@ -732,7 +748,7 @@ static inline void spi_set_clock_polarity(SPI_Type *ptr, spi_sclk_idle_state_t c
 }
 
 /**
- * @brief get spi clock phase
+ * @brief get spi clock polarity
  *
  * @param [in] ptr SPI base address
  * @retval spi_sclk_idle_state_t spi_sclk_low_idle if CPOL is 0
@@ -746,12 +762,13 @@ static inline spi_sclk_idle_state_t spi_get_clock_polarity(SPI_Type *ptr)
  * @brief set spi the length of each data unit in bits
  *
  * @param [in] ptr SPI base address
- * @param [in] nbits the actual bits number of a data
- * @retval hpm_stat_t status_success if spi transfer without any error
+ * @param [in] nbits Number of bits per data unit, from 1 to 32
+ * @retval status_success Data bit width was configured
+ * @retval status_invalid_argument nbits is zero or greater than 32
  */
 static inline hpm_stat_t spi_set_data_bits(SPI_Type *ptr, uint8_t nbits)
 {
-    if (nbits > 32) {
+    if ((nbits == 0U) || (nbits > 32U)) {
         return status_invalid_argument;
     } else {
         ptr->TRANSFMT = (ptr->TRANSFMT & ~SPI_TRANSFMT_DATALEN_MASK) | SPI_TRANSFMT_DATALEN_SET(nbits - 1);
@@ -793,7 +810,7 @@ static inline void spi_reset(SPI_Type *ptr)
  * @brief set spi the length of address
  *
  * @param [in] ptr SPI base address
- * @param [in] addrlen address lenth enum
+ * @param [in] addrlen address length enum
  */
 static inline void spi_set_address_len(SPI_Type *ptr, spi_address_len_t addrlen)
 {
@@ -885,7 +902,7 @@ static inline void spi_disable_directio(SPI_Type *ptr)
  *
  * @param [in] ptr SPI base address
  *
- * @return if pi directio function is enable, it will return 1
+ * @return 1 if the SPI directio function is enabled, otherwise 0
  */
 static inline uint8_t spi_get_directio_enable_status(SPI_Type *ptr)
 {
@@ -947,7 +964,7 @@ static inline uint8_t spi_get_tx_fifo_size(SPI_Type *ptr)
 }
 
 /**
- * @brief SPI slave enable only date mode
+ * @brief SPI slave enable data-only mode
  *
  * @note This mode only works in the uni-directional regular (single) mode
  * @param [in] ptr SPI base address
@@ -958,7 +975,7 @@ static inline void spi_slave_enable_data_only(SPI_Type *ptr)
 }
 
 /**
- * @brief SPI slave disable only date mode
+ * @brief SPI slave disable data-only mode
  *
  * @param [in] ptr SPI base address
  */
@@ -1219,7 +1236,7 @@ static inline void spi_set_shift_direction(SPI_Type *ptr, spi_shift_direction_t 
  * @brief get spi shift direction
  *
  * @param [in] ptr SPI base address
- * @retval spi_shift_direction_t spi_msb_first if frist MSB
+ * @retval spi_shift_direction_t spi_msb_first for MSB first, spi_lsb_first for LSB first
  */
 static inline spi_shift_direction_t spi_get_shift_direction(SPI_Type *ptr)
 {
@@ -1280,6 +1297,42 @@ hpm_stat_t spi_poll_reset_complete(SPI_Type *ptr, spi_reset_mask_t reset_mask, u
  * @param [in] ptr SPI base address
  */
 void spi_deinit(SPI_Type *ptr);
+
+#if defined(HPM_IP_FEATURE_SPI_SLAVE_MISO_CTRL) && (HPM_IP_FEATURE_SPI_SLAVE_MISO_CTRL == 1)
+/**
+ * @brief   Set the output capability of the slave MISO while the slave is not selected
+ *
+ * @note Only takes effect in slave mode. DIRECTIO.SLVMISO_CTRL is defined as below:
+ *       0x0: MISO keeps its output capability when the slave is not selected
+ *       0x1: MISO output is disabled when the slave is not selected
+ *       Once the transfer starts, MISO is controlled by the transfer mode
+ *
+ * @param [in] ptr SPI base address
+ * @param [in] high Write 1 to SLVMISO_CTRL when it is set to true, 0 otherwise
+ */
+static inline void spi_slave_set_miso_default_level(SPI_Type *ptr, bool high)
+{
+    if (high) {
+        ptr->DIRECTIO |= SPI_DIRECTIO_SLVMISO_CTRL_MASK;
+    } else {
+        ptr->DIRECTIO &= ~SPI_DIRECTIO_SLVMISO_CTRL_MASK;
+    }
+}
+
+/**
+ * @brief   Get the output capability of the slave MISO while the slave is not selected
+ *
+ * @param [in] ptr SPI base address
+ *
+ * @return 1 when MISO output is disabled while the slave is not selected,
+ *         0 when MISO keeps its output capability
+ */
+static inline uint8_t spi_slave_get_miso_default_level(SPI_Type *ptr)
+{
+    return SPI_DIRECTIO_SLVMISO_CTRL_GET(ptr->DIRECTIO);
+}
+
+#endif
 
 /**
  * @}

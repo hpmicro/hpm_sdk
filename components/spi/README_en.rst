@@ -174,7 +174,7 @@ SPI Initialization
     .. code-block:: c
 
            init_config.mode = spi_slave_mode;
-           init_config.io_mode = spi_dual_io_mode;
+           init_config.io_mode = spi_single_io_mode;
            init_config.clk_polarity = spi_sclk_low_idle;
            init_config.clk_phase = spi_sclk_sampling_even_clk_edges;
            init_config.data_len = 8;
@@ -195,7 +195,7 @@ Set SPI Master SCLK Frequency
 
     .. code-block:: c
 
-       hpm_stat_t hpm_spi_set_sclk_frequency(SPI_Type *ptr, uint32_t freq)
+       hpm_stat_t hpm_spi_set_sclk_frequency(SPI_Type *ptr, uint32_t freq);
 
 
   - This function sets the specified SPI's SCLK frequency by selecting appropriate clock sources and division factors to ensure the SPI clock frequency is as close as possible to the requested frequency.
@@ -219,7 +219,7 @@ Set SPI Master SCLK Frequency
 
     - status_success: Successfully set the SPI clock frequency.
 
-    - status_invalid_argument: Invalid argument provided (e.g., configuration object is NULL)
+    - status_invalid_argument: No component configuration was found for the specified SPI instance.
 
 - **Example** : How to use the ``hpm_spi_set_sclk_frequency``  function to set the SPI1 master SCLK frequency to 1 MHz.
 
@@ -250,7 +250,7 @@ DMA Configuration
 
     .. code-block:: c
 
-       hpm_stat_t hpm_spi_dma_mgr_install_callback(SPI_Type *ptr, spi_dma_complete_cb tx_complete, spi_dma_complete_cb rx_complete)
+       hpm_stat_t hpm_spi_dma_mgr_install_callback(SPI_Type *ptr, spi_dma_complete_cb tx_complete, spi_dma_complete_cb rx_complete);
 
 
     - Parameter Description
@@ -286,21 +286,23 @@ DMA Configuration
        /**
        * Example TX DMA transfer completion callback function.
        */
-       void tx_dma_complete_callback(void *context) {
+       void tx_dma_complete_callback(uint32_t channel) {
+           (void)channel;
            printf("TX DMA transfer completed.\n");
        }
 
        /**
        * Example RX DMA transfer completion callback function.
        */
-       void rx_dma_complete_callback(void *context) {
+       void rx_dma_complete_callback(uint32_t channel) {
+           (void)channel;
            printf("RX DMA transfer completed.\n");
        }
        int main(void) {
            /* Initialize SPI... Not listed */
 
            /* Register DMA transfer completion callbacks */
-           hpm_stat_t result = hpm_spi_dma_mgr_install_callback(spi_ptr, tx_dma_complete_callback, rx_dma_complete_callback);
+           hpm_stat_t result = hpm_spi_dma_mgr_install_callback(HPM_SPI1, tx_dma_complete_callback, rx_dma_complete_callback);
 
            if (result == status_success) {
                /* Successfully installed DMA transfer completion callback functions */
@@ -333,7 +335,7 @@ Blocking Read/Write Operations, Divided into Full-Duplex and Half-Duplex Operati
 
     .. code-block:: c
 
-       hpm_stat_t hpm_spi_transmit_receive_blocking(SPI_Type *ptr, uint8_t *wbuff, uint8_t *rbuff, uint32_t size, uint32_t timeout)
+       hpm_stat_t hpm_spi_transmit_receive_blocking(SPI_Type *ptr, uint8_t *wbuff, uint8_t *rbuff, uint32_t size, uint32_t timeout);
 
 
     - Parameter Description
@@ -407,7 +409,7 @@ Blocking Read/Write Operations, Divided into Full-Duplex and Half-Duplex Operati
 
     .. code-block:: c
 
-       hpm_stat_t hpm_spi_transmit_blocking(SPI_Type *ptr, uint8_t *buff, uint32_t size, uint32_t timeout)
+       hpm_stat_t hpm_spi_transmit_blocking(SPI_Type *ptr, uint8_t *buff, uint32_t size, uint32_t timeout);
 
 
     - Parameter Description
@@ -470,7 +472,7 @@ Blocking Read/Write Operations, Divided into Full-Duplex and Half-Duplex Operati
 
     .. code-block:: c
 
-       hpm_stat_t hpm_spi_receive_blocking(SPI_Type *ptr, uint8_t *buff, uint32_t size, uint32_t timeout)
+       hpm_stat_t hpm_spi_receive_blocking(SPI_Type *ptr, uint8_t *buff, uint32_t size, uint32_t timeout);
 
 
     - Parameter Description
@@ -580,11 +582,10 @@ Non-blocking Read/Write Operations, Divided into Full-Duplex and Half-Duplex Ope
        uint8_t tx_buffer[4] = {0x01, 0x02, 0x03, 0x04};  /* Transmit buffer */
        uint8_t rx_buffer[4];  /* Receive buffer */
        uint32_t transfer_size = 4;  /* Data size to transfer */
-       uint32_t timeout_ms = 1000;  /* Timeout of 1 second */
 
        /* Initialize SPI... Not listed */
 
-       hpm_stat_t result = hpm_spi_transmit_receive_nonblocking(spi_ptr, tx_buffer, rx_buffer, transfer_size);
+       hpm_stat_t result = hpm_spi_transmit_receive_nonblocking(HPM_SPI1, tx_buffer, rx_buffer, transfer_size);
        if (result == status_success) {
            /* Successfully configured non-blocking transmission/reception */
            printf("Non-blocking data transmission and reception configured successfully.\n");
@@ -607,7 +608,7 @@ Non-blocking Read/Write Operations, Divided into Full-Duplex and Half-Duplex Ope
 
     .. code-block:: c
 
-       hpm_stat_t hpm_spi_transmit_nonblocking(SPI_Type *ptr, uint8_t *buff, uint32_t size)
+       hpm_stat_t hpm_spi_transmit_nonblocking(SPI_Type *ptr, uint8_t *buff, uint32_t size);
 
 
     - Parameter Description
@@ -642,7 +643,6 @@ Non-blocking Read/Write Operations, Divided into Full-Duplex and Half-Duplex Ope
 
        uint8_t tx_buffer[4] = {0x01, 0x02, 0x03, 0x04};  /* Transmit buffer */
        uint32_t transfer_size = 4;  /* Data size to transfer */
-       uint32_t timeout_ms = 1000;  /* Timeout of 1 second */
 
        /* Initialize SPI... Not listed */
 
@@ -666,7 +666,7 @@ Non-blocking Read/Write Operations, Divided into Full-Duplex and Half-Duplex Ope
 
     .. code-block:: c
 
-       hpm_stat_t hpm_spi_receive_nonblocking(SPI_Type *ptr, uint8_t *buff, uint32_t size)
+       hpm_stat_t hpm_spi_receive_nonblocking(SPI_Type *ptr, uint8_t *buff, uint32_t size);
 
 
     - Parameter Description
@@ -701,10 +701,9 @@ Non-blocking Read/Write Operations, Divided into Full-Duplex and Half-Duplex Ope
 
        uint8_t rx_buffer[4];  /* Receive buffer */
        uint32_t transfer_size = 4;  /* Data size to transfer */
-       uint32_t timeout_ms = 1000;  /* Timeout of 1 second */
 
        /* Initialize SPI... Not listed */
-       hpm_stat_t result = hpm_spi_receive_nonblocking(spi_ptr, rx_buffer, transfer_size);
+       hpm_stat_t result = hpm_spi_receive_nonblocking(HPM_SPI1, rx_buffer, transfer_size);
        if (result == status_success) {
            /* Successfully configured non-blocking reception */
            printf("Non-blocking data reception configured successfully.\n");
@@ -726,7 +725,7 @@ Non-blocking Read/Write Operations, Divided into Full-Duplex and Half-Duplex Ope
 
         .. code-block:: c
 
-           dma_resource_t *hpm_spi_get_tx_dma_resource(SPI_Type *ptr)
+           dma_resource_t *hpm_spi_get_tx_dma_resource(SPI_Type *ptr);
 
 
     - The receive DMA channel used by the SPI component can be obtained by calling the ``hpm_spi_get_rx_dma_resource``  API to get the SPI receive DMA channel resources.
@@ -736,7 +735,7 @@ Non-blocking Read/Write Operations, Divided into Full-Duplex and Half-Duplex Ope
 
         .. code-block:: c
 
-           dma_resource_t *hpm_spi_get_rx_dma_resource(SPI_Type *ptr)
+           dma_resource_t *hpm_spi_get_rx_dma_resource(SPI_Type *ptr);
 
     - **Example:** How to Use `hpm_spi_get_tx_dma_resource` and `hpm_spi_get_rx_dma_resource` Functions to Obtain DMA Channel Resources and Utilize Them for Data Transfer
 
@@ -749,7 +748,7 @@ Non-blocking Read/Write Operations, Divided into Full-Duplex and Half-Duplex Ope
                 /* Successfully obtained transmit DMA channel resource */
                 printf("TX DMA channel resource obtained successfully.\n");
                 /* Print the DMA instance and channel used by the transmit DMA resource */
-                printf("TX DMA instance: %d, TX DMA channel: %d\n", tx_dma_resource->dma_instance, tx_dma_resource->dma_channel);
+                printf("TX DMA instance: %p, TX DMA channel: %lu\n", (void *)tx_dma_resource->base, (unsigned long)tx_dma_resource->channel);
                 /* Change the TX DMA resource's interrupt priority to 1 */
                 dma_mgr_enable_dma_irq_with_priority(tx_dma_resource, 1);
             }
@@ -759,7 +758,7 @@ Non-blocking Read/Write Operations, Divided into Full-Duplex and Half-Duplex Ope
                 /* Successfully obtained receive DMA channel resource */
                 printf("RX DMA channel resource obtained successfully.\n");
                 /* Get the DMA instance and channel used by the receive DMA resource */
-                printf("RX DMA instance: %d, TX DMA channel: %d\n", rx_dma_resource->dma_instance, rx_dma_resource->dma_channel);
+                printf("RX DMA instance: %p, RX DMA channel: %lu\n", (void *)rx_dma_resource->base, (unsigned long)rx_dma_resource->channel);
                 /* Change the RX DMA resource's interrupt priority to 1 */
                 dma_mgr_enable_dma_irq_with_priority(rx_dma_resource, 1);
             }

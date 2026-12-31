@@ -10,13 +10,13 @@
 #define HPM_PDMLITE_H
 
 typedef struct {
-    __RW uint32_t CTRL;                        /* 0x0: Control Register */
-    __RW uint32_t CH_CTRL;                     /* 0x4: Channel Control Register */
-    __W  uint32_t ST;                          /* 0x8: Status Register */
-    __R  uint8_t  RESERVED0[4];                /* 0xC - 0xF: Reserved */
-    __RW uint32_t CIC_CFG;                     /* 0x10: CIC configuration register */
-    __R  uint8_t  RESERVED1[12];               /* 0x14 - 0x1F: Reserved */
-    __RW uint32_t RUN;                         /* 0x20: Run Register */
+    HPM_REG_RW uint32_t CTRL;                        /* 0x0: Control Register */
+    HPM_REG_RW uint32_t CH_CTRL;                     /* 0x4: Channel Control Register */
+    HPM_REG_WO uint32_t ST;                          /* 0x8: Status Register */
+    HPM_REG_RO uint8_t  RESERVED0[4];                /* 0xC - 0xF: Reserved */
+    HPM_REG_RW uint32_t CIC_CFG;                     /* 0x10: CIC configuration register */
+    HPM_REG_RO uint8_t  RESERVED1[12];               /* 0x14 - 0x1F: Reserved */
+    HPM_REG_RW uint32_t RUN;                         /* 0x20: Run Register */
 } PDMLITE_Type;
 
 

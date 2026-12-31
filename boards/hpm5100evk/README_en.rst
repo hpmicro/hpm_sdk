@@ -97,9 +97,9 @@ Pin Description
        - P1[10]
        -
      * - UART2.break
-       - PC14
-       - P1[11]
-       - generate uart break signal
+       - PC06
+       - P1[24]
+       - Generate the UART break signal; shares the pin with SPI3.CSN
 
 - UART3 Pin:
 
@@ -221,8 +221,8 @@ Pin Description
        - Pin
        - Position
      * - ADC16 Input
-       - PC05
-       - P1[18]
+       - PC00
+       - P1[32]
 
 - ADC16 differential input
 
@@ -370,3 +370,73 @@ Pin Description
        - Position
      * - PB01
        - P1[12]
+
+- DHC Pins
+
+  .. list-table::
+     :header-rows: 1
+
+     * - Sample signal
+       - DHC function
+       - Pin Num
+       - Position
+     * - SCLK
+       - DHC0_CLK
+       - PC00
+       - P1[32]
+     * - TX0
+       - DHC0_D18
+       - PC14
+       - P1[11]
+     * - TX1
+       - DHC0_D19
+       - PC13
+       - P1[19]
+     * - TX2
+       - DHC0_D20
+       - PC12
+       - P1[26]
+     * - TX3
+       - DHC0_D21
+       - PC11
+       - P1[7]
+     * - RX0
+       - DHC0_D22
+       - PC10
+       - P1[23]
+     * - RX1
+       - DHC0_D23
+       - PC09
+       - P1[6]
+     * - RX2
+       - DHC0_D24
+       - PC08
+       - P1[16]
+     * - RX3
+       - DHC0_D25
+       - PC07
+       - P1[15]
+     * - RX4
+       - DHC0_D26
+       - PC06
+       - P1[24]
+     * - RX5
+       - DHC0_D27
+       - PC05
+       - P1[18]
+     * - RX6
+       - DHC0_D28
+       - PC04
+       - P1[33]
+     * - RX7
+       - DHC0_D29
+       - PC03
+       - P1[31]
+     * - CS0
+       - DHC0_D30
+       - PC02
+       - P1[22]
+     * - CS1
+       - DHC0_D31
+       - PC01
+       - P1[29]

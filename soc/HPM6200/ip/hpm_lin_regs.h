@@ -10,15 +10,15 @@
 #define HPM_LIN_H
 
 typedef struct {
-    __RW uint32_t DATABYTE[8];                 /* 0x0 - 0x1C: data byte */
-    __RW uint32_t CONTROL;                     /* 0x20: control register */
-    __R  uint32_t STATE;                       /* 0x24: state register */
-    __R  uint32_t ERROR;                       /* 0x28: error register */
-    __RW uint32_t DATA_LEN;                    /* 0x2C: data lenth register */
-    __RW uint32_t BAUDRATE_CTL_LOW;            /* 0x30: baudrate control low register */
-    __RW uint32_t BARDRATE_CTL_HIGH;           /* 0x34: baudrate control high register */
-    __RW uint32_t ID;                          /* 0x38: id register */
-    __RW uint32_t TV;                          /* 0x3C: timeout control register */
+    HPM_REG_RW uint32_t DATABYTE[8];                 /* 0x0 - 0x1C: data byte */
+    HPM_REG_RW uint32_t CONTROL;                     /* 0x20: control register */
+    HPM_REG_RO uint32_t STATE;                       /* 0x24: state register */
+    HPM_REG_RO uint32_t ERROR;                       /* 0x28: error register */
+    HPM_REG_RW uint32_t DATA_LEN;                    /* 0x2C: data lenth register */
+    HPM_REG_RW uint32_t BAUDRATE_CTL_LOW;            /* 0x30: baudrate control low register */
+    HPM_REG_RW uint32_t BARDRATE_CTL_HIGH;           /* 0x34: baudrate control high register */
+    HPM_REG_RW uint32_t ID;                          /* 0x38: id register */
+    HPM_REG_RW uint32_t TV;                          /* 0x3C: timeout control register */
 } LIN_Type;
 
 

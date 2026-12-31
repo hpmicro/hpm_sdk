@@ -11,15 +11,15 @@
 
 typedef struct {
     struct {
-        __RW uint32_t PRE_SET;                 /* 0x0:  pre set for crc setting */
-        __RW uint32_t CLR;                     /* 0x4: chn clear crc result and setting */
-        __RW uint32_t POLY;                    /* 0x8: chn poly */
-        __RW uint32_t INIT_DATA;               /* 0xC: chn init_data */
-        __RW uint32_t XOROUT;                  /* 0x10: chn xorout */
-        __RW uint32_t MISC_SETTING;            /* 0x14: chn misc_setting */
-        __RW uint32_t DATA;                    /* 0x18: chn data */
-        __RW uint32_t RESULT;                  /* 0x1C: chn result */
-        __R  uint8_t  RESERVED0[32];           /* 0x20 - 0x3F: Reserved */
+        HPM_REG_RW uint32_t PRE_SET;                 /* 0x0:  pre set for crc setting */
+        HPM_REG_RW uint32_t CLR;                     /* 0x4: chn clear crc result and setting */
+        HPM_REG_RW uint32_t POLY;                    /* 0x8: chn poly */
+        HPM_REG_RW uint32_t INIT_DATA;               /* 0xC: chn init_data */
+        HPM_REG_RW uint32_t XOROUT;                  /* 0x10: chn xorout */
+        HPM_REG_RW uint32_t MISC_SETTING;            /* 0x14: chn misc_setting */
+        HPM_REG_RW uint32_t DATA;                    /* 0x18: chn data */
+        HPM_REG_RW uint32_t RESULT;                  /* 0x1C: chn result */
+        HPM_REG_RO uint8_t  RESERVED0[32];           /* 0x20 - 0x3F: Reserved */
     } CHN[8];
 } CRC_Type;
 

@@ -10,40 +10,40 @@
 #define HPM_FFA_H
 
 typedef struct {
-    __RW uint32_t CTRL;                        /* 0x0:  */
-    __RW uint32_t STATUS;                      /* 0x4:  */
-    __RW uint32_t INT_EN;                      /* 0x8:  */
-    __R  uint8_t  RESERVED0[20];               /* 0xC - 0x1F: Reserved */
-    __RW uint32_t OP_CTRL;                     /* 0x20:  */
-    __RW uint32_t OP_CMD;                      /* 0x24:  */
+    HPM_REG_RW uint32_t CTRL;                        /* 0x0:  */
+    HPM_REG_RW uint32_t STATUS;                      /* 0x4:  */
+    HPM_REG_RW uint32_t INT_EN;                      /* 0x8:  */
+    HPM_REG_RO uint8_t  RESERVED0[20];               /* 0xC - 0x1F: Reserved */
+    HPM_REG_RW uint32_t OP_CTRL;                     /* 0x20:  */
+    HPM_REG_RW uint32_t OP_CMD;                      /* 0x24:  */
     union {
-        __RW uint32_t OP_REG0;                 /* 0x28:  */
-        __RW uint32_t OP_FIR_MISC;             /* 0x28:  */
-        __RW uint32_t OP_FFT_MISC;             /* 0x28:  */
+        HPM_REG_RW uint32_t OP_REG0;                 /* 0x28:  */
+        HPM_REG_RW uint32_t OP_FIR_MISC;             /* 0x28:  */
+        HPM_REG_RW uint32_t OP_FFT_MISC;             /* 0x28:  */
     };
     union {
-        __RW uint32_t OP_REG1;                 /* 0x2C:  */
-        __RW uint32_t OP_FIR_MISC1;            /* 0x2C:  */
+        HPM_REG_RW uint32_t OP_REG1;                 /* 0x2C:  */
+        HPM_REG_RW uint32_t OP_FIR_MISC1;            /* 0x2C:  */
     };
     union {
-        __RW uint32_t OP_REG2;                 /* 0x30:  */
-        __RW uint32_t OP_FFT_INRBUF;           /* 0x30:  */
+        HPM_REG_RW uint32_t OP_REG2;                 /* 0x30:  */
+        HPM_REG_RW uint32_t OP_FFT_INRBUF;           /* 0x30:  */
     };
     union {
-        __RW uint32_t OP_REG3;                 /* 0x34:  */
-        __RW uint32_t OP_FIR_INBUF;            /* 0x34:  */
+        HPM_REG_RW uint32_t OP_REG3;                 /* 0x34:  */
+        HPM_REG_RW uint32_t OP_FIR_INBUF;            /* 0x34:  */
     };
     union {
-        __RW uint32_t OP_REG4;                 /* 0x38:  */
-        __RW uint32_t OP_FIR_COEFBUF;          /* 0x38:  */
-        __RW uint32_t OP_FFT_OUTRBUF;          /* 0x38:  */
+        HPM_REG_RW uint32_t OP_REG4;                 /* 0x38:  */
+        HPM_REG_RW uint32_t OP_FIR_COEFBUF;          /* 0x38:  */
+        HPM_REG_RW uint32_t OP_FFT_OUTRBUF;          /* 0x38:  */
     };
     union {
-        __RW uint32_t OP_REG5;                 /* 0x3C:  */
-        __RW uint32_t OP_FIR_OUTBUF;           /* 0x3C:  */
+        HPM_REG_RW uint32_t OP_REG5;                 /* 0x3C:  */
+        HPM_REG_RW uint32_t OP_FIR_OUTBUF;           /* 0x3C:  */
     };
-    __RW uint32_t OP_REG6;                     /* 0x40:  */
-    __RW uint32_t OP_REG7;                     /* 0x44:  */
+    HPM_REG_RW uint32_t OP_REG6;                     /* 0x40:  */
+    HPM_REG_RW uint32_t OP_REG7;                     /* 0x44:  */
 } FFA_Type;
 
 

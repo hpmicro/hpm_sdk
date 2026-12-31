@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 HPMicro
+ * Copyright (c) 2024-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -31,7 +31,9 @@ int main(void)
     printf(menu_str);
 
     init_plb_filter_pins();
+#if !defined(TRGM_SOC_HAS_IO_OUTPUT_ENABLE) || TRGM_SOC_HAS_IO_OUTPUT_ENABLE
     trgm_enable_io_output(HPM_TRGM0, 1 << BOARD_PLB_FILTER_IO_TRG_SHIFT);
+#endif
 
     while (1) {
         option = getchar();
@@ -68,6 +70,9 @@ int main(void)
             filter_cfg.input_trgmux_pin = BOARD_PLB_FILTER_SIG_INPUT_SOURCE;
             filter_cfg.output_trgmux_pin = BOARD_PLB_FILTER_SIG_OUTUPT_SOURCE;
             plb_filter_init(&filter_cfg);
+#if defined(TRGM_SOC_HAS_IO_OUTPUT_ENABLE) && !TRGM_SOC_HAS_IO_OUTPUT_ENABLE
+            enable_plb_output();
+#endif
         } else {
             printf("Invalid input, please try again.\r\n");
         }

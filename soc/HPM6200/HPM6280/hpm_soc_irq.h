@@ -28,7 +28,7 @@
 #define IRQn_ADC0                      15      /* ADC0 IRQ */
 #define IRQn_ADC1                      16      /* ADC1 IRQ */
 #define IRQn_ADC2                      17      /* ADC2 IRQ */
-#define IRQn_SDFM                      18      /* SDFM IRQ */
+#define IRQn_SDM                       18      /* SDM IRQ */
 #define IRQn_DAC0                      19      /* DAC0 IRQ */
 #define IRQn_DAC1                      20      /* DAC1 IRQ */
 #define IRQn_ACMP_0                    21      /* ACMP[0] IRQ */

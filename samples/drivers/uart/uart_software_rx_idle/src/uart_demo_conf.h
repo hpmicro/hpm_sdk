@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 HPMicro
+ * Copyright (c) 2021-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -45,9 +45,9 @@ typedef struct dmamux_info {
 typedef struct trgm_info {
     TRGM_Type *ptr;
     uint32_t pin_index;
-    uint8_t input_src;
-    uint8_t output_gptmr_in;
-    uint8_t output_gptmr_synci;
+    trgm_signal_t input_src;
+    trgm_signal_t output_gptmr_in;
+    trgm_signal_t output_gptmr_synci;
 } trgm_info_t;
 
 typedef struct gptmr_info {

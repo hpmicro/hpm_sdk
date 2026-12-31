@@ -1791,7 +1791,7 @@
       <BitField name="INTERRUPT" start="1" size="1"/>
     </Register>
     <Register name="INTEN" start="+0x2000" size="0x4">
-      <BitField name="INTERRUPT" start="0" size="1"/>
+      <BitField name="INTERRUPT" start="1" size="1"/>
     </Register>
     <Register name="CLAIM" start="+0x200004" size="0x4">
       <BitField name="INTERRUPT_ID" start="0" size="1"/>
@@ -9451,6 +9451,74 @@
       <BitField name="ID_DIG" start="4" size="1"/>
       <BitField name="UTMI_SESS_VALID" start="2" size="1"/>
       <BitField name="VBUS_VALID" start="0" size="1"/>
+    </Register>
+  </RegisterGroup>
+  <RegisterGroup start="0xf00f8000" name="DHC">
+    <Register name="GLB_CFG0" start="+0x0" size="0x4">
+      <BitField name="TRANS_RESET" start="31" size="1"/>
+      <BitField name="TX_DMA_EN" start="5" size="1"/>
+      <BitField name="RX_DMA_EN" start="4" size="1"/>
+      <BitField name="MODE_CFG" start="0" size="1"/>
+    </Register>
+    <Register name="DATA_CFG" start="+0x8" size="0x4">
+      <BitField name="TXBIGENDIAN" start="10" size="1"/>
+      <BitField name="TXD_FORMAT" start="8" size="2"/>
+      <BitField name="RXBIGENDIAN" start="2" size="1"/>
+      <BitField name="RXD_FORMAT" start="0" size="2"/>
+    </Register>
+    <Register name="DATA_EN" start="+0xc" size="0x4">
+      <BitField name="DATA_EN" start="0" size="32"/>
+    </Register>
+    <Register name="DATA_OE" start="+0x10" size="0x4">
+      <BitField name="DATA_OE" start="0" size="32"/>
+    </Register>
+    <Register name="DATA_POL" start="+0x14" size="0x4">
+      <BitField name="DATA_POL" start="0" size="32"/>
+    </Register>
+    <Register name="TIME_CFG" start="+0x18" size="0x4">
+      <BitField name="CS2CK" start="24" size="8"/>
+      <BitField name="CK2CS" start="16" size="8"/>
+      <BitField name="D0EDGE" start="15" size="1"/>
+      <BitField name="CK2D0" start="8" size="7"/>
+      <BitField name="D1EDGE" start="7" size="1"/>
+      <BitField name="CK2D1" start="0" size="7"/>
+    </Register>
+    <Register name="CLK_CFG" start="+0x1c" size="0x4">
+      <BitField name="PAD_OE_CLK" start="30" size="1"/>
+      <BitField name="CLK_VALUE" start="29" size="1"/>
+      <BitField name="FORCE_CLK" start="28" size="1"/>
+      <BitField name="CLKO_POL" start="25" size="1"/>
+      <BitField name="PREDIV" start="16" size="8"/>
+      <BitField name="CLK_LOW" start="8" size="8"/>
+      <BitField name="CLK_HIG" start="0" size="8"/>
+    </Register>
+    <Register name="CS_CFG" start="+0x20" size="0x4">
+      <BitField name="LINK_NUM" start="16" size="5"/>
+      <BitField name="WAKEUP_LEN" start="8" size="8"/>
+      <BitField name="PAD_OE_CS" start="4" size="1"/>
+      <BitField name="OE_DIS_POINT" start="0" size="4"/>
+    </Register>
+    <Register name="CS_SEL" start="+0x24" size="0x4">
+      <BitField name="CS_SEL" start="0" size="32"/>
+    </Register>
+    <Register name="TRANS_CFG" start="+0x28" size="0x4">
+      <BitField name="SW_START" start="31" size="1"/>
+      <BitField name="TRIGGER_ENABLE" start="27" size="1"/>
+      <BitField name="BURST_CFG" start="0" size="24"/>
+    </Register>
+    <Register name="IRQ_STS" start="+0x40" size="0x4">
+      <BitField name="TRANS_END" start="1" size="1"/>
+      <BitField name="WAKEUP" start="0" size="1"/>
+    </Register>
+    <Register name="IRQ_EN" start="+0x44" size="0x4">
+      <BitField name="TRANS_END_EN" start="1" size="1"/>
+      <BitField name="WAKEUP_EN" start="0" size="1"/>
+    </Register>
+    <Register name="TXDATA" start="+0x50" size="0x4">
+      <BitField name="TXDATA" start="0" size="32"/>
+    </Register>
+    <Register name="RXDATA" start="+0x54" size="0x4">
+      <BitField name="RXDATA" start="0" size="32"/>
     </Register>
   </RegisterGroup>
   <RegisterGroup start="0xf0100000" name="ADC0">
@@ -21586,12 +21654,6 @@
       <BitField name="ENABLE" start="28" size="1"/>
       <BitField name="DIV" start="0" size="6"/>
     </Register>
-    <Register name="PLL_PLL0_DIV_DIV2" start="+0xc8" size="0x4">
-      <BitField name="BUSY" start="31" size="1"/>
-      <BitField name="RESPONSE" start="29" size="1"/>
-      <BitField name="ENABLE" start="28" size="1"/>
-      <BitField name="DIV" start="0" size="6"/>
-    </Register>
     <Register name="PLL_PLL1_MFI" start="+0x100" size="0x4">
       <BitField name="BUSY" start="31" size="1"/>
       <BitField name="RESPONSE" start="29" size="1"/>
@@ -21681,12 +21743,6 @@
       <BitField name="DIV" start="0" size="6"/>
     </Register>
     <Register name="PLL_PLL2_DIV_DIV1" start="+0x1c4" size="0x4">
-      <BitField name="BUSY" start="31" size="1"/>
-      <BitField name="RESPONSE" start="29" size="1"/>
-      <BitField name="ENABLE" start="28" size="1"/>
-      <BitField name="DIV" start="0" size="6"/>
-    </Register>
-    <Register name="PLL_PLL2_DIV_DIV2" start="+0x1c8" size="0x4">
       <BitField name="BUSY" start="31" size="1"/>
       <BitField name="RESPONSE" start="29" size="1"/>
       <BitField name="ENABLE" start="28" size="1"/>

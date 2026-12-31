@@ -123,6 +123,40 @@ Pin Description
      * - I2C0.SDA
        - J28[15]
 
+- I2S Pin:
+
+  .. list-table::
+     :header-rows: 1
+
+     * - Function
+       - Position
+     * - I2S1.MCLK
+       - J28[37]
+     * - I2S1.FCLK
+       - J28[35]
+     * - I2S1.BCLK
+       - J28[12]
+     * - I2S1.RXD0
+       - J28[38]
+     * - I2S1.TXD0
+       - J28[40]
+
+- DAO Pin:
+
+  .. list-table::
+     :header-rows: 1
+
+     * - Function
+       - Position
+     * - Speaker, left channel DAOL_P
+       - J28[3]
+     * - Speaker, left channel DAOL_N
+       - J28[5]
+
+  .. note::
+
+     The board has no audio amplifier, and the DAO pins drive the speaker directly, so the volume is low.
+
 - ACMP Pin:
 
   .. list-table::

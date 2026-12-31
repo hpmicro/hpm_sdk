@@ -25,7 +25,7 @@ Overview
 
 - Supports bus deadlock recovery. This feature is supported if the `HPM_IP_FEATURE_I2C_SUPPORT_RESET` macro is defined in the SOC's `hpm_soc_ip_feature.h`.
 - Equipped with a 4-byte hardware FIFO buffer. The specific depth can be checked via the `I2C_SOC_FIFO_SIZE` macro in `hpm_soc_feature.h` or obtained using the `i2c_get_fifo_size` API interface in `hpm_i2c_drv.h`.
-- Maximum single transfer length is 4096 bytes. The specific length can be checked via the `I2C_SOC_TRANSFER_COUNT_MAX` macro in `hpm_soc_feature.h`.
+- The maximum single transfer length depends on the SOC. Check the `I2C_SOC_TRANSFER_COUNT_MAX` macro in its `hpm_soc_feature.h`.
 
 I2C Initialization
 --------------------
@@ -511,10 +511,11 @@ Slave Mode
       .. code-block:: c
 
             uint8_t buf[10];
+            hpm_stat_t stat;
 
-            /* Wait for host to write data */
+            /* Wait for the master to read data from this slave */
             do {
-                stat = i2c_slave_write(TEST_I2C, data_buff, TEST_TRANSFER_DATA_IN_BYTE);
+                stat = i2c_slave_write(HPM_I2C0, buf, sizeof(buf));
             } while (stat == status_fail);
 
     - Slave reads 10 bytes of data from the host
@@ -522,10 +523,11 @@ Slave Mode
       .. code-block:: c
 
             uint8_t buf[10];
+            hpm_stat_t stat;
 
-            /* Wait for host to read data */
+            /* Wait for the master to write data to this slave */
             do {
-                stat = i2c_slave_read(TEST_I2C, data_buff, TEST_TRANSFER_DATA_IN_BYTE);
+                stat = i2c_slave_read(HPM_I2C0, buf, sizeof(buf));
             } while (stat == status_fail);
 
 Initiate DMA Transfer
@@ -683,10 +685,10 @@ Slave Mode
             }
             /* Wait for I2C transfer completion */
             do {
-                status = i2c_get_status(ptr);
+                status = i2c_get_status(HPM_I2C0);
             } while (!(status & I2C_STATUS_CMPL_MASK));
             /* Clear CMPL flag to avoid affecting the next transfer */
-            i2c_clear_status(ptr, status);
+            i2c_clear_status(HPM_I2C0, status);
 
     - Slave polls to read 10 bytes of data from the master
 
@@ -712,10 +714,10 @@ Slave Mode
             }
             /* Wait for I2C transfer completion */
             do {
-                status = i2c_get_status(ptr);
+                status = i2c_get_status(HPM_I2C0);
             } while (!(status & I2C_STATUS_CMPL_MASK));
             /* Clear CMPL flag to avoid affecting the next transfer */
-            i2c_clear_status(ptr, status);
+            i2c_clear_status(HPM_I2C0, status);
 
 I2C Interrupt
 --------------
@@ -760,7 +762,7 @@ I2C Interrupt
 
     .. code-block:: c
 
-        hpm_stat_t i2c_enable_irq(I2C_Type *ptr, uint32_t mask);
+        void i2c_enable_irq(I2C_Type *ptr, uint32_t mask);
 
     - Parameter Description:
 
@@ -781,7 +783,7 @@ I2C Interrupt
 
     .. code-block:: c
 
-        hpm_stat_t i2c_disable_irq(I2C_Type *ptr, uint32_t mask);
+        void i2c_disable_irq(I2C_Type *ptr, uint32_t mask);
 
     - Parameter Description:
 

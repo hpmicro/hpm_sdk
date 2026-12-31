@@ -92,18 +92,6 @@ INT main(VOID)
 {
     board_init();
 
-    /* Initialize GPIOs */
-    board_init_multiple_enet_pins();
-
-    /* Reset Enet PHYs */
-    board_reset_multiple_enet_phy();
-
-    /* Initialize Enet Clock */
-    board_init_multiple_enet_clock();
-
-    /* Start a board timer */
-    board_timer_create(2000, sys_timer_callback);
-
     /* Enter the ThreadX kernel.  */
     tx_kernel_enter();
 }
@@ -161,7 +149,7 @@ VOID tx_application_define(VOID *first_unused_memory)
         error_counter++;
 
     /* Register netx ip instance to driver */
-    register_nx_ip(&ip_enet0, board_get_enet_base(0), true, board_get_enet_phy_itf(0));
+    register_nx_ip(&ip_enet0, board_get_enet_base(0));
     nx_driver_set_interface_name(0, "ETH0");
 
     /* Enable ARP and supply ARP cache memory for IP Instance 0.  */
@@ -200,7 +188,7 @@ VOID tx_application_define(VOID *first_unused_memory)
         error_counter++;
 
     /* Register netx ip instance to driver */
-    register_nx_ip(&ip_enet1, board_get_enet_base(1), false, board_get_enet_phy_itf(1));
+    register_nx_ip(&ip_enet1, board_get_enet_base(1));
     nx_driver_set_interface_name(1, "ETH1");
 
     /* Enable ARP and supply ARP cache memory for IP Instance 0.  */

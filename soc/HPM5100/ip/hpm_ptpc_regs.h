@@ -11,26 +11,26 @@
 
 typedef struct {
     struct {
-        __RW uint32_t CTRL0;                   /* 0x0: Control Register 0 */
-        __RW uint32_t CTRL1;                   /* 0x4: Control Register 1 */
-        __R  uint32_t TIMEH;                   /* 0x8: timestamp high */
-        __R  uint32_t TIMEL;                   /* 0xC: timestamp low */
-        __RW uint32_t TS_UPDTH;                /* 0x10: timestamp update high */
-        __RW uint32_t TS_UPDTL;                /* 0x14: timestamp update low */
-        __RW uint32_t ADDEND;                  /* 0x18:  */
-        __RW uint32_t TARH;                    /* 0x1C:  */
-        __RW uint32_t TARL;                    /* 0x20:  */
-        __R  uint8_t  RESERVED0[8];            /* 0x24 - 0x2B: Reserved */
-        __RW uint32_t PPS_CTRL;                /* 0x2C:  */
-        __R  uint32_t CAPT_SNAPH;              /* 0x30:  */
-        __RW uint32_t CAPT_SNAPL;              /* 0x34:  */
-        __R  uint8_t  RESERVED1[4040];         /* 0x38 - 0xFFF: Reserved */
+        HPM_REG_RW uint32_t CTRL0;                   /* 0x0: Control Register 0 */
+        HPM_REG_RW uint32_t CTRL1;                   /* 0x4: Control Register 1 */
+        HPM_REG_RO uint32_t TIMEH;                   /* 0x8: timestamp high */
+        HPM_REG_RO uint32_t TIMEL;                   /* 0xC: timestamp low */
+        HPM_REG_RW uint32_t TS_UPDTH;                /* 0x10: timestamp update high */
+        HPM_REG_RW uint32_t TS_UPDTL;                /* 0x14: timestamp update low */
+        HPM_REG_RW uint32_t ADDEND;                  /* 0x18:  */
+        HPM_REG_RW uint32_t TARH;                    /* 0x1C:  */
+        HPM_REG_RW uint32_t TARL;                    /* 0x20:  */
+        HPM_REG_RO uint8_t  RESERVED0[8];            /* 0x24 - 0x2B: Reserved */
+        HPM_REG_RW uint32_t PPS_CTRL;                /* 0x2C:  */
+        HPM_REG_RO uint32_t CAPT_SNAPH;              /* 0x30:  */
+        HPM_REG_RW uint32_t CAPT_SNAPL;              /* 0x34:  */
+        HPM_REG_RO uint8_t  RESERVED1[4040];         /* 0x38 - 0xFFF: Reserved */
     } PTPC[2];
-    __RW uint32_t TIME_SEL;                    /* 0x2000:  */
-    __W  uint32_t INT_STS;                     /* 0x2004:  */
-    __RW uint32_t INT_EN;                      /* 0x2008:  */
-    __R  uint8_t  RESERVED0[4084];             /* 0x200C - 0x2FFF: Reserved */
-    __RW uint32_t PTPC_CAN_TS_SEL;             /* 0x3000:  */
+    HPM_REG_RW uint32_t TIME_SEL;                    /* 0x2000:  */
+    HPM_REG_WO uint32_t INT_STS;                     /* 0x2004:  */
+    HPM_REG_RW uint32_t INT_EN;                      /* 0x2008:  */
+    HPM_REG_RO uint8_t  RESERVED0[4084];             /* 0x200C - 0x2FFF: Reserved */
+    HPM_REG_RW uint32_t PTPC_CAN_TS_SEL;             /* 0x3000:  */
 } PTPC_Type;
 
 

@@ -15,6 +15,8 @@ Note
 
 - When using enet for modbus communication and communicating with an tcp slave, you must reset the slave first and then the host.
 
+- The default addresses are configured in common/network/eth/network.h: master 192.168.100.11, slave 192.168.100.10
+
 Board Setting
 -------------
 
@@ -27,31 +29,14 @@ Running the example
 
 .. code-block:: console
 
-    This is an ethernet demo: modbus tcp (Polling Usage)
-    LwIP Version: 2.1.2
-    Enet phy init passed !
-    Static IP: 192.168.100.10
-    Netmask  : 255.255.255.0
-    Gateway  : 192.168.100.1
-    modbus tcp slave example
-    Link Status: Down
-    server litened
-    parse ok, recv master msg len:12
-    Link Status: Up
-    Link Speed:  1000Mbps
-    Link Duplex: Full duplex
-    parse ok, recv master msg len:12
-    parse ok, recv master msg len:12
-    parse ok, recv master msg len:12
-    parse ok, recv master msg len:12
-    parse ok, recv master msg len:12
-    parse ok, recv master msg len:12
-    parse ok, recv master msg len:12
-    parse ok, recv master msg len:12
-    parse ok, recv master msg len:12
-    parse ok, recv master msg len:12
-    parse ok, recv master msg len:12
-    parse ok, recv master msg len:12
-    parse ok, recv master msg len:12
-    parse ok, recv master msg len:12
-
+   LwIP Version: 2.1.2
+   IPv4 Address: 192.168.100.10
+   IPv4 Netmask: 255.255.255.0
+   IPv4 Gateway: 192.168.100.1
+   modbus tcp slave example
+   [lwip_enet] [I: hpm_lwip_enet_phy_adjust_link:1739]: en0(RTL8211F@2): link up speed=1000M duplex=full
+   server litened
+   parse ok, recv master msg len:12
+   parse ok, recv master msg len:12
+   parse ok, recv master msg len:12
+   parse ok, recv master msg len:12

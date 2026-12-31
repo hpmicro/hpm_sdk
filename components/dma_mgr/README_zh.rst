@@ -14,6 +14,8 @@ DMA Manager 组件
 
     - 支持从指定 DMA 实例请求通道。
 
+    - 支持预留指定通道，再通过指定通道资源申请 API 获取该通道。
+
   - 统一的通道配置接口
 
     - 通过 ``dma_mgr_chn_conf_t`` 结构体封装 DMA 通道配置（源/目的地址、传输宽度、突发大小、工作模式等），提供一次性配置 API ``dma_mgr_setup_channel``。
@@ -171,13 +173,66 @@ API 调用流程介绍
 
     - ``status_invalid_argument``：``resource`` 参数为 NULL。
 
-    - ``status_dma_mgr_no_resource``：所有 DMA 通道已被占用。
+    - ``status_dma_mgr_no_resource``：所有 DMA 通道已分配或已预留。
 
 - 如果需要从 **指定** 的 DMA 实例（如 HPM_HDMA 或 HPM_XDMA）请求通道，使用：
 
     .. code-block:: c
 
        hpm_stat_t dma_mgr_request_specified_resource(dma_resource_t *resource, DMA_Type *base);
+
+- 如果需要避免自动资源申请占用某个通道，可在调用 ``dma_mgr_init`` 后、其他组件申请 DMA 资源前先将其预留：
+
+    .. code-block:: c
+
+       hpm_stat_t dma_mgr_reserve_specified_resource(DMA_Type *base, uint32_t channel);
+
+  - ``dma_mgr_request_resource`` 和 ``dma_mgr_request_specified_resource`` 都会跳过已预留的通道。预留操作不会分配 ``dma_resource_t``，需要再通过下面的指定通道申请 API 获取资源。
+
+  - ``base`` 不是 DMA Manager 管理的实例或 ``channel`` 超出范围时返回 ``status_invalid_argument``；通道已分配或已预留时返回 ``status_dma_mgr_no_resource``。
+
+- 如果需要从指定 DMA 实例申请 **指定通道**，使用：
+
+    .. code-block:: c
+
+       hpm_stat_t dma_mgr_request_specified_resource_with_channel(dma_resource_t *resource, DMA_Type *base, uint32_t channel);
+
+  - ``resource`` 为 NULL、``base`` 不是 DMA Manager 管理的实例或 ``channel`` 超出范围时返回 ``status_invalid_argument``；指定通道已被分配时返回 ``status_dma_mgr_no_resource``。已预留和未预留的通道都可以通过此 API 申请。
+
+  - 返回的 ``dma_resource_t`` 可正常用于 DMA Manager 的配置、回调及传输 API。如果申请前该通道已预留，调用 ``dma_mgr_release_resource`` 释放资源后仍保持预留，自动申请会继续跳过它。
+
+- 如果需要取消预留，使通道重新允许自动申请，使用：
+
+    .. code-block:: c
+
+       hpm_stat_t dma_mgr_cancel_reserve_specified_resource(DMA_Type *base, uint32_t channel);
+
+  - 仅清除预留标记，不影响已申请的资源及其传输；已分配的通道需通过 ``dma_mgr_release_resource`` 释放后，才会重新允许自动申请。
+
+  - 取消成功或通道原本未预留时返回 ``status_success``；``base`` 不是 DMA Manager 管理的实例或 ``channel`` 超出范围时返回 ``status_invalid_argument``。预留状态持续到显式取消预留或系统复位。
+
+- **举例**：预留 ``HPM_HDMA`` 的通道 3，将其申请为 DMA Manager 资源，使用后释放资源并取消预留。
+
+    .. code-block:: c
+
+       dma_resource_t resource;
+       hpm_stat_t status;
+
+       dma_mgr_init();
+       status = dma_mgr_reserve_specified_resource(HPM_HDMA, 3);
+       if (status != status_success) {
+           return;
+       }
+       status = dma_mgr_request_specified_resource_with_channel(&resource, HPM_HDMA, 3);
+       if (status != status_success) {
+           dma_mgr_cancel_reserve_specified_resource(HPM_HDMA, 3);
+           return;
+       }
+       /* 配置并使用 resource；传输结束后再释放资源。 */
+       status = dma_mgr_release_resource(&resource);
+       if (status == status_success) {
+           status = dma_mgr_cancel_reserve_specified_resource(HPM_HDMA, 3);
+       }
 
 - **举例**： 请求一个 DMA 通道。
 

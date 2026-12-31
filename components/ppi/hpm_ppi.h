@@ -48,6 +48,7 @@ typedef struct {
     uint16_t reh_in_ns;                 /**< RE high time */
     uint16_t wel_in_ns;                 /**< WE low time */
     uint16_t weh_in_ns;                 /**< WE high time */
+    uint16_t cs_interval_in_ns;         /**< CS minimum inactive time between command sequences */
     ppi_dq_pins_t dq_sig_sel[4];        /**< dq signal selection.
                                          *   dq_sig_sel[0] is signal dq0-7 select ppi dq pins,
                                          *   dq_sig_sel[1] is signal dq8-15 select ppi dq pins,

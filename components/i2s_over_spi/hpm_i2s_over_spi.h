@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 HPMicro
+ * Copyright (c) 2024-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -83,7 +83,7 @@ void hpm_i2s_master_over_spi_transfer_complete_callback(hpm_i2s_over_spi_t *i2s)
 hpm_stat_t hpm_i2s_master_over_spi_init(hpm_i2s_over_spi_t *i2s);
 
 /**
- * @brief Check if i2s master over spiis busy
+ * @brief Check if i2s master over spi is busy
  *
  * This function determines whether the I2S-over-SPI master device is currently busy transmitting data.
  * It is typically used during I2S communication to ensure that the device is not processing data,

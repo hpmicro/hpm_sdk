@@ -154,6 +154,7 @@ typedef enum {
     sysctl_resource_pwm3 = 297,
     sysctl_resource_emds = 298,
     sysctl_resource_xpi0 = 299,
+    sysctl_resource_dhc0 = 301,
     sysctl_resource_usb0 = 302,
     sysctl_resource_ref0 = 303,
     sysctl_resource_ref1 = 304,
@@ -468,7 +469,7 @@ static inline uint32_t sysctl_monitor_get_limit_high(SYSCTL_Type *ptr, uint32_t 
  */
 static inline uint32_t sysctl_monitor_get_limit_low(SYSCTL_Type *ptr, uint32_t monitor_index)
 {
-    return SYSCTL_MONITOR_LOW_LIMIT_FREQUENCY_SET(ptr->MONITOR[monitor_index].LOW_LIMIT);
+    return SYSCTL_MONITOR_LOW_LIMIT_FREQUENCY_GET(ptr->MONITOR[monitor_index].LOW_LIMIT);
 }
 
 /**
@@ -775,7 +776,7 @@ static inline bool sysctl_reset_check_target_domain_wakeup_flag(SYSCTL_Type *ptr
  */
 static inline void sysctl_reset_clear_target_domain_wakeup_flag(SYSCTL_Type *ptr, sysctl_reset_domain_t domain)
 {
-    ptr->RESET[domain].CONTROL |= SYSCTL_RESET_CONTROL_FLAG_WAKE_MASK;
+    ptr->RESET[domain].CONTROL = (ptr->RESET[domain].CONTROL & ~SYSCTL_RESET_CONTROL_FLAG_MASK) | SYSCTL_RESET_CONTROL_FLAG_WAKE_MASK;
 }
 
 /**
@@ -798,7 +799,7 @@ static inline bool sysctl_reset_check_target_domain_flag(SYSCTL_Type *ptr, sysct
  */
 static inline void sysctl_reset_clear_target_domain_flag(SYSCTL_Type *ptr, sysctl_reset_domain_t domain)
 {
-    ptr->RESET[domain].CONTROL |= SYSCTL_RESET_CONTROL_FLAG_MASK;
+    ptr->RESET[domain].CONTROL = (ptr->RESET[domain].CONTROL & ~SYSCTL_RESET_CONTROL_FLAG_WAKE_MASK) | SYSCTL_RESET_CONTROL_FLAG_MASK;
 }
 
 /**
@@ -938,7 +939,7 @@ static inline void sysctl_disable_cpu0_wakeup_source_with_mask(SYSCTL_Type *ptr,
  */
 static inline void sysctl_disable_wakeup_source_with_irq(SYSCTL_Type *ptr, uint8_t cpu_index, uint16_t irq_num)
 {
-    ptr->CPU[cpu_index].WAKEUP_ENABLE[irq_num >> 2] &= ~(1UL << (irq_num % 32));
+    ptr->CPU[cpu_index].WAKEUP_ENABLE[irq_num / 32] &= ~(1UL << (irq_num % 32));
 }
 
 /**
@@ -1031,7 +1032,7 @@ static inline void sysctl_cpu0_lock(SYSCTL_Type *ptr)
  */
 static inline void sysctl_set_cpu_lp_mode(SYSCTL_Type *ptr, uint8_t cpu_index, cpu_lp_mode_t mode)
 {
-    ptr->CPU[cpu_index].LP = (ptr->CPU[cpu_index].LP & ~(SYSCTL_CPU_LP_MODE_MASK)) | (mode);
+    ptr->CPU[cpu_index].LP = (ptr->CPU[cpu_index].LP & ~(SYSCTL_CPU_LP_MODE_MASK | cpu_event_flag_mask_all)) | (mode);
 }
 
 /**
@@ -1054,7 +1055,9 @@ static inline void sysctl_set_cpu0_lp_mode(SYSCTL_Type *ptr, cpu_lp_mode_t mode)
  */
 static inline void sysctl_clear_cpu_flags(SYSCTL_Type *ptr, uint8_t cpu_index, cpu_event_flag_mask_t flags)
 {
-    ptr->CPU[cpu_index].LP |= ((SYSCTL_CPU_LP_SLEEP_FLAG_MASK | SYSCTL_CPU_LP_WAKE_FLAG_MASK | SYSCTL_CPU_LP_RESET_FLAG_MASK) & flags);
+    /* Only the requested W1C flags may be written as 1. */
+    ptr->CPU[cpu_index].LP = (ptr->CPU[cpu_index].LP & ~cpu_event_flag_mask_all)
+        | (cpu_event_flag_mask_all & flags);
 }
 
 /**

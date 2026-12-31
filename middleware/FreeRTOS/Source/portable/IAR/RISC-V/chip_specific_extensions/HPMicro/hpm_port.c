@@ -123,6 +123,9 @@ void vPortSetupTimerInterrupt( void )
     config.reload = gptmr_freq / configTICK_RATE_HZ;
     uxGptimerIncrementsForOneTick = gptmr_freq / configTICK_RATE_HZ;
     gptmr_channel_config(FREERTOS_TIMER_RESOURCE, FREERTOS_TIMER_CH, &config, false);
+    /* A debug reset may retain the low-power timer counter and status. */
+    gptmr_channel_reset_count(FREERTOS_TIMER_RESOURCE, FREERTOS_TIMER_CH);
+    gptmr_clear_status(FREERTOS_TIMER_RESOURCE, GPTMR_CH_RLD_STAT_MASK(FREERTOS_TIMER_CH));
     gptmr_start_counter(FREERTOS_TIMER_RESOURCE, FREERTOS_TIMER_CH);
 
     gptmr_enable_irq(FREERTOS_TIMER_RESOURCE, GPTMR_CH_RLD_IRQ_MASK(FREERTOS_TIMER_CH));

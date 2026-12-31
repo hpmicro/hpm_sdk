@@ -62,6 +62,8 @@ void init_gptmr2_channel2_pin_as_output(void);
 void init_gptmr2_channel0_pin_as_capture(void);
 void init_brownout_indicate_pin(void);
 void init_trgm_gptmr2_cap2_invert_pins(void);
+void init_i2s1_pins(void);
+void init_dao_pins(void);
 
 #ifdef __cplusplus
 }

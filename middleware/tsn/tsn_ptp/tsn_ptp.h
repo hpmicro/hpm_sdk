@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2026 HPMicro
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ */
 /*!
  * Copyright (C) Fraunhofer-Institut for Photonic Microsystems (IPMS)
  * Maria-Reiche-Str. 2
@@ -56,8 +62,29 @@ extern const uint8_t tsn_ptp_macaddr[6];
 #define PTP_INIT_INTVAL_SYNC   -3
 #define PTP_INIT_INTVAL_ANNC   0
 #define PTP_INIT_INTVAL_PDELAY 0
+#ifndef PTP_SYNC_RECEIPT_TIMEOUT
+#define PTP_SYNC_RECEIPT_TIMEOUT 3
+#endif
+
+#ifndef PTP_ANNC_RECEIPT_TIMEOUT
+#define PTP_ANNC_RECEIPT_TIMEOUT 3
+#endif
+
 #define PTP_SYNC_ADJ_FREQ_IVAL 1000000000LL
 #define PTP_SYNC_RATE_OFS_TH   (0x3000000)
+#define PTP_SERVO_AP           16
+#define PTP_SERVO_AI           128
+#define PTP_SERVO_MAX_ADJ_NS   100000000
+#define PTP_SERVO_ADJ_FREQ_MAX 1024000
+#define PTP_SERVO_OUTLIER_NS   500
+#define PTP_SERVO_STARTUP_N    8
+#define PTP_SERVO_OUT_STREAK   4
+#define PTP_SERVO_FF_STEP_PPB  500
+#define PTP_SERVO_PHASE_NS     1000
+#define PTP_SERVO_WIN_BIG_NS   1000
+#define PTP_SERVO_PATH_SKIP    0u
+#define PTP_SERVO_PATH_PHASE   1u
+#define PTP_SERVO_PATH_CH      2u
 
 #define PTP_TLV_TYPE_ORG_EXT   0x3
 #define PTP_TLV_TYPE_PATHTRACE 0x8

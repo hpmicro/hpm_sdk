@@ -10,12 +10,12 @@
 #define HPM_CONCTL_H
 
 typedef struct {
-    __RW uint32_t CTRL0;                       /* 0x0:  */
-    __R  uint8_t  RESERVED0[4];                /* 0x4 - 0x7: Reserved */
-    __RW uint32_t CTRL2;                       /* 0x8:  */
-    __RW uint32_t CTRL3;                       /* 0xC:  */
-    __RW uint32_t CTRL4;                       /* 0x10:  */
-    __RW uint32_t CTRL5;                       /* 0x14:  */
+    HPM_REG_RW uint32_t CTRL0;                       /* 0x0:  */
+    HPM_REG_RO uint8_t  RESERVED0[4];                /* 0x4 - 0x7: Reserved */
+    HPM_REG_RW uint32_t CTRL2;                       /* 0x8:  */
+    HPM_REG_RW uint32_t CTRL3;                       /* 0xC:  */
+    HPM_REG_RW uint32_t CTRL4;                       /* 0x10:  */
+    HPM_REG_RW uint32_t CTRL5;                       /* 0x14:  */
 } CONCTL_Type;
 
 

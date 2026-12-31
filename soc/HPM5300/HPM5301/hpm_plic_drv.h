@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 HPMicro
+ * Copyright (c) 2021-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -47,6 +47,31 @@
 #define HPM_PLIC_CLAIM_SHIFT_PER_TARGET 12
 
 #if !defined(__ASSEMBLER__)
+
+/* Save and disable interrupts for PLIC configuration. */
+ATTR_ALWAYS_INLINE static inline uint32_t __plic_config_begin(void)
+{
+    uint32_t saved;
+#if !defined(USE_S_MODE_IRQ) || !USE_S_MODE_IRQ
+    __asm volatile("csrrci %0, mstatus, %1"
+                   : "=r"(saved) : "i"(CSR_MSTATUS_MIE_MASK) : "memory");
+    return saved & CSR_MSTATUS_MIE_MASK;
+#else
+    __asm volatile("csrrci %0, sstatus, %1"
+                   : "=r"(saved) : "i"(CSR_SSTATUS_SIE_MASK) : "memory");
+    return saved & CSR_SSTATUS_SIE_MASK;
+#endif
+}
+
+/* Restore the interrupt-enable bit saved by __plic_config_begin(). */
+ATTR_ALWAYS_INLINE static inline void __plic_config_end(uint32_t saved_irq)
+{
+#if !defined(USE_S_MODE_IRQ) || !USE_S_MODE_IRQ
+    __asm volatile("csrs mstatus, %0" :: "r"(saved_irq) : "memory");
+#else
+    __asm volatile("csrs sstatus, %0" :: "r"(saved_irq) : "memory");
+#endif
+}
 
 /**
  * @brief   Set plic feature
@@ -135,9 +160,11 @@ ATTR_ALWAYS_INLINE static inline void __plic_set_irq_pending(uint32_t base, uint
  */
 ATTR_ALWAYS_INLINE static inline void __plic_enable_irq_edge_trigger(uint32_t base, uint32_t irq)
 {
+    uint32_t saved_irq = __plic_config_begin();
     volatile uint32_t *current_ptr = (volatile uint32_t *) (base +
                                                             HPM_PLIC_TRIGGER_TYPE_OFFSET + ((irq >> 5) << 2));
     *current_ptr |= (1UL << (irq & 0x1F));
+    __plic_config_end(saved_irq);
 }
 
 /**
@@ -149,9 +176,11 @@ ATTR_ALWAYS_INLINE static inline void __plic_enable_irq_edge_trigger(uint32_t ba
  */
 ATTR_ALWAYS_INLINE static inline void __plic_enable_irq_level_trigger(uint32_t base, uint32_t irq)
 {
+    uint32_t saved_irq = __plic_config_begin();
     volatile uint32_t *current_ptr = (volatile uint32_t *) (base +
                                                             HPM_PLIC_TRIGGER_TYPE_OFFSET + ((irq >> 5) << 2));
     *current_ptr &= ~(1UL << (irq & 0x1F));
+    __plic_config_end(saved_irq);
 }
 
 /**
@@ -166,6 +195,7 @@ ATTR_ALWAYS_INLINE static inline void __plic_enable_irq(uint32_t base,
                                                         uint32_t target,
                                                         uint32_t irq)
 {
+    uint32_t saved_irq = __plic_config_begin();
     volatile uint32_t *current_ptr = (volatile uint32_t *) (base +
                                                             HPM_PLIC_ENABLE_OFFSET +
                                                             (target << HPM_PLIC_ENABLE_SHIFT_PER_TARGET) +
@@ -173,6 +203,7 @@ ATTR_ALWAYS_INLINE static inline void __plic_enable_irq(uint32_t base,
     uint32_t current = *current_ptr;
     current = current | (1 << (irq & 0x1F));
     *current_ptr = current;
+    __plic_config_end(saved_irq);
 }
 
 /**
@@ -187,6 +218,7 @@ ATTR_ALWAYS_INLINE static inline void __plic_disable_irq(uint32_t base,
                                                          uint32_t target,
                                                          uint32_t irq)
 {
+    uint32_t saved_irq = __plic_config_begin();
     volatile uint32_t *current_ptr = (volatile uint32_t *) (base +
                                                             HPM_PLIC_ENABLE_OFFSET +
                                                             (target << HPM_PLIC_ENABLE_SHIFT_PER_TARGET) +
@@ -194,6 +226,7 @@ ATTR_ALWAYS_INLINE static inline void __plic_disable_irq(uint32_t base,
     uint32_t current = *current_ptr;
     current = current & ~((1 << (irq & 0x1F)));
     *current_ptr = current;
+    __plic_config_end(saved_irq);
 }
 
 /**

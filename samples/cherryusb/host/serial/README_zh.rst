@@ -43,7 +43,7 @@ USB Serial Host
   [I/USB] EHCI ppc:1, n_ports:1, n_cc:0, n_pcc:0
   [I/USB] EHCI uses tt for ls/fs device
   [I/usbh_hub] New high-speed device on Bus 0, Hub 1, Port 1 connected
-  [I/usbh_core] New device found,idVendor:34b7,idProduct:ffff,bcdDevice:0100
+  [I/usbh_core] New device found,idVendor:34b7,idProduct:2000,bcdDevice:0100
   [I/usbh_core] The device has 1 bNumConfigurations
   [I/usbh_core] The device has 2 interfaces
   [I/usbh_core] Enumeration success, start loading class driver

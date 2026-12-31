@@ -338,18 +338,30 @@ static ssize_t netRecv(Octet *buf, TimeInternal *time, BufQueue * msgQueue)
     if (p->tot_len > PACKET_SIZE)
     {
         ERROR("netRecv: received truncated message\n");
+        pbuf_free(p);
         return 0;
     }
 
     if (NULL != time)
     {
-#if LWIP_PTP
-        time->seconds = p->time_sec;
+        uint32_t tsflags;
+        enet_ll_ptp_time_t ts;
 
-        time->nanoseconds = p->time_nsec;
-#else
-        getTime(time);
-#endif
+        hpm_lwip_pbuf_timestamp_info(p, &tsflags, &ts);
+
+        if ((tsflags & HPM_LWIP_TS_RX_VALID) == 0)
+        {
+            /* The receive timestamp is what makes an event message usable: a
+             * frame whose stamp is missing (or was dropped by the MTL) must not
+             * be measured against, so drop it instead of feeding a bogus time. */
+            ERROR("netRecv: RX timestamp not valid (ts_flags=0x%x)\n", tsflags);
+            pbuf_free(p);
+            return 0;
+        }
+
+        time->seconds = ts.sec;
+        time->nanoseconds = ts.nsec;
+
         DBGV("netRecv: %ds %dns\n", time->seconds, time->nanoseconds);
     }
     else
@@ -389,7 +401,24 @@ ssize_t netRecvGeneral(NetPath *netPath, Octet *buf)
     return netRecv(buf, NULL, &netPath->generalQ);
 }
 
-static ssize_t netSend(const Octet *buf, UInteger16 length, TimeInternal *time, const Integer32 * addr, struct udp_pcb * pcb)
+/**
+  * @brief  Send one frame on a UDP pcb
+  * @param  buf data to send
+  * @param  length length of the data
+  * @param  addr destination address
+  * @param  pcb udp pcb to send on
+  * @param  out_pbuf when not NULL, the frame pbuf is handed over to the caller
+  *         on success (the caller then owns one reference and must release it
+  *         with netTsDrop() once the transmit timestamp has been harvested);
+  *         when NULL the pbuf is released here
+  * @retval ssize_t length on success, 0 on failure
+  *
+  * The ENET port writes the transmit timestamp into the frame pbuf when it
+  * reclaims the descriptor, so a caller that needs the timestamp takes the pbuf
+  * away and harvests it later - the send itself never blocks.
+  */
+static ssize_t netSend(const Octet *buf, UInteger16 length, const Integer32 * addr,
+                       struct udp_pcb * pcb, struct pbuf **out_pbuf)
 {
     err_t result;
 
@@ -401,7 +430,7 @@ static ssize_t netSend(const Octet *buf, UInteger16 length, TimeInternal *time, 
     if (NULL == p)
     {
         ERROR("netSend: Failed to allocate Tx Buffer\n");
-        goto fail01;
+        return 0;
     }
 
     /* Copy the incoming data into the pbuf payload. */
@@ -410,7 +439,8 @@ static ssize_t netSend(const Octet *buf, UInteger16 length, TimeInternal *time, 
     if (ERR_OK != result)
     {
         ERROR("netSend: Failed to copy data to Pbuf (%d)\n", result);
-        goto fail02;
+        pbuf_free(p);
+        return 0;
     }
 
     /* send the buffer. */
@@ -419,46 +449,64 @@ static ssize_t netSend(const Octet *buf, UInteger16 length, TimeInternal *time, 
     if (ERR_OK != result)
     {
         ERROR("netSend: Failed to send data (%d)\n", result);
-        goto fail02;
+        pbuf_free(p);
+        return 0;
+    }
+
+    if (NULL != out_pbuf)
+    {
+        /* Ownership handover: the driver took its own reference in
+         * low_level_output, this one goes to the caller so the timestamp can be
+         * picked up at descriptor reclaim. */
+        *out_pbuf = p;
+        DBGV("netSend: pbuf handed over for timestamping\n");
+    }
+    else
+    {
+        pbuf_free(p);
+        DBGV("netSend\n");
+    }
+
+    return length;
+}
+
+ts_state_t netTsGet(struct pbuf *pbuf, TimeInternal *time)
+{
+    uint32_t tsflags = 0;
+    enet_ll_ptp_time_t ts;
+
+    hpm_lwip_pbuf_timestamp_info(pbuf, &tsflags, &ts);
+
+    if (0 == tsflags)
+    {
+        return TS_STATE_NONE;       /* the frame is still in flight */
+    }
+
+    if (tsflags != HPM_LWIP_TS_TX_VALID)
+    {
+        return TS_STATE_LOST;       /* the driver decided: no timestamp */
     }
 
     if (NULL != time)
     {
-#if LWIP_PTP
-        time->seconds = p->time_sec;
-
-        time->nanoseconds = p->time_nsec;
-#else
-        /* TODO: use of loopback mode */
-        /*
-        time->seconds = 0;
-        time->nanoseconds = 0;
-        */
-        getTime(time);
-#endif
-        DBGV("netSend: %ds %dns\n", time->seconds, time->nanoseconds);
-    }
-    else
-    {
-        DBGV("netSend\n");
+        time->seconds = ts.sec;
+        time->nanoseconds = ts.nsec;
     }
 
-fail02:
-
-    pbuf_free(p);
-
-fail01:
-    return length;
-
-    /*  return (0 == result) ? length : 0; */
+    return TS_STATE_VALID;
 }
 
-ssize_t netSendEvent(NetPath *netPath, const Octet *buf, UInteger16 length, TimeInternal *time)
+void netTsDrop(struct pbuf *pbuf)
 {
-    return netSend(buf, length, time, &netPath->multicastAddr, netPath->eventPcb);
+    pbuf_free(pbuf);
+}
+
+ssize_t netSendEvent(NetPath *netPath, const Octet *buf, UInteger16 length, struct pbuf **out_pbuf)
+{
+    return netSend(buf, length, &netPath->multicastAddr, netPath->eventPcb, out_pbuf);
 }
 
 ssize_t netSendGeneral(NetPath *netPath, const Octet *buf, UInteger16 length)
 {
-    return netSend(buf, length, NULL, &netPath->multicastAddr, netPath->generalPcb);
+    return netSend(buf, length, &netPath->multicastAddr, netPath->generalPcb, NULL);
 }

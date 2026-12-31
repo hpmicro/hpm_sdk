@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 HPMicro
+ * Copyright (c) 2025,2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -41,6 +41,14 @@ typedef struct {
     uint32_t timeout;     /* Write cycle timeout in milliseconds */
     uint8_t borrow_bits; /* Number of borrow bits */
 } e2p_device_i2c_attribute_t;
+
+/* Feature macro (also defined in e2p_emulation.h with the same default):
+ * no-write-on-value-match on the SPI/I2C write path. 1 (default) reads existing
+ * data and skips the write when it already matches; 0 always writes.
+ * Override before including any e2p header (or via -DE2P_NO_WRITE_IF_VALUE_MATCHES_EN=0). */
+#ifndef E2P_NO_WRITE_IF_VALUE_MATCHES_EN
+#define E2P_NO_WRITE_IF_VALUE_MATCHES_EN 1
+#endif
 
 
 /**

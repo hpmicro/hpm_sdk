@@ -3048,7 +3048,7 @@
       <BitField name="INTERRUPT" start="1" size="1"/>
     </Register>
     <Register name="INTEN" start="+0x2000" size="0x4">
-      <BitField name="INTERRUPT" start="0" size="1"/>
+      <BitField name="INTERRUPT" start="1" size="1"/>
     </Register>
     <Register name="CLAIM" start="+0x200004" size="0x4">
       <BitField name="INTERRUPT_ID" start="0" size="1"/>
@@ -25810,7 +25810,9 @@
       <BitField name="PORT0_TX_SHIFT" start="0" size="2"/>
     </Register>
     <Register name="PHY_CFG1" start="+0x1f014" size="0x4">
-      <BitField name="RMII_REFCLK_SEL" start="8" size="3"/>
+      <BitField name="RMII_P2_REFCLK_SEL" start="10" size="1"/>
+      <BitField name="RMII_P1_REFCLK_SEL" start="9" size="1"/>
+      <BitField name="RMII_P0_REFCLK_SEL" start="8" size="1"/>
       <BitField name="REFCK_25M_INV" start="7" size="1"/>
       <BitField name="RMII_P2_TXCK_REFCLK_OE" start="6" size="1"/>
       <BitField name="RMII_P1_TXCK_REFCLK_OE" start="5" size="1"/>
@@ -34125,12 +34127,6 @@
       <BitField name="ENABLE" start="28" size="1"/>
       <BitField name="DIV" start="0" size="6"/>
     </Register>
-    <Register name="PLL_PLL0_DIV_DIV2" start="+0xc8" size="0x4">
-      <BitField name="BUSY" start="31" size="1"/>
-      <BitField name="RESPONSE" start="29" size="1"/>
-      <BitField name="ENABLE" start="28" size="1"/>
-      <BitField name="DIV" start="0" size="6"/>
-    </Register>
     <Register name="PLL_PLL1_MFI" start="+0x100" size="0x4">
       <BitField name="BUSY" start="31" size="1"/>
       <BitField name="RESPONSE" start="29" size="1"/>
@@ -34220,12 +34216,6 @@
       <BitField name="DIV" start="0" size="6"/>
     </Register>
     <Register name="PLL_PLL2_DIV_DIV1" start="+0x1c4" size="0x4">
-      <BitField name="BUSY" start="31" size="1"/>
-      <BitField name="RESPONSE" start="29" size="1"/>
-      <BitField name="ENABLE" start="28" size="1"/>
-      <BitField name="DIV" start="0" size="6"/>
-    </Register>
-    <Register name="PLL_PLL2_DIV_DIV2" start="+0x1c8" size="0x4">
       <BitField name="BUSY" start="31" size="1"/>
       <BitField name="RESPONSE" start="29" size="1"/>
       <BitField name="ENABLE" start="28" size="1"/>

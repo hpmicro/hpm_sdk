@@ -10,38 +10,38 @@
 #define HPM_LCDC_H
 
 typedef struct {
-    __RW uint32_t CTRL;                        /* 0x0: Control Register */
-    __RW uint32_t BGND_CL;                     /* 0x4: Background Color Register */
-    __RW uint32_t DISP_WN_SIZE;                /* 0x8: Display Window Size Register */
-    __RW uint32_t HSYNC_PARA;                  /* 0xC: HSYNC Config Register */
-    __RW uint32_t VSYNC_PARA;                  /* 0x10: VSYNC Config Register */
-    __W  uint32_t DMA_ST;                      /* 0x14: DMA Status Register */
-    __RW uint32_t ST;                          /* 0x18: Status Register */
-    __RW uint32_t INT_EN;                      /* 0x1C: Interrupt Enable Register */
-    __RW uint32_t TXFIFO;                      /* 0x20: TX FIFO Register */
-    __RW uint32_t CTRL_BP_V_RANGE;             /* 0x24: BP_V range for CAMSYNC mode */
-    __RW uint32_t CTRL_PW_V_RANGE;             /* 0x28: PW_V range for CAMSYNC mode */
-    __RW uint32_t CTRL_FP_V_RANGE;             /* 0x2C: FP_V range for CAMSYNC mode */
-    __RW uint32_t CAM_SYNC_HCNT_MIN;           /* 0x30: min HCNT value for CAMSYNC mode */
-    __RW uint32_t CAM_SYNC_HCNT_BEST;          /* 0x34: best HCNT value for CAMSYNC mode */
-    __RW uint32_t CAM_SYNC_HCNT_MAX;           /* 0x38: max HCNT value for CAMSYNC mode */
-    __R  uint32_t CAM_SYNC_HCNT_ST;            /* 0x3C: current HCNT value for CAMSYNC mode */
-    __W  uint32_t SHADOW_DONE_ST;              /* 0x40: Shadow done status */
-    __RW uint32_t SHADOW_DONE_INT_EN;          /* 0x44: Shadow done interrupt enable */
-    __R  uint8_t  RESERVED0[440];              /* 0x48 - 0x1FF: Reserved */
+    HPM_REG_RW uint32_t CTRL;                        /* 0x0: Control Register */
+    HPM_REG_RW uint32_t BGND_CL;                     /* 0x4: Background Color Register */
+    HPM_REG_RW uint32_t DISP_WN_SIZE;                /* 0x8: Display Window Size Register */
+    HPM_REG_RW uint32_t HSYNC_PARA;                  /* 0xC: HSYNC Config Register */
+    HPM_REG_RW uint32_t VSYNC_PARA;                  /* 0x10: VSYNC Config Register */
+    HPM_REG_WO uint32_t DMA_ST;                      /* 0x14: DMA Status Register */
+    HPM_REG_RW uint32_t ST;                          /* 0x18: Status Register */
+    HPM_REG_RW uint32_t INT_EN;                      /* 0x1C: Interrupt Enable Register */
+    HPM_REG_RW uint32_t TXFIFO;                      /* 0x20: TX FIFO Register */
+    HPM_REG_RW uint32_t CTRL_BP_V_RANGE;             /* 0x24: BP_V range for CAMSYNC mode */
+    HPM_REG_RW uint32_t CTRL_PW_V_RANGE;             /* 0x28: PW_V range for CAMSYNC mode */
+    HPM_REG_RW uint32_t CTRL_FP_V_RANGE;             /* 0x2C: FP_V range for CAMSYNC mode */
+    HPM_REG_RW uint32_t CAM_SYNC_HCNT_MIN;           /* 0x30: min HCNT value for CAMSYNC mode */
+    HPM_REG_RW uint32_t CAM_SYNC_HCNT_BEST;          /* 0x34: best HCNT value for CAMSYNC mode */
+    HPM_REG_RW uint32_t CAM_SYNC_HCNT_MAX;           /* 0x38: max HCNT value for CAMSYNC mode */
+    HPM_REG_RO uint32_t CAM_SYNC_HCNT_ST;            /* 0x3C: current HCNT value for CAMSYNC mode */
+    HPM_REG_WO uint32_t SHADOW_DONE_ST;              /* 0x40: Shadow done status */
+    HPM_REG_RW uint32_t SHADOW_DONE_INT_EN;          /* 0x44: Shadow done interrupt enable */
+    HPM_REG_RO uint8_t  RESERVED0[440];              /* 0x48 - 0x1FF: Reserved */
     struct {
-        __RW uint32_t LAYCTRL;                 /* 0x200: Layer Control Register */
-        __RW uint32_t ALPHAS;                  /* 0x204: Layer Alpha Register */
-        __RW uint32_t LAYSIZE;                 /* 0x208: Layer Size Register */
-        __RW uint32_t LAYPOS;                  /* 0x20C: Layer Position Register */
-        __RW uint32_t START0;                  /* 0x210: Layer Buffer Pointer Register */
-        __R  uint8_t  RESERVED0[4];            /* 0x214 - 0x217: Reserved */
-        __RW uint32_t LINECFG;                 /* 0x218: Layer Bus Config Register */
-        __RW uint32_t BG_CL;                   /* 0x21C: Layer Background Color Register */
-        __RW uint32_t CSC_COEF0;               /* 0x220: Layer Color Space Conversion Config Register 0 */
-        __RW uint32_t CSC_COEF1;               /* 0x224: Layer Color Space Conversion Config Register 1 */
-        __RW uint32_t CSC_COEF2;               /* 0x228: Layer Color Space Conversion Config Register 2 */
-        __R  uint8_t  RESERVED1[20];           /* 0x22C - 0x23F: Reserved */
+        HPM_REG_RW uint32_t LAYCTRL;                 /* 0x200: Layer Control Register */
+        HPM_REG_RW uint32_t ALPHAS;                  /* 0x204: Layer Alpha Register */
+        HPM_REG_RW uint32_t LAYSIZE;                 /* 0x208: Layer Size Register */
+        HPM_REG_RW uint32_t LAYPOS;                  /* 0x20C: Layer Position Register */
+        HPM_REG_RW uint32_t START0;                  /* 0x210: Layer Buffer Pointer Register */
+        HPM_REG_RO uint8_t  RESERVED0[4];            /* 0x214 - 0x217: Reserved */
+        HPM_REG_RW uint32_t LINECFG;                 /* 0x218: Layer Bus Config Register */
+        HPM_REG_RW uint32_t BG_CL;                   /* 0x21C: Layer Background Color Register */
+        HPM_REG_RW uint32_t CSC_COEF0;               /* 0x220: Layer Color Space Conversion Config Register 0 */
+        HPM_REG_RW uint32_t CSC_COEF1;               /* 0x224: Layer Color Space Conversion Config Register 1 */
+        HPM_REG_RW uint32_t CSC_COEF2;               /* 0x228: Layer Color Space Conversion Config Register 2 */
+        HPM_REG_RO uint8_t  RESERVED1[20];           /* 0x22C - 0x23F: Reserved */
     } LAYER[8];
 } LCDC_Type;
 

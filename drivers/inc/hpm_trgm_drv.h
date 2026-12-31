@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 HPMicro
+ * Copyright (c) 2021-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -61,18 +61,28 @@ typedef struct trgm_input_filter {
 typedef trgm_filter_t trgm_input_filter_t;
 
 /**
+ * @brief Trigger signal index
+ */
+#if defined(TRGM_SOC_HAS_16BIT_SIGNAL_INDEX) && TRGM_SOC_HAS_16BIT_SIGNAL_INDEX
+typedef uint16_t trgm_signal_t;
+#else
+typedef uint8_t trgm_signal_t;
+#endif
+
+/**
  * @brief Output configuration
  */
 typedef struct trgm_output {
     bool invert;                /**< Invert output */
     trgm_output_type_t type;    /**< Output type */
-    uint8_t input;              /**< Input selection */
+    trgm_signal_t input;        /**< Input selection */
 } trgm_output_t;
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
+#if !defined(TRGM_SOC_HAS_IO_OUTPUT_ENABLE) || TRGM_SOC_HAS_IO_OUTPUT_ENABLE
 /**
  * @brief   Enable IO output
  *
@@ -94,7 +104,9 @@ static inline void trgm_disable_io_output(TRGM_Type *ptr, uint32_t mask)
 {
     ptr->GCR &= ~mask;
 }
+#endif
 
+#if !defined(TRGM_SOC_HAS_FILTER) || TRGM_SOC_HAS_FILTER
 /**
  * @brief   Set filter length
  *
@@ -290,6 +302,7 @@ static inline void trgm_input_filter_config(TRGM_Type *ptr, uint8_t input, trgm_
 {
     trgm_filter_config(ptr, input, filter);
 }
+#endif
 
 /**
  * @brief   Update source for TRGM output
@@ -298,7 +311,7 @@ static inline void trgm_input_filter_config(TRGM_Type *ptr, uint8_t input, trgm_
  * @param[in] output Target output
  * @param[in] source Source for output
  */
-static inline void trgm_output_update_source(TRGM_Type *ptr, uint8_t output, uint8_t source)
+static inline void trgm_output_update_source(TRGM_Type *ptr, trgm_signal_t output, trgm_signal_t source)
 {
     ptr->TRGOCFG[output] = (ptr->TRGOCFG[output] & ~TRGM_TRGOCFG_TRIGOSEL_MASK)
                         | TRGM_TRGOCFG_TRIGOSEL_SET(source);
@@ -311,7 +324,7 @@ static inline void trgm_output_update_source(TRGM_Type *ptr, uint8_t output, uin
  * @param[in] output Target output
  * @param[in] config Pointer to output configuration
  */
-static inline void trgm_output_config(TRGM_Type *ptr, uint8_t output, trgm_output_t *config)
+static inline void trgm_output_config(TRGM_Type *ptr, trgm_signal_t output, trgm_output_t *config)
 {
     ptr->TRGOCFG[output] = TRGM_TRGOCFG_TRIGOSEL_SET(config->input)
                         | (config->type & TRGM_TRGOCFG_FEDG2PEN_MASK)
@@ -358,9 +371,9 @@ static inline uint32_t trgm_input_get_group_status(TRGM_Type *ptr, uint8_t trgm_
  * @param trgm_in_index input signal index, HPM_TRGM0_INPUT_SRC_X
  * @return int input signal status, trgm_in_index not in group return -1
  */
-static inline int trgm_input_get_signal_status(TRGM_Type *ptr, uint8_t trgm_in_index)
+static inline int trgm_input_get_signal_status(TRGM_Type *ptr, trgm_signal_t trgm_in_index)
 {
-    uint8_t group = trgm_in_index / 32;
+    trgm_signal_t group = trgm_in_index / 32;
     uint8_t index = trgm_in_index % 32;
 
     if (group > TRGM_SOC_TRIM_IN_GROUP_MAX)

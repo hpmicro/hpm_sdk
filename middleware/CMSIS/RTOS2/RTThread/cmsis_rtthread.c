@@ -18,8 +18,8 @@
 #include "hpm_clock_drv.h"
 
 ///< RT-Thread Kernel version
-#define KERNEL_VERSION             (((rt_uint32_t)RT_VERSION * 10000000UL)   | \
-                                   ((rt_uint32_t)RT_SUBVERSION * 10000UL)    | \
+#define KERNEL_VERSION             (((rt_uint32_t)RT_VERSION * 10000000UL)   + \
+                                   ((rt_uint32_t)RT_SUBVERSION * 10000UL)    + \
                                    ((rt_uint32_t)RT_REVISION * 1UL))
 #define KERNEL_Id     "RT-Thread"  ///< Kernel identification string
 

@@ -11,7 +11,7 @@ The i2c_dma_slave sample project shows that I2C sends/receives data with dma way
 Board Setting
 -------------
 
-connect  :ref:`I2C Pins <board_resource>`  on the two boards。
+connect  :ref:`I2C Pins <board_resource>`  on the two boards.
 
 Running the example
 -------------------

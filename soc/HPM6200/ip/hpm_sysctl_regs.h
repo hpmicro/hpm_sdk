@@ -10,73 +10,73 @@
 #define HPM_SYSCTL_H
 
 typedef struct {
-    __RW uint32_t RESOURCE[322];               /* 0x0 - 0x504: Resource control register for cpu0_core */
-    __R  uint8_t  RESERVED0[760];              /* 0x508 - 0x7FF: Reserved */
+    HPM_REG_RW uint32_t RESOURCE[322];               /* 0x0 - 0x504: Resource control register for cpu0_core */
+    HPM_REG_RO uint8_t  RESERVED0[760];              /* 0x508 - 0x7FF: Reserved */
     struct {
-        __RW uint32_t VALUE;                   /* 0x800: Group setting */
-        __RW uint32_t SET;                     /* 0x804: Group setting */
-        __RW uint32_t CLEAR;                   /* 0x808: Group setting */
-        __RW uint32_t TOGGLE;                  /* 0x80C: Group setting */
+        HPM_REG_RW uint32_t VALUE;                   /* 0x800: Group setting */
+        HPM_REG_RW uint32_t SET;                     /* 0x804: Group setting */
+        HPM_REG_RW uint32_t CLEAR;                   /* 0x808: Group setting */
+        HPM_REG_RW uint32_t TOGGLE;                  /* 0x80C: Group setting */
     } GROUP0[3];
-    __R  uint8_t  RESERVED1[16];               /* 0x830 - 0x83F: Reserved */
+    HPM_REG_RO uint8_t  RESERVED1[16];               /* 0x830 - 0x83F: Reserved */
     struct {
-        __RW uint32_t VALUE;                   /* 0x840: Group setting */
-        __RW uint32_t SET;                     /* 0x844: Group setting */
-        __RW uint32_t CLEAR;                   /* 0x848: Group setting */
-        __RW uint32_t TOGGLE;                  /* 0x84C: Group setting */
+        HPM_REG_RW uint32_t VALUE;                   /* 0x840: Group setting */
+        HPM_REG_RW uint32_t SET;                     /* 0x844: Group setting */
+        HPM_REG_RW uint32_t CLEAR;                   /* 0x848: Group setting */
+        HPM_REG_RW uint32_t TOGGLE;                  /* 0x84C: Group setting */
     } GROUP1[3];
-    __R  uint8_t  RESERVED2[144];              /* 0x870 - 0x8FF: Reserved */
+    HPM_REG_RO uint8_t  RESERVED2[144];              /* 0x870 - 0x8FF: Reserved */
     struct {
-        __RW uint32_t VALUE;                   /* 0x900: Affiliate of Group */
-        __RW uint32_t SET;                     /* 0x904: Affiliate of Group */
-        __RW uint32_t CLEAR;                   /* 0x908: Affiliate of Group */
-        __RW uint32_t TOGGLE;                  /* 0x90C: Affiliate of Group */
+        HPM_REG_RW uint32_t VALUE;                   /* 0x900: Affiliate of Group */
+        HPM_REG_RW uint32_t SET;                     /* 0x904: Affiliate of Group */
+        HPM_REG_RW uint32_t CLEAR;                   /* 0x908: Affiliate of Group */
+        HPM_REG_RW uint32_t TOGGLE;                  /* 0x90C: Affiliate of Group */
     } AFFILIATE[2];
     struct {
-        __RW uint32_t VALUE;                   /* 0x920: Retention Control */
-        __RW uint32_t SET;                     /* 0x924: Retention Control */
-        __RW uint32_t CLEAR;                   /* 0x928: Retention Control */
-        __RW uint32_t TOGGLE;                  /* 0x92C: Retention Control */
+        HPM_REG_RW uint32_t VALUE;                   /* 0x920: Retention Control */
+        HPM_REG_RW uint32_t SET;                     /* 0x924: Retention Control */
+        HPM_REG_RW uint32_t CLEAR;                   /* 0x928: Retention Control */
+        HPM_REG_RW uint32_t TOGGLE;                  /* 0x92C: Retention Control */
     } RETENTION[2];
-    __R  uint8_t  RESERVED3[1728];             /* 0x940 - 0xFFF: Reserved */
+    HPM_REG_RO uint8_t  RESERVED3[1728];             /* 0x940 - 0xFFF: Reserved */
     struct {
-        __RW uint32_t STATUS;                  /* 0x1000: Power Setting */
-        __RW uint32_t LF_WAIT;                 /* 0x1004: Power Setting */
-        __R  uint8_t  RESERVED0[4];            /* 0x1008 - 0x100B: Reserved */
-        __RW uint32_t OFF_WAIT;                /* 0x100C: Power Setting */
+        HPM_REG_RW uint32_t STATUS;                  /* 0x1000: Power Setting */
+        HPM_REG_RW uint32_t LF_WAIT;                 /* 0x1004: Power Setting */
+        HPM_REG_RO uint8_t  RESERVED0[4];            /* 0x1008 - 0x100B: Reserved */
+        HPM_REG_RW uint32_t OFF_WAIT;                /* 0x100C: Power Setting */
     } POWER[2];
-    __R  uint8_t  RESERVED4[992];              /* 0x1020 - 0x13FF: Reserved */
+    HPM_REG_RO uint8_t  RESERVED4[992];              /* 0x1020 - 0x13FF: Reserved */
     struct {
-        __RW uint32_t CONTROL;                 /* 0x1400: Reset Setting */
-        __RW uint32_t CONFIG;                  /* 0x1404: Reset Setting */
-        __R  uint8_t  RESERVED0[4];            /* 0x1408 - 0x140B: Reserved */
-        __RW uint32_t COUNTER;                 /* 0x140C: Reset Setting */
+        HPM_REG_RW uint32_t CONTROL;                 /* 0x1400: Reset Setting */
+        HPM_REG_RW uint32_t CONFIG;                  /* 0x1404: Reset Setting */
+        HPM_REG_RO uint8_t  RESERVED0[4];            /* 0x1408 - 0x140B: Reserved */
+        HPM_REG_RW uint32_t COUNTER;                 /* 0x140C: Reset Setting */
     } RESET[3];
-    __R  uint8_t  RESERVED5[976];              /* 0x1430 - 0x17FF: Reserved */
-    __RW uint32_t CLOCK_CPU[1];                /* 0x1800: Clock setting */
-    __RW uint32_t CLOCK[39];                   /* 0x1804 - 0x189C: Clock setting */
-    __R  uint8_t  RESERVED6[864];              /* 0x18A0 - 0x1BFF: Reserved */
-    __RW uint32_t ADCCLK[3];                   /* 0x1C00 - 0x1C08: Clock setting */
-    __RW uint32_t DACCLK[2];                   /* 0x1C0C - 0x1C10: Clock setting */
-    __R  uint8_t  RESERVED7[1004];             /* 0x1C14 - 0x1FFF: Reserved */
-    __RW uint32_t GLOBAL00;                    /* 0x2000: Clock senario */
-    __R  uint8_t  RESERVED8[1020];             /* 0x2004 - 0x23FF: Reserved */
+    HPM_REG_RO uint8_t  RESERVED5[976];              /* 0x1430 - 0x17FF: Reserved */
+    HPM_REG_RW uint32_t CLOCK_CPU[1];                /* 0x1800: Clock setting */
+    HPM_REG_RW uint32_t CLOCK[39];                   /* 0x1804 - 0x189C: Clock setting */
+    HPM_REG_RO uint8_t  RESERVED6[864];              /* 0x18A0 - 0x1BFF: Reserved */
+    HPM_REG_RW uint32_t ADCCLK[3];                   /* 0x1C00 - 0x1C08: Clock setting */
+    HPM_REG_RW uint32_t DACCLK[2];                   /* 0x1C0C - 0x1C10: Clock setting */
+    HPM_REG_RO uint8_t  RESERVED7[1004];             /* 0x1C14 - 0x1FFF: Reserved */
+    HPM_REG_RW uint32_t GLOBAL00;                    /* 0x2000: Clock senario */
+    HPM_REG_RO uint8_t  RESERVED8[1020];             /* 0x2004 - 0x23FF: Reserved */
     struct {
-        __RW uint32_t CONTROL;                 /* 0x2400: Clock measure and monitor control */
-        __R  uint32_t CURRENT;                 /* 0x2404: Clock measure result */
-        __RW uint32_t LOW_LIMIT;               /* 0x2408: Clock lower limit */
-        __RW uint32_t HIGH_LIMIT;              /* 0x240C: Clock upper limit */
-        __R  uint8_t  RESERVED0[16];           /* 0x2410 - 0x241F: Reserved */
+        HPM_REG_RW uint32_t CONTROL;                 /* 0x2400: Clock measure and monitor control */
+        HPM_REG_RO uint32_t CURRENT;                 /* 0x2404: Clock measure result */
+        HPM_REG_RW uint32_t LOW_LIMIT;               /* 0x2408: Clock lower limit */
+        HPM_REG_RW uint32_t HIGH_LIMIT;              /* 0x240C: Clock upper limit */
+        HPM_REG_RO uint8_t  RESERVED0[16];           /* 0x2410 - 0x241F: Reserved */
     } MONITOR[4];
-    __R  uint8_t  RESERVED9[896];              /* 0x2480 - 0x27FF: Reserved */
+    HPM_REG_RO uint8_t  RESERVED9[896];              /* 0x2480 - 0x27FF: Reserved */
     struct {
-        __RW uint32_t LP;                      /* 0x2800: CPU0 LP control */
-        __RW uint32_t LOCK;                    /* 0x2804: CPU0 Lock GPR */
-        __RW uint32_t GPR[14];                 /* 0x2808 - 0x283C: CPU0 GPR0 */
-        __R  uint32_t WAKEUP_STATUS[4];        /* 0x2840 - 0x284C: CPU0 wakeup IRQ status */
-        __R  uint8_t  RESERVED0[48];           /* 0x2850 - 0x287F: Reserved */
-        __RW uint32_t WAKEUP_ENABLE[4];        /* 0x2880 - 0x288C: CPU0 wakeup IRQ enable */
-        __R  uint8_t  RESERVED1[880];          /* 0x2890 - 0x2BFF: Reserved */
+        HPM_REG_RW uint32_t LP;                      /* 0x2800: CPU0 LP control */
+        HPM_REG_RW uint32_t LOCK;                    /* 0x2804: CPU0 Lock GPR */
+        HPM_REG_RW uint32_t GPR[14];                 /* 0x2808 - 0x283C: CPU0 GPR0 */
+        HPM_REG_RO uint32_t WAKEUP_STATUS[4];        /* 0x2840 - 0x284C: CPU0 wakeup IRQ status */
+        HPM_REG_RO uint8_t  RESERVED0[48];           /* 0x2850 - 0x287F: Reserved */
+        HPM_REG_RW uint32_t WAKEUP_ENABLE[4];        /* 0x2880 - 0x288C: CPU0 wakeup IRQ enable */
+        HPM_REG_RO uint8_t  RESERVED1[880];          /* 0x2890 - 0x2BFF: Reserved */
     } CPU[2];
 } SYSCTL_Type;
 

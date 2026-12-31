@@ -11,9 +11,9 @@
 
 typedef struct {
     struct {
-        __RW uint32_t CONTROL;                 /* 0x0: Glitch and clock monitor control */
-        __RW uint32_t STATUS;                  /* 0x4: Glitch and clock monitor status */
-        __R  uint8_t  RESERVED0[8];            /* 0x8 - 0xF: Reserved */
+        HPM_REG_RW uint32_t CONTROL;                 /* 0x0: Glitch and clock monitor control */
+        HPM_REG_RW uint32_t STATUS;                  /* 0x4: Glitch and clock monitor status */
+        HPM_REG_RO uint8_t  RESERVED0[8];            /* 0x8 - 0xF: Reserved */
     } MONITOR[2];
 } BMON_Type;
 

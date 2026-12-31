@@ -23,6 +23,8 @@ static void issueDelayResp(PtpClock*, const TimeInternal*, const MsgHeader*);
 static void issuePDelayReq(PtpClock*);
 static void issuePDelayResp(PtpClock*, TimeInternal*, const MsgHeader*);
 static void issuePDelayRespFollowUp(PtpClock*, const TimeInternal*, const MsgHeader*);
+static void processTxTimestamps(PtpClock*);
+static void flushTxTimestampAll(PtpClock*);
 
 static Boolean doInit(PtpClock*);
 
@@ -31,6 +33,9 @@ static Boolean doInit(PtpClock*);
 void toState(PtpClock *ptpClock, UInteger8 state)
 {
     ptpClock->messageActivity = TRUE;
+
+    /* the state that would consume the pending timestamps is being left behind */
+    flushTxTimestampAll(ptpClock);
 
     /* leaving state tasks */
 
@@ -226,9 +231,152 @@ static Boolean doInit(PtpClock *ptpClock)
 }
 
 /* handle actions and events for 'port_state' */
+/*---------------------------------------------------------------------*
+ * Asynchronous transmit timestamps
+ *
+ * The ENET port writes a frame's transmit timestamp into its pbuf when the
+ * descriptor is reclaimed, which happens on the adapter event loop and never
+ * while ptpd runs. A frame whose timestamp is needed is kept in a pending slot
+ * and its follow-up action is done by processTxTimestamps() as soon as the
+ * hardware has decided.
+ *---------------------------------------------------------------------*/
+
+/* Release every pending timestamp slot without using its values: the state that
+ * would consume them is being left behind. Used only when leaving a state. */
+static void flushTxTimestampAll(PtpClock *ptpClock)
+{
+    if (ptpClock->pendSync.pbuf != NULL)
+    {
+        netTsDrop(ptpClock->pendSync.pbuf);
+        ptpClock->pendSync.pbuf = NULL;
+    }
+
+    if (ptpClock->pendDelayReq.pbuf != NULL)
+    {
+        netTsDrop(ptpClock->pendDelayReq.pbuf);
+        ptpClock->pendDelayReq.pbuf = NULL;
+    }
+
+    if (ptpClock->pendPDelayReq.pbuf != NULL)
+    {
+        netTsDrop(ptpClock->pendPDelayReq.pbuf);
+        ptpClock->pendPDelayReq.pbuf = NULL;
+    }
+
+    if (ptpClock->pendPDelayResp.pbuf != NULL)
+    {
+        netTsDrop(ptpClock->pendPDelayResp.pbuf);
+        ptpClock->pendPDelayResp.pbuf = NULL;
+    }
+}
+
+static void processTxTimestamps(PtpClock *ptpClock)
+{
+    TimeInternal internalTime;
+    ts_state_t state;
+
+    if (ptpClock->pendSync.pbuf != NULL)
+    {
+        state = netTsGet(ptpClock->pendSync.pbuf, &internalTime);
+
+        if (TS_STATE_VALID == state)
+        {
+            addTime(&internalTime, &internalTime, &ptpClock->outboundLatency);
+            issueFollowup(ptpClock, &internalTime);
+        }
+        else if (TS_STATE_LOST == state)
+        {
+            ERROR("processTxTimestamps: sync timestamp lost\n");
+        }
+
+        if (TS_STATE_NONE != state)
+        {
+            netTsDrop(ptpClock->pendSync.pbuf);
+            ptpClock->pendSync.pbuf = NULL;
+        }
+    }
+
+    if (ptpClock->pendDelayReq.pbuf != NULL)
+    {
+        state = netTsGet(ptpClock->pendDelayReq.pbuf, &internalTime);
+
+        if (TS_STATE_VALID == state)
+        {
+            addTime(&internalTime, &internalTime, &ptpClock->outboundLatency);
+            ptpClock->timestamp_delayReqSend = internalTime;
+            ptpClock->delayReqTsSeq = ptpClock->pendDelayReq.sequenceId;
+            ptpClock->delayReqTsValid = TRUE;
+        }
+        else if (TS_STATE_LOST == state)
+        {
+            ERROR("processTxTimestamps: delay req timestamp lost\n");
+            ptpClock->delayReqTsValid = FALSE;
+        }
+
+        if (TS_STATE_NONE != state)
+        {
+            netTsDrop(ptpClock->pendDelayReq.pbuf);
+            ptpClock->pendDelayReq.pbuf = NULL;
+        }
+    }
+
+    if (ptpClock->pendPDelayReq.pbuf != NULL)
+    {
+        state = netTsGet(ptpClock->pendPDelayReq.pbuf, &internalTime);
+
+        if (TS_STATE_VALID == state)
+        {
+            addTime(&internalTime, &internalTime, &ptpClock->outboundLatency);
+            ptpClock->pdelay_t1 = internalTime;
+            ptpClock->pdelayT1Seq = ptpClock->pendPDelayReq.sequenceId;
+            ptpClock->pdelayT1Valid = TRUE;
+        }
+        else if (TS_STATE_LOST == state)
+        {
+            ERROR("processTxTimestamps: pdelay req timestamp lost\n");
+            ptpClock->pdelayT1Valid = FALSE;
+        }
+
+        if (TS_STATE_NONE != state)
+        {
+            netTsDrop(ptpClock->pendPDelayReq.pbuf);
+            ptpClock->pendPDelayReq.pbuf = NULL;
+        }
+    }
+
+    if (ptpClock->pendPDelayResp.pbuf != NULL)
+    {
+        state = netTsGet(ptpClock->pendPDelayResp.pbuf, &internalTime);
+
+        if (TS_STATE_VALID == state)
+        {
+            addTime(&internalTime, &internalTime, &ptpClock->outboundLatency);
+
+            /* the Follow_Up is owed because this responder is two-step, not
+             * because the peer set a flag in its request */
+            if (ptpClock->defaultDS.twoStepFlag)
+            {
+                issuePDelayRespFollowUp(ptpClock, &internalTime, &ptpClock->pendPDelayResp.reqHeader);
+            }
+        }
+        else if (TS_STATE_LOST == state)
+        {
+            ERROR("processTxTimestamps: pdelay resp timestamp lost\n");
+        }
+
+        if (TS_STATE_NONE != state)
+        {
+            netTsDrop(ptpClock->pendPDelayResp.pbuf);
+            ptpClock->pendPDelayResp.pbuf = NULL;
+        }
+    }
+}
+
 void doState(PtpClock *ptpClock)
 {
     ptpClock->messageActivity = FALSE;
+
+    processTxTimestamps(ptpClock);
 
     switch (ptpClock->portDS.portState)
     {
@@ -481,7 +629,10 @@ static void handle(PtpClock *ptpClock)
     }
     else if (!ptpClock->msgIbufLength)
     {
-        ptpClock->msgIbufLength = netRecvGeneral(&ptpClock->netPath, ptpClock->msgIbuf, &time);
+        /* General-port messages carry their time in the body; only the four
+         * event messages need a receive timestamp, so do not ask for one here
+         * (a missing hardware stamp must not drop a Follow_Up/Announce). */
+        ptpClock->msgIbufLength = netRecvGeneral(&ptpClock->netPath, ptpClock->msgIbuf, NULL);
 
         if (ptpClock->msgIbufLength < 0)
         {
@@ -501,6 +652,8 @@ static void handle(PtpClock *ptpClock)
         toState(ptpClock, PTP_FAULTY);
         return;
     }
+
+    processTxTimestamps(ptpClock);
 
     msgUnpackHeader(ptpClock->msgIbuf, &ptpClock->msgTmpHeader);
 
@@ -955,7 +1108,9 @@ static void handleDelayResp(PtpClock *ptpClock, Boolean isFromSelf)
 				&ptpClock->msgTmp.resp.requestingPortIdentity);
 
             if (((ptpClock->sentDelayReqSequenceId - 1) == ptpClock->msgTmpHeader.sequenceId)
-				&& isCurrentRequest && isFromCurrentParent)
+				&& isCurrentRequest && isFromCurrentParent
+				&& ptpClock->delayReqTsValid
+				&& (ptpClock->delayReqTsSeq == ptpClock->msgTmpHeader.sequenceId))
             {
                 /* TODO: revisit 11.3 */
                 toInternalTime(&ptpClock->timestamp_delayReqRecieve, &ptpClock->msgTmp.resp.receiveTimestamp);
@@ -1020,12 +1175,9 @@ static void handlePDelayReq(PtpClock *ptpClock, TimeInternal *time, Boolean isFr
                 break;
             }
 
+            /* the Pdelay_Resp Follow_Up is sent by processTxTimestamps() once
+             * the real departure time is available */
             issuePDelayResp(ptpClock, time, &ptpClock->msgTmpHeader);
-
-            if ((time->seconds != 0) && getFlag(ptpClock->msgTmpHeader.flagField[0], FLAG0_TWO_STEP))
-            {
-                issuePDelayRespFollowUp(ptpClock, time, &ptpClock->msgTmpHeader);
-            }
 
             break;
 
@@ -1090,7 +1242,9 @@ static void handlePDelayResp(PtpClock *ptpClock, TimeInternal *time, Boolean isF
 				&ptpClock->msgTmp.presp.requestingPortIdentity);
 
             if (((ptpClock->sentPDelayReqSequenceId - 1) == ptpClock->msgTmpHeader.sequenceId)
-				&& isCurrentRequest)
+				&& isCurrentRequest
+				&& ptpClock->pdelayT1Valid
+				&& (ptpClock->pdelayT1Seq == ptpClock->msgTmpHeader.sequenceId))
             {
                 /* Two Step Clock */
                 if (getFlag(ptpClock->msgTmpHeader.flagField[0], FLAG0_TWO_STEP))
@@ -1122,7 +1276,7 @@ static void handlePDelayResp(PtpClock *ptpClock, TimeInternal *time, Boolean isF
             }
             else
             {
-                DBGV("handlePDelayReq: PDelayResp doesn't match with the PDelayReq.\n");
+                DBGV("handlePDelayResp: no matching PdelayReq or t1 sample not valid\n");
             }
 
             break;
@@ -1178,7 +1332,9 @@ static void handlePDelayRespFollowUp(PtpClock *ptpClock, Boolean isFromSelf)
 				break;
 			}
 
-            if (ptpClock->msgTmpHeader.sequenceId == ptpClock->sentPDelayReqSequenceId - 1)
+            if ((ptpClock->msgTmpHeader.sequenceId == ptpClock->sentPDelayReqSequenceId - 1)
+                && ptpClock->pdelayT1Valid
+                && (ptpClock->pdelayT1Seq == ptpClock->msgTmpHeader.sequenceId))
             {
                 msgUnpackPDelayRespFollowUp(ptpClock->msgIbuf, &ptpClock->msgTmp.prespfollow);
                 toInternalTime(&responseOriginTimestamp, &ptpClock->msgTmp.prespfollow.responseOriginTimestamp);
@@ -1282,7 +1438,16 @@ static void issueSync(PtpClock *ptpClock)
 
     msgPackSync(ptpClock, ptpClock->msgObuf, &originTimestamp);
 
-    if (!netSendEvent(&ptpClock->netPath, ptpClock->msgObuf, SYNC_LENGTH, &internalTime))
+    /* a Sync sent before still has its timestamp pending - it is either already
+     * sent as a Follow_Up or no longer useful */
+    if (ptpClock->pendSync.pbuf != NULL)
+    {
+        netTsDrop(ptpClock->pendSync.pbuf);
+        ptpClock->pendSync.pbuf = NULL;
+    }
+
+    if (!netSendEvent(&ptpClock->netPath, ptpClock->msgObuf, SYNC_LENGTH,
+                      ptpClock->defaultDS.twoStepFlag ? &ptpClock->pendSync.pbuf : NULL))
     {
         ERROR("issueSync: can't sent\n");
         toState(ptpClock, PTP_FAULTY);
@@ -1292,12 +1457,9 @@ static void issueSync(PtpClock *ptpClock)
         DBGV("issueSync\n");
         ptpClock->sentSyncSequenceId++;
 
-        /* sync TX timestamp is valid */
-        if ((internalTime.seconds != 0) && (ptpClock->defaultDS.twoStepFlag))
-        {
-            addTime(&internalTime, &internalTime, &ptpClock->outboundLatency);
-            issueFollowup(ptpClock, &internalTime);
-        }
+        /* the Follow_Up needs the real departure time, which is only known once
+         * the hardware has written the timestamp back: keep the frame and let
+         * processTxTimestamps() send it */
     }
 }
 
@@ -1331,7 +1493,20 @@ static void issueDelayReq(PtpClock *ptpClock)
 
     msgPackDelayReq(ptpClock, ptpClock->msgObuf, &originTimestamp);
 
-    if (!netSendEvent(&ptpClock->netPath, ptpClock->msgObuf, DELAY_REQ_LENGTH, &internalTime))
+    /* a previous request whose timestamp never came back is dropped */
+    if (ptpClock->pendDelayReq.pbuf != NULL)
+    {
+        netTsDrop(ptpClock->pendDelayReq.pbuf);
+        ptpClock->pendDelayReq.pbuf = NULL;
+    }
+
+    /* the sequence number this request is packed with; the sample harvested
+     * later is only valid for a Delay_Resp carrying the same number */
+    ptpClock->pendDelayReq.sequenceId = ptpClock->sentDelayReqSequenceId;
+    ptpClock->delayReqTsValid = FALSE;
+
+    if (!netSendEvent(&ptpClock->netPath, ptpClock->msgObuf, DELAY_REQ_LENGTH,
+                      &ptpClock->pendDelayReq.pbuf))
     {
         ERROR("issueDelayReq: can't sent\n");
         toState(ptpClock, PTP_FAULTY);
@@ -1341,13 +1516,11 @@ static void issueDelayReq(PtpClock *ptpClock)
         DBGV("issueDelayReq\n");
         ptpClock->sentDelayReqSequenceId++;
 
-        /* Delay req TX timestamp is valid */
-
-        if (internalTime.seconds != 0)
-        {
-            addTime(&internalTime, &internalTime, &ptpClock->outboundLatency);
-            ptpClock->timestamp_delayReqSend = internalTime;
-        }
+        /* the departure time is only known once the hardware has written the
+         * timestamp back; clearing it keeps a Delay_Resp that arrives before
+         * then from using the previous sample */
+        ptpClock->timestamp_delayReqSend.seconds = 0;
+        ptpClock->timestamp_delayReqSend.nanoseconds = 0;
     }
 }
 
@@ -1361,7 +1534,20 @@ static void issuePDelayReq(PtpClock *ptpClock)
 
     msgPackPDelayReq(ptpClock, ptpClock->msgObuf, &originTimestamp);
 
-    if (!netSendPeerEvent(&ptpClock->netPath, ptpClock->msgObuf, PDELAY_REQ_LENGTH, &internalTime))
+    /* a previous request whose timestamp never came back is dropped */
+    if (ptpClock->pendPDelayReq.pbuf != NULL)
+    {
+        netTsDrop(ptpClock->pendPDelayReq.pbuf);
+        ptpClock->pendPDelayReq.pbuf = NULL;
+    }
+
+    /* the sequence number this request is packed with; the sample harvested
+     * later is only valid for a Pdelay_Resp carrying the same number */
+    ptpClock->pendPDelayReq.sequenceId = ptpClock->sentPDelayReqSequenceId;
+    ptpClock->pdelayT1Valid = FALSE;
+
+    if (!netSendPeerEvent(&ptpClock->netPath, ptpClock->msgObuf, PDELAY_REQ_LENGTH,
+                          &ptpClock->pendPDelayReq.pbuf))
     {
         ERROR("issuePDelayReq: can't sent\n");
         toState(ptpClock, PTP_FAULTY);
@@ -1371,13 +1557,11 @@ static void issuePDelayReq(PtpClock *ptpClock)
         DBGV("issuePDelayReq\n");
         ptpClock->sentPDelayReqSequenceId++;
 
-        /* Delay req TX timestamp is valid */
-
-        if (internalTime.seconds != 0)
-        {
-            addTime(&internalTime, &internalTime, &ptpClock->outboundLatency);
-            ptpClock->pdelay_t1 = internalTime;
-        }
+        /* the departure time is only known once the hardware has written the
+         * timestamp back; clearing it keeps a Pdelay_Resp that arrives before
+         * then from using the previous sample */
+        ptpClock->pdelay_t1.seconds = 0;
+        ptpClock->pdelay_t1.nanoseconds = 0;
     }
 }
 
@@ -1388,18 +1572,24 @@ static void issuePDelayResp(PtpClock *ptpClock, TimeInternal *time, const MsgHea
     fromInternalTime(time, &requestReceiptTimestamp);
     msgPackPDelayResp(ptpClock->msgObuf, pDelayReqHeader, &requestReceiptTimestamp);
 
-    if (!netSendPeerEvent(&ptpClock->netPath, ptpClock->msgObuf, PDELAY_RESP_LENGTH, time))
+    /* a previous response whose timestamp never came back is dropped */
+    if (ptpClock->pendPDelayResp.pbuf != NULL)
+    {
+        netTsDrop(ptpClock->pendPDelayResp.pbuf);
+        ptpClock->pendPDelayResp.pbuf = NULL;
+    }
+
+    if (!netSendPeerEvent(&ptpClock->netPath, ptpClock->msgObuf, PDELAY_RESP_LENGTH,
+                          &ptpClock->pendPDelayResp.pbuf))
     {
         ERROR("issuePDelayResp: can't sent\n");
         toState(ptpClock, PTP_FAULTY);
     }
     else
     {
-        if (time->seconds != 0)
-        {
-            /*Add latency*/
-            addTime(time, time, &ptpClock->outboundLatency);
-        }
+        /* the Follow_Up needs the real departure time and the request header,
+         * which msgTmpHeader will overwrite: keep both for the harvest */
+        ptpClock->pendPDelayResp.reqHeader = *pDelayReqHeader;
 
         DBGV("issuePDelayResp\n");
     }
@@ -1413,7 +1603,7 @@ static void issueDelayResp(PtpClock *ptpClock, const TimeInternal *time, const M
     fromInternalTime(time, &requestReceiptTimestamp);
     msgPackDelayResp(ptpClock, ptpClock->msgObuf, delayReqHeader, &requestReceiptTimestamp);
 
-    if (!netSendGeneral(&ptpClock->netPath, ptpClock->msgObuf, PDELAY_RESP_LENGTH))
+    if (!netSendGeneral(&ptpClock->netPath, ptpClock->msgObuf, DELAY_RESP_LENGTH))
     {
         ERROR("issueDelayResp: can't sent\n");
         toState(ptpClock, PTP_FAULTY);

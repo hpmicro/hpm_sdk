@@ -287,7 +287,7 @@ After completing the steps above, SDK projects can be generated and built. The f
 
  .. code-block:: shell
 
-    cmake -GNinja -DBOARD=hpm6750evkmini ..
+    cmake -GNinja -DBOARD=hpm6750evk2 ..
 
  .. note::
 
@@ -295,7 +295,7 @@ After completing the steps above, SDK projects can be generated and built. The f
 
     .. code-block:: shell
 
-       cmake -GNinja -DBOARD=hpm6750evkmini -DCMAKE_MAKE_PROGRAM=NINJA_PATH/ninja ..
+       cmake -GNinja -DBOARD=hpm6750evk2 -DCMAKE_MAKE_PROGRAM=NINJA_PATH/ninja ..
 
 5. **Build the Project**
 
@@ -348,11 +348,11 @@ Quick Guide to Run/Debug an Application (hello_world)
 
 6. **Start OpenOCD**
 
- - Use several configuration files in the order of probe type, core type, and board type. For example, the following command sets up an OpenOCD GDB server with an FT2232 probe for a single core on the HPM6750EVKMini:
+ - Use several configuration files in the order of probe type, core type, and board type. For example, the following command sets up an OpenOCD GDB server with a CMSIS-DAP probe for a single core on the HPM6750EVK2:
 
    .. code-block:: shell
 
-      openocd -f probes/ft2232.cfg -f soc/hpm6750-single-core.cfg -f boards/hpm6750evkmini.cfg
+      openocd -f probes/cmsis_dap.cfg -f soc/hpm6750-single-core.cfg -f boards/hpm6750evk2.cfg
 
  .. note::
 

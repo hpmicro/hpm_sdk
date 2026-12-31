@@ -28,6 +28,7 @@ void init_uart4_clock(void);
 void init_uart5_clock(void);
 void init_uart6_clock(void);
 void init_uart7_clock(void);
+void init_puart_clock(void);
 void init_i2c0_clock(void);
 void init_i2c1_clock(void);
 void init_i2c2_clock(void);

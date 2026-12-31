@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 HPMicro
+ * Copyright (c) 2024-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -13,7 +13,9 @@
 hpm_stat_t plb_lin_clock_detection_init(plb_lin_clock_t *cfg)
 {
     trgm_output_t trgm_output_cfg;
+#if !defined(TRGM_SOC_HAS_FILTER) || TRGM_SOC_HAS_FILTER
     trgm_filter_t trgm_filter_cfg = {0};
+#endif
     dma_handshake_config_t config;
     hpm_stat_t stat;
 
@@ -37,11 +39,13 @@ hpm_stat_t plb_lin_clock_detection_init(plb_lin_clock_t *cfg)
     plb_type_b_set_lut(cfg->device.plb, cfg->device.plb_type_b_chn, plb_type_b_slice_3, plb_slice_opt_add_one);
     plb_type_b_inject_by_sw(cfg->device.plb, cfg->device.plb_type_b_chn, 0);
 
+#if !defined(TRGM_SOC_HAS_FILTER) || TRGM_SOC_HAS_FILTER
     trgm_filter_cfg.sync = true;
     trgm_filter_cfg.invert = false;
     trgm_filter_cfg.mode = trgm_filter_mode_rapid_change;
     trgm_filter_cfg.filter_length = cfg->filter_length;
     trgm_filter_config(cfg->device.trgm, BOARD_PLB_TRGM_FILTER_GPIO_INPUT0 + (cfg->device.trgmux_pin - HPM_TRGM0_INPUT_SRC_TRGM0_P00), &trgm_filter_cfg);
+#endif
 
     trgm_output_cfg.invert = false;
     trgm_output_cfg.type   = trgm_output_pulse_at_input_both_edge;

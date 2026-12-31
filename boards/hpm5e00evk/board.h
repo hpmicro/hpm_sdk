@@ -18,8 +18,11 @@
 #if !defined(CONFIG_NDEBUG_CONSOLE) || !CONFIG_NDEBUG_CONSOLE
 #include "hpm_debug_console.h"
 #endif
-#if defined(CONFIG_ENET_PHY) && CONFIG_ENET_PHY
-#include "hpm_enet_phy_port.h"
+#if defined(CONFIG_HPM_ENET_PHY) && CONFIG_HPM_ENET_PHY
+#include "hpm_enet_phy.h"
+#endif
+#if defined(CONFIG_LWIP_ENET_PORT) && CONFIG_LWIP_ENET_PORT
+#include "hpm_ethernetif.h"
 #endif
 #if defined(CONFIG_EEPROM_DEVICE_I2C)
 #include "eeprom_device.h"
@@ -215,7 +218,7 @@
 /* Flash section */
 #define BOARD_APP_XPI_NOR_XPI_BASE     (HPM_XPI0)
 #define BOARD_APP_XPI_NOR_CFG_OPT_HDR  (0xfcf90002U)
-#define BOARD_APP_XPI_NOR_CFG_OPT_OPT0 (0x00000006U)
+#define BOARD_APP_XPI_NOR_CFG_OPT_OPT0 (0x00000005U)
 #define BOARD_APP_XPI_NOR_CFG_OPT_OPT1 (0x00001000U)
 
 /* ADC section */
@@ -288,6 +291,9 @@
 #endif
 
 /* enet section */
+#define BOARD_ENET_COUNT         (1U)
+#define BOARD_ENET_DEF_IDX       (0)
+
 #define BOARD_ENET_PPS           HPM_ENET0
 #define BOARD_ENET_PPS_IDX       enet_pps_0
 #define BOARD_ENET_PPS_PTP_CLOCK clock_ptp0
@@ -295,10 +301,9 @@
 #define BOARD_ENET_RGMII_RST_GPIO       HPM_GPIO0
 #define BOARD_ENET_RGMII_RST_GPIO_INDEX GPIO_DO_GPIOC
 #define BOARD_ENET_RGMII_RST_GPIO_PIN   (19U)
-#define BOARD_ENET_RGMII_RST_DELAY_MS   (30U)
+#define BOARD_ENET_RGMII_RST_HOLD_MS    (10U)
+#define BOARD_ENET_RGMII_RST_SETTLE_MS  (30U)
 
-#define BOARD_ENET_RGMII_PHY_ITF HPM_ENET_PHY_ITF_RGMII
-#define BOARD_ENET_RGMII        HPM_ENET0
 #define BOARD_ENET_RGMII_TX_DLY (0U)
 #define BOARD_ENET_RGMII_RX_DLY (0U)
 
@@ -308,13 +313,9 @@
 #define BOARD_ENET_RMII_RST_GPIO       HPM_GPIO0
 #define BOARD_ENET_RMII_RST_GPIO_INDEX GPIO_DO_GPIOB
 #define BOARD_ENET_RMII_RST_GPIO_PIN   (24U)
-#define BOARD_ENET_RMII_PHY_ITF        HPM_ENET_PHY_ITF_RMII
-#define BOARD_ENET_RMII                HPM_ENET0
-#define BOARD_ENET_RMII_INT_REF_CLK    enet_phy_rmii_refclk_dir_in
 #define BOARD_ENET_RMII_PTP_CLOCK      (clock_ptp0)
 #define BOARD_ENET_RMII_PPS0_PINOUT    (0)
 
-#define BOARD_ENET_MII_PHY_ITF        HPM_ENET_PHY_ITF_MII
 #define BOARD_ENET_MII_RST_GPIO       HPM_GPIO0
 #define BOARD_ENET_MII_RST_GPIO_INDEX GPIO_DO_GPIOB
 #define BOARD_ENET_MII_RST_GPIO_PIN   (24U)
@@ -514,6 +515,8 @@
 #define BOARD_ECAT_PHY2_RESET_GPIO_PORT_INDEX GPIO_DO_GPIOB
 #define BOARD_ECAT_PHY2_RESET_PIN_INDEX       (24)
 #define BOARD_ECAT_PHY_RESET_LEVEL            (0)
+#define BOARD_ECAT_PHY_RESET_HOLD_TIME_MS     (1U)
+#define BOARD_ECAT_PHY_RESET_WAIT_TIME_MS     (5U)
 
 #define BOARD_ECAT_IN1_GPIO            HPM_GPIO0
 #define BOARD_ECAT_IN1_GPIO_PORT_INDEX GPIO_DO_GPIOD
@@ -712,11 +715,16 @@ void board_init_acmp_pins(void);
 void board_init_usb(USB_Type *ptr);
 void board_init_enet_pps_pins(ENET_Type *ptr);
 uint8_t board_get_enet_dma_pbl(ENET_Type *ptr);
-hpm_stat_t board_reset_enet_phy(ENET_Type *ptr);
-#if defined(CONFIG_ENET_PHY) && CONFIG_ENET_PHY
-hpm_stat_t board_init_enet_phy(ENET_Type *ptr);
-void board_get_enet_phy_status(uint8_t idx, void *status);
+#if defined(CONFIG_HPM_ENET_PHY) && CONFIG_HPM_ENET_PHY
+hpm_stat_t board_enet_phy_get_bd_info(hpm_enet_phy_bd_info_t *bd_info);
+hpm_stat_t board_enet_phy_get_bd_info_by_idx(uint8_t idx, hpm_enet_phy_bd_info_t *bd_info);
 #endif
+#if defined(CONFIG_LWIP_ENET_PORT) && CONFIG_LWIP_ENET_PORT
+hpm_stat_t board_enet_get_bd_info(hpm_lwip_bd_info_t *bd_info);
+hpm_stat_t board_enet_get_bd_info_by_idx(uint8_t idx, hpm_lwip_bd_info_t *bd_info);
+#endif
+void board_enet_get_mac(uint8_t mac[6]);
+void board_enet_get_mac_by_idx(uint8_t idx, uint8_t mac[6]);
 hpm_stat_t board_init_enet_pins(ENET_Type *ptr);
 hpm_stat_t board_init_enet_rmii_reference_clock(ENET_Type *ptr, bool internal);
 hpm_stat_t board_init_enet_mii_clock(ENET_Type *ptr);
@@ -741,6 +749,13 @@ void board_ungate_mchtmr_at_lp_mode(void);
 uint8_t board_get_led_gpio_off_level(void);
 
 void board_init_ethercat(ESC_Type *ptr);
+
+void board_ecat_phy_keep_reset(void);
+void board_ecat_phy_reset_all(void);
+
+#if defined(CONFIG_HPM_ENET_PHY) && CONFIG_HPM_ENET_PHY
+hpm_stat_t board_ecat_phy_get_bd_info(uint8_t port, hpm_enet_phy_bd_info_t *bd_info);
+#endif
 
 void board_init_switch_led(void);
 void board_init_adc_qeiv2_pins(void);

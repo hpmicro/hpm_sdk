@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 HPMicro
+ * Copyright (c) 2021-2023,2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -25,6 +25,14 @@ int main(void)
 {
     board_init();
     dma_mgr_init();
+#if defined(SPI_SOC_SPI0_RX_DMA_REQUIRE_HDMA_CH0_WORKAROUND) && \
+    (SPI_SOC_SPI0_RX_DMA_REQUIRE_HDMA_CH0_WORKAROUND == 1)
+    if (dma_mgr_reserve_specified_resource(HPM_HDMA, 0) != status_success) {
+        printf("Failed to reserve HDMA channel 0 for SPI0 RX\n");
+        while (1) {
+        }
+    }
+#endif
     if (spi_sd_init() == status_success) {
         display_sdcard_info();
         test_write_read_last_block();

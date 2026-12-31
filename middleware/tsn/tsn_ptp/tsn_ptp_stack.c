@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2026 HPMicro
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ */
 /*!
  * Copyright (C) Fraunhofer-Institut for Photonic Microsystems (IPMS)
  * Maria-Reiche-Str. 2
@@ -157,6 +163,12 @@ void tsn_ptp_stack_init(tsn_ptp_instance_t *pStack, uint8_t *pMacAddr, uint8_t d
     pStack->siteSync.clkFrqOfsScaled = 0;
     pStack->siteSync.gmOffset = 0;
     pStack->siteSync.gmOffsetSum = 0;
+    pStack->siteSync.servoY = 0;
+    pStack->siteSync.servoN = 0;
+    pStack->siteSync.servoDriftPpb = 0;
+    pStack->siteSync.servoOutStreak = 0;
+    pStack->siteSync.servoLastSkip = 0;
+    pStack->siteSync.servoLastPath = PTP_SERVO_PATH_SKIP;
     pStack->siteSync.logSyncIval = PTP_INIT_INTVAL_SYNC;
 
     // LocalClock initialization
@@ -591,10 +603,16 @@ uint8_t tsn_ptp_domain(uintptr_t hdrAddr)
 uint64_t tsn_ptp_clock_offset(tsn_ptp_instance_t *pStack)
 {
     ptp_timestamp_t localtime;
+    ptp_timestamp_t offset;
     uint64_t localtime_ns;
 
-    if (!pStack->hookGetLocalTime)
+    if (pStack->hookGetLocalOffset) {
+        pStack->hookGetLocalOffset(pStack->cbParam, &offset);
+        return ptp_timestamp_to_ns(&offset);
+    }
+    if (!pStack->hookGetLocalTime) {
         return 0;
+    }
     pStack->hookGetLocalTime(pStack->cbParam, &localtime);
     localtime_ns = ptp_timestamp_to_ns(&localtime);
 
@@ -1024,7 +1042,7 @@ static void portsyncsyncrecv_rcvdMdSync(tsn_ptp_instance_t *pStack, port_sync_sy
 
     // reset timer
     if (pStack->hookSetTimer != 0) {
-        pStack->hookSetTimer(pStack->cbParam, PTP_TMR_EVENT_RXSYNC, 0, pStack->siteSync.logSyncIval, 3);
+        pStack->hookSetTimer(pStack->cbParam, PTP_TMR_EVENT_RXSYNC, 0, pStack->siteSync.logSyncIval, PTP_SYNC_RECEIPT_TIMEOUT);
     }
 
     if (pStack->hookStatusEvent != 0 && pStack->siteSync.hasSyncRcvd == 0) {
@@ -1122,7 +1140,7 @@ static void portannouncerecv(tsn_ptp_instance_t *pStack, tsn_ptp_port_t *pPort, 
 
         // reset timer
         if (pStack->hookSetTimer != 0) {
-            pStack->hookSetTimer(pStack->cbParam, PTP_TMR_EVENT_RXANNC, pPort->port.portIndex, anncLogInterval, 3);
+            pStack->hookSetTimer(pStack->cbParam, PTP_TMR_EVENT_RXANNC, pPort->port.portIndex, anncLogInterval, PTP_ANNC_RECEIPT_TIMEOUT);
         }
 
     } else {
@@ -1144,7 +1162,7 @@ static void portannouncerecv(tsn_ptp_instance_t *pStack, tsn_ptp_port_t *pPort, 
 
         // reset timer
         if (pStack->hookSetTimer != 0) {
-            pStack->hookSetTimer(pStack->cbParam, PTP_TMR_EVENT_RXANNC, pPort->port.portIndex, anncLogInterval, 3);
+            pStack->hookSetTimer(pStack->cbParam, PTP_TMR_EVENT_RXANNC, pPort->port.portIndex, anncLogInterval, PTP_ANNC_RECEIPT_TIMEOUT);
         }
     }
 }
@@ -1355,13 +1373,21 @@ void tsn_ptp_clock_set_offset(tsn_ptp_clock_t *domain_clk, uint64_t localtime, u
 uint64_t tsn_ptp_time_get(tsn_ptp_instance_t *pStack)
 {
     ptp_timestamp_t localtime;
-    uint64_t localtime_ns, local_ofs;
+    ptp_timestamp_t offset;
+    uint64_t localtime_ns;
+    uint64_t local_ofs;
 
-    if (!pStack->hookGetLocalTime)
+    if (!pStack->hookGetLocalTime) {
         return 0;
+    }
     pStack->hookGetLocalTime(pStack->cbParam, &localtime);
     localtime_ns = ptp_timestamp_to_ns(&localtime);
-    local_ofs = tsn_ptp_clock_get_offset(&pStack->localClock, localtime_ns);
+    if (pStack->hookGetLocalOffset) {
+        pStack->hookGetLocalOffset(pStack->cbParam, &offset);
+        local_ofs = ptp_timestamp_to_ns(&offset);
+    } else {
+        local_ofs = tsn_ptp_clock_get_offset(&pStack->localClock, localtime_ns);
+    }
     return localtime_ns + local_ofs;
 }
 
@@ -1450,6 +1476,55 @@ static int32_t _scale_lc_offset_change(int64_t diff, int32_t rateOfs)
     return (int32_t)diff;
 }
 
+static void _servo_reset(tsn_ptp_sync_t *ss)
+{
+    ss->servoY = 0;
+    ss->servoN = 0;
+    ss->servoOutStreak = 0;
+    ss->servoLastSkip = 0;
+    ss->servoDriftPpb = 0;
+}
+
+static int32_t _servo_filter(tsn_ptp_sync_t *ss, int32_t x)
+{
+    if (ss->servoN == 0) {
+        ss->servoY = x;
+        ss->servoN = 1;
+        return x;
+    }
+    ss->servoY = ss->servoY - (ss->servoY / 8) + (x / 8);
+    if (ss->servoN < INT32_MAX) {
+        ss->servoN++;
+    }
+    return ss->servoY;
+}
+
+static void _servo_path_add(tsn_ptp_sync_t *ss, uint8_t path)
+{
+    ss->servoLastPath = path;
+}
+
+static void _servo_emit_freq(tsn_ptp_instance_t *pStack, int64_t extra_ppb)
+{
+    int64_t ff_ppb;
+    int64_t total_ppb;
+    int32_t q32;
+
+    ff_ppb = ((int64_t)pStack->siteSync.gmRateOfs * 1000000000LL) >> 32;
+    total_ppb = ff_ppb + extra_ppb;
+    if (total_ppb > PTP_SERVO_ADJ_FREQ_MAX) {
+        total_ppb = PTP_SERVO_ADJ_FREQ_MAX;
+    }
+    if (total_ppb < -PTP_SERVO_ADJ_FREQ_MAX) {
+        total_ppb = -PTP_SERVO_ADJ_FREQ_MAX;
+    }
+    q32 = (int32_t)((total_ppb << 32) / 1000000000LL);
+    pStack->localClock.rateOfs = 0;
+    if (pStack->hookStatusEvent != 0 && pStack->enableInvoke) {
+        pStack->hookStatusEvent(pStack->cbParam, PTP_STS_EVENT_FREQ_CHANGE, (void *)&q32);
+    }
+}
+
 static void siteSyncPssReceive(tsn_ptp_instance_t *pStack, port_sync_sync_t *pPSS)
 {
     int64_t syncReceiptTime;
@@ -1458,87 +1533,171 @@ static void siteSyncPssReceive(tsn_ptp_instance_t *pStack, port_sync_sync_t *pPS
     int32_t lc_ofs_ch;
     int64_t gmTimeDiff;
     int64_t localTimeDiff;
+    int64_t residual;
+    int64_t adj_ppb;
+    int64_t diff;
     uint64_t lc_offset;
     uint64_t localtime_ns;
     uint64_t lc_offset_old;
     ptp_timestamp_t localtime;
+    ptp_timestamp_t ofs_hw;
+    int32_t filt;
+    int32_t old_ppb;
+    int32_t new_ppb;
+    int32_t step_ppb;
+    uint8_t hard_step;
+    uint8_t outlier;
+    uint8_t first_ff;
 
-    // created by this time aware system? -> do nothing
-    if (pPSS->localPortNum == 0)
+    if (pPSS->localPortNum == 0) {
         return;
+    }
 
-    // calc syncReceiptTime, syncReceiptLocalTime
     syncReceiptTime = pPSS->preciseOriginTimestamp.seconds * NS_PER_SEC + pPSS->preciseOriginTimestamp.nanoseconds;
     syncReceiptTime += (pPSS->followUpCorrectionField >> 16);
     syncReceiptLocalTime = pPSS->upstreamTxTimeNs;
 
-    // get local time from upper layer
-    if (!pStack->hookGetLocalTime)
+    if (!pStack->hookGetLocalTime) {
         return;
+    }
     pStack->hookGetLocalTime(pStack->cbParam, &localtime);
     localtime_ns = ptp_timestamp_to_ns(&localtime);
 
-    // set RTC offset to current offset
-    // calc RTC-OFFSET
     lc_ofs_ns = syncReceiptTime - syncReceiptLocalTime;
-    // take account of gmRateRatio
     lc_ofs_ch = _scale_lc_offset_change(localtime_ns - syncReceiptLocalTime, pStack->siteSync.gmRateOfs);
     lc_ofs_ns -= lc_ofs_ch;
-
-    // calc parts: sec, ns
     lc_offset = (uint64_t)lc_ofs_ns;
 
-    // get old RTC offset, calc gmDifference
-    lc_offset_old = tsn_ptp_clock_get_offset(&pStack->localClock, localtime_ns);
-    pStack->siteSync.gmOffset = lc_offset - lc_offset_old;
-    pStack->siteSync.gmOffsetSum += pStack->siteSync.gmOffset;
-
-    // set new RTC-OFFSET
-    tsn_ptp_clock_set_offset(&pStack->localClock, localtime_ns, lc_offset);
-
-    if (pStack->hookStatusEvent != 0 && pStack->enableInvoke) {
-        pStack->hookStatusEvent(pStack->cbParam, PTP_STS_EVENT_PHASE_CHANGE, (void *)&lc_offset);
+    if (pStack->hookGetLocalOffset) {
+        pStack->hookGetLocalOffset(pStack->cbParam, &ofs_hw);
+        lc_offset_old = ptp_timestamp_to_ns(&ofs_hw);
+    } else {
+        lc_offset_old = tsn_ptp_clock_get_offset(&pStack->localClock, localtime_ns);
     }
 
-    // calc: gmRateRatio --> ofs change
-    gmTimeDiff = syncReceiptTime - pStack->siteSync.savedSyncReceiptTime;
-    // skip negative and very large jumps
-    if ((gmTimeDiff < 0) || (gmTimeDiff > (32 * PTP_SYNC_ADJ_FREQ_IVAL))) {
-        pStack->siteSync.hasSavedSync = 0;
-        pStack->siteSync.gmOffsetSum = 0;
+    residual = (int64_t)lc_offset - (int64_t)lc_offset_old;
+    if (residual > INT32_MAX) {
+        residual = INT32_MAX;
     }
-    if ((pStack->siteSync.hasSavedSync) && (gmTimeDiff > PTP_SYNC_ADJ_FREQ_IVAL)) {
-        // recalc gmRateRatio at around ADJ_FREQ_IVAL
-        localTimeDiff = syncReceiptLocalTime - pStack->siteSync.savedSyncReceiptLocalTime;
+    if (residual < INT32_MIN) {
+        residual = INT32_MIN;
+    }
 
-        // calc gmRateRatio
-        // site->clock_master.gmRateRatio = (double)(gmTimeDiff) / (double)localTimeDiff;
-        int64_t diff;
-        diff = gmTimeDiff - localTimeDiff;
-        diff <<= 32;
-        diff /= localTimeDiff;
-        pStack->siteSync.gmRateOfs = (int32_t)diff;
+    hard_step = 0;
+    if ((residual > PTP_SERVO_MAX_ADJ_NS) || (residual < -PTP_SERVO_MAX_ADJ_NS)) {
+        hard_step = 1;
+    }
 
-        // calc rtc_ofs_ch
-        // sanity check
-        if ((pStack->siteSync.gmRateOfs > -PTP_SYNC_RATE_OFS_TH) && (pStack->siteSync.gmRateOfs < PTP_SYNC_RATE_OFS_TH)) {
-            // rtc_adjfine(site->rtc, localpriv->clock_master.gmRateOfs);
-            pStack->localClock.rateOfs = pStack->siteSync.gmRateOfs;
-
-            if (pStack->hookStatusEvent != 0 && pStack->enableInvoke) {
-                pStack->hookStatusEvent(pStack->cbParam, PTP_STS_EVENT_FREQ_CHANGE, (void *)&pStack->localClock.rateOfs);
+    outlier = 0;
+    if ((hard_step == 0) && (pStack->siteSync.gmRateOfs != 0) && (pStack->siteSync.servoN > PTP_SERVO_STARTUP_N)) {
+        if ((residual > ((int64_t)pStack->siteSync.servoY + PTP_SERVO_OUTLIER_NS)) ||
+            (residual < ((int64_t)pStack->siteSync.servoY - PTP_SERVO_OUTLIER_NS))) {
+            outlier = 1;
+            if (pStack->siteSync.servoOutStreak < 255) {
+                pStack->siteSync.servoOutStreak++;
             }
+            if (pStack->siteSync.servoOutStreak >= PTP_SERVO_OUT_STREAK) {
+                if ((residual <= PTP_SERVO_WIN_BIG_NS) && (residual >= -PTP_SERVO_WIN_BIG_NS)) {
+                    outlier = 0;
+                    pStack->siteSync.servoY = (int32_t)residual;
+                    pStack->siteSync.servoOutStreak = 0;
+                }
+            }
+        } else {
+            pStack->siteSync.servoOutStreak = 0;
         }
+    }
 
-        // trigger saving of current timestamp
+    first_ff = 0;
+    if ((hard_step == 0) && (outlier == 0)) {
+        gmTimeDiff = syncReceiptTime - pStack->siteSync.savedSyncReceiptTime;
+        if ((gmTimeDiff < 0) || (gmTimeDiff > (32 * PTP_SYNC_ADJ_FREQ_IVAL))) {
+            pStack->siteSync.hasSavedSync = 0;
+        }
+        if ((pStack->siteSync.hasSavedSync) && (gmTimeDiff > PTP_SYNC_ADJ_FREQ_IVAL)) {
+            localTimeDiff = syncReceiptLocalTime - pStack->siteSync.savedSyncReceiptLocalTime;
+            if (localTimeDiff != 0) {
+                diff = gmTimeDiff - localTimeDiff;
+                diff <<= 32;
+                diff /= localTimeDiff;
+                new_ppb = (int32_t)((diff * 1000000000LL) >> 32);
+                old_ppb = (int32_t)(((int64_t)pStack->siteSync.gmRateOfs * 1000000000LL) >> 32);
+                if ((pStack->siteSync.servoN > PTP_SERVO_STARTUP_N) && (old_ppb != 0)) {
+                    step_ppb = new_ppb - old_ppb;
+                    if (step_ppb > PTP_SERVO_FF_STEP_PPB) {
+                        new_ppb = old_ppb + PTP_SERVO_FF_STEP_PPB;
+                    }
+                    if (step_ppb < -PTP_SERVO_FF_STEP_PPB) {
+                        new_ppb = old_ppb - PTP_SERVO_FF_STEP_PPB;
+                    }
+                }
+                if ((old_ppb == 0) && (new_ppb != 0)) {
+                    first_ff = 1;
+                }
+                pStack->siteSync.gmRateOfs = (int32_t)(((int64_t)new_ppb << 32) / 1000000000LL);
+            }
+            pStack->siteSync.hasSavedSync = 0;
+        }
+        if (!(pStack->siteSync.hasSavedSync)) {
+            pStack->siteSync.savedSyncReceiptTime = syncReceiptTime;
+            pStack->siteSync.savedSyncReceiptLocalTime = syncReceiptLocalTime;
+            pStack->siteSync.hasSavedSync = 1;
+        }
+    }
+
+    if (hard_step) {
+        pStack->siteSync.gmOffset = (int32_t)residual;
+        pStack->siteSync.servoLastSkip = 0;
         pStack->siteSync.hasSavedSync = 0;
+        _servo_path_add(&pStack->siteSync, PTP_SERVO_PATH_PHASE);
+        tsn_ptp_clock_set_offset(&pStack->localClock, localtime_ns, lc_offset);
+        _servo_reset(&pStack->siteSync);
         pStack->siteSync.gmOffsetSum = 0;
+        if (pStack->hookStatusEvent != 0 && pStack->enableInvoke) {
+            pStack->hookStatusEvent(pStack->cbParam, PTP_STS_EVENT_PHASE_CHANGE, (void *)&lc_offset);
+        }
+        return;
+    }
+    if (outlier) {
+        pStack->siteSync.servoLastSkip = 1;
+        _servo_path_add(&pStack->siteSync, PTP_SERVO_PATH_SKIP);
+        return;
+    }
+    pStack->siteSync.gmOffset = (int32_t)residual;
+    pStack->siteSync.servoLastSkip = 0;
+    if (first_ff) {
+        _servo_path_add(&pStack->siteSync, PTP_SERVO_PATH_PHASE);
+        _servo_emit_freq(pStack, 0);
+        tsn_ptp_clock_set_offset(&pStack->localClock, localtime_ns, lc_offset);
+        _servo_reset(&pStack->siteSync);
+        pStack->siteSync.gmOffsetSum = 0;
+        if (pStack->hookStatusEvent != 0 && pStack->enableInvoke) {
+            pStack->hookStatusEvent(pStack->cbParam, PTP_STS_EVENT_PHASE_CHANGE, (void *)&lc_offset);
+        }
+        return;
+    }
+    if ((residual > PTP_SERVO_PHASE_NS) || (residual < -PTP_SERVO_PHASE_NS)) {
+        pStack->siteSync.servoDriftPpb = 0;
+        pStack->siteSync.servoY = 0;
+        _servo_path_add(&pStack->siteSync, PTP_SERVO_PATH_PHASE);
+        tsn_ptp_clock_set_offset(&pStack->localClock, localtime_ns, lc_offset);
+        if (pStack->hookStatusEvent != 0 && pStack->enableInvoke) {
+            pStack->hookStatusEvent(pStack->cbParam, PTP_STS_EVENT_PHASE_CHANGE, (void *)&lc_offset);
+        }
+        _servo_emit_freq(pStack, 0);
+        return;
     }
 
-    // save current receipt timestamps
-    if (!(pStack->siteSync.hasSavedSync)) {
-        pStack->siteSync.savedSyncReceiptTime = syncReceiptTime;
-        pStack->siteSync.savedSyncReceiptLocalTime = syncReceiptLocalTime;
-        pStack->siteSync.hasSavedSync = 1;
+    _servo_path_add(&pStack->siteSync, PTP_SERVO_PATH_CH);
+    filt = _servo_filter(&pStack->siteSync, (int32_t)residual);
+    pStack->siteSync.servoDriftPpb += (int64_t)filt / PTP_SERVO_AI;
+    if (pStack->siteSync.servoDriftPpb > PTP_SERVO_ADJ_FREQ_MAX) {
+        pStack->siteSync.servoDriftPpb = PTP_SERVO_ADJ_FREQ_MAX;
     }
+    if (pStack->siteSync.servoDriftPpb < -PTP_SERVO_ADJ_FREQ_MAX) {
+        pStack->siteSync.servoDriftPpb = -PTP_SERVO_ADJ_FREQ_MAX;
+    }
+    adj_ppb = (int64_t)filt / PTP_SERVO_AP + pStack->siteSync.servoDriftPpb;
+    pStack->siteSync.gmOffsetSum = (int32_t)pStack->siteSync.servoDriftPpb;
+    _servo_emit_freq(pStack, adj_ppb);
 }

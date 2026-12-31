@@ -18,7 +18,7 @@ SPI模拟I2S
 注意
 ------
 
-- 由于该示例所用的SPI需要大长度传输，目前仅支持hpm5300系列。
+- 该示例需要SPI支持大长度传输（``ip_feature_spi_new_trans_count``），并具备对应的板级GPTMR、SPI和编解码器配置。接线请参考所选评估板的引脚描述。
 
 需要使用到的组件
 ------------------------
@@ -50,7 +50,7 @@ SPI模拟I2S
 
 - LRCK(GPTMR) <--> (FSA)LRC(WM8978)
 
-- BLCK(GPTMR) <--> SCLK(SPI) <--> SCK(WM8978)
+- BCLK(GPTMR) <--> SCLK(SPI) <--> SCK(WM8978)
 
 - MISO(SPI)   <--> (DAT)DACDATA(WM8978)
 
@@ -104,7 +104,7 @@ SPI模拟I2S
 
 .. code-block:: console
 
-   record_stop finish....
+   record stop finish....
 
 
 - 终端输入'2'字符，停止播放

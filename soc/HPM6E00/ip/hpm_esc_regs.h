@@ -10,196 +10,196 @@
 #define HPM_ESC_H
 
 typedef struct {
-    __R  uint8_t  TYPE;                        /* 0x0: Type of EtherCAT controller */
-    __R  uint8_t  REVISION;                    /* 0x1: Revision of EtherCAT controller */
-    __R  uint16_t BUILD;                       /* 0x2: Build of EtherCAT controller */
-    __R  uint8_t  FMMU_NUM;                    /* 0x4: FMMU supported */
-    __R  uint8_t  SYNCM_NUM;                   /* 0x5: SyncManagers supported */
-    __R  uint8_t  RAM_SIZE;                    /* 0x6: RAM Size */
-    __R  uint8_t  PORT_DESC;                   /* 0x7: Port Descriptor */
-    __R  uint16_t FEATURE;                     /* 0x8: ESC Feature supported */
-    __R  uint8_t  RESERVED0[6];                /* 0xA - 0xF: Reserved */
-    __R  uint16_t STATION_ADDR;                /* 0x10: Configured Station Address */
-    __RW uint16_t STATION_ALS;                 /* 0x12: Configured Station Alias */
-    __R  uint8_t  RESERVED1[12];               /* 0x14 - 0x1F: Reserved */
-    __R  uint8_t  REG_WEN;                     /* 0x20: Register Write Enable */
-    __R  uint8_t  REG_WP;                      /* 0x21: Register Write Protection */
-    __R  uint8_t  RESERVED2[14];               /* 0x22 - 0x2F: Reserved */
-    __R  uint8_t  ESC_WEN;                     /* 0x30: ESC Write Enable */
-    __R  uint8_t  ESC_WP;                      /* 0x31: ESC Write Protection */
-    __R  uint8_t  RESERVED3[14];               /* 0x32 - 0x3F: Reserved */
-    __R  uint8_t  ESC_RST_ECAT;                /* 0x40: ESC Reset ECAT */
-    __RW uint8_t  ESC_RST_PDI;                 /* 0x41: ESC Reset PDI */
-    __R  uint8_t  RESERVED4[190];              /* 0x42 - 0xFF: Reserved */
-    __R  uint32_t ESC_DL_CTRL;                 /* 0x100: ESC DL Control */
-    __R  uint8_t  RESERVED5[4];                /* 0x104 - 0x107: Reserved */
-    __R  uint16_t PHYSICAL_RW_OFFSET;          /* 0x108: Physical Read/Write Offset */
-    __R  uint8_t  RESERVED6[6];                /* 0x10A - 0x10F: Reserved */
-    __R  uint16_t ESC_DL_STAT;                 /* 0x110: ESC DL Status */
-    __R  uint8_t  RESERVED7[14];               /* 0x112 - 0x11F: Reserved */
-    __RW uint16_t AL_CTRL;                     /* 0x120: AL Control */
-    __R  uint8_t  RESERVED8[14];               /* 0x122 - 0x12F: Reserved */
-    __RW uint16_t AL_STAT;                     /* 0x130: AL Status */
-    __R  uint8_t  RESERVED9[2];                /* 0x132 - 0x133: Reserved */
-    __RW uint16_t AL_STAT_CODE;                /* 0x134: AL Status Code */
-    __R  uint8_t  RESERVED10[2];               /* 0x136 - 0x137: Reserved */
-    __RW uint8_t  RUN_LED_OVRD;                /* 0x138: RUN LED Override */
-    __RW uint8_t  ERR_LED_OVRD;                /* 0x139: ERR LED Override */
-    __R  uint8_t  RESERVED11[6];               /* 0x13A - 0x13F: Reserved */
-    __R  uint8_t  PDI_CTRL;                    /* 0x140: PDI Control */
-    __R  uint8_t  ESC_CFG;                     /* 0x141: ESC Configuration */
-    __R  uint8_t  RESERVED12[12];              /* 0x142 - 0x14D: Reserved */
-    __R  uint16_t PDI_INFO;                    /* 0x14E: PDI Information */
-    __R  uint8_t  PDI_CFG;                     /* 0x150: PDI Configuration */
-    __R  uint8_t  PDI_SL_CFG;                  /* 0x151: PDI Sync/Latch[1:0] Configuration */
-    __RW uint16_t PDI_EXT_CFG;                 /* 0x152: PDI Extended Configuration */
-    __R  uint8_t  RESERVED13[172];             /* 0x154 - 0x1FF: Reserved */
-    __R  uint16_t ECAT_EVT_MSK;                /* 0x200: ECAT Event Mask */
-    __R  uint8_t  RESERVED14[2];               /* 0x202 - 0x203: Reserved */
-    __RW uint32_t PDI_AL_EVT_MSK;              /* 0x204: PDI AL Event Mask */
-    __R  uint8_t  RESERVED15[8];               /* 0x208 - 0x20F: Reserved */
-    __R  uint16_t ECAT_EVT_REQ;                /* 0x210: ECAT Event Request */
-    __R  uint8_t  RESERVED16[14];              /* 0x212 - 0x21F: Reserved */
-    __R  uint32_t AL_EVT_REQ;                  /* 0x220: AL Event Request */
-    __R  uint8_t  RESERVED17[220];             /* 0x224 - 0x2FF: Reserved */
-    __R  uint16_t RX_ERR_CNT[4];               /* 0x300 - 0x306: RX Error Counter */
-    __R  uint8_t  FWD_RX_ERR_CNT[4];           /* 0x308 - 0x30B: Forwarded RX Error Counter */
-    __R  uint8_t  ECAT_PU_ERR_CNT;             /* 0x30C: ECAT Processing Unit Error Counter */
-    __R  uint8_t  PDI_ERR_CNT;                 /* 0x30D: PDI Error Counter */
-    __R  uint8_t  RESERVED18[2];               /* 0x30E - 0x30F: Reserved */
-    __R  uint8_t  LOST_LINK_CNT[4];            /* 0x310 - 0x313: Lost Link Counter */
-    __R  uint8_t  RESERVED19[236];             /* 0x314 - 0x3FF: Reserved */
-    __R  uint16_t WDG_DIV;                     /* 0x400: Watchdog Divider */
-    __R  uint8_t  RESERVED20[14];              /* 0x402 - 0x40F: Reserved */
-    __R  uint16_t WDG_TIME_PDI;                /* 0x410: Watchdog Time PDI */
-    __R  uint8_t  RESERVED21[14];              /* 0x412 - 0x41F: Reserved */
-    __R  uint16_t WDG_TIME_PDAT;               /* 0x420: Watchdog Time Process Data */
-    __R  uint8_t  RESERVED22[30];              /* 0x422 - 0x43F: Reserved */
-    __RW uint16_t WDG_STAT_PDAT;               /* 0x440: Watchdog Status Process Data */
-    __R  uint8_t  WDG_CNT_PDAT;                /* 0x442: Watchdog Counter Process Data */
-    __R  uint8_t  WDG_CNT_PDI;                 /* 0x443: Watchdog Counter PDI */
-    __R  uint8_t  RESERVED23[188];             /* 0x444 - 0x4FF: Reserved */
-    __R  uint8_t  EEPROM_CFG;                  /* 0x500: EEPROM Configuration */
-    __RW uint8_t  EEPROM_PDI_ACC_STAT;         /* 0x501: EEPROM PDI Access State */
-    __RW uint16_t EEPROM_CTRL_STAT;            /* 0x502: EEPROM Control/Status */
-    __RW uint32_t EEPROM_ADDR;                 /* 0x504: EEPROM Address */
-    __RW uint64_t EEPROM_DATA;                 /* 0x508: EEPROM Data */
-    __RW uint16_t MII_MNG_CS;                  /* 0x510: MII Management Control/Status */
-    __RW uint8_t  PHY_ADDR;                    /* 0x512: PHY Address */
-    __RW uint8_t  PHY_REG_ADDR;                /* 0x513: PHY Register Address */
-    __RW uint16_t PHY_DATA;                    /* 0x514: PHY Data */
-    __R  uint8_t  MIIM_ECAT_ACC_STAT;          /* 0x516: MII Management ECAT Access State */
-    __RW uint8_t  MIIM_PDI_ACC_STAT;           /* 0x517: MII Management PDI Access State */
-    __RW uint8_t  PHY_STAT[4];                 /* 0x518 - 0x51B: PHY Port */
-    __R  uint8_t  RESERVED24[228];             /* 0x51C - 0x5FF: Reserved */
+    HPM_REG_RO uint8_t  TYPE;                        /* 0x0: Type of EtherCAT controller */
+    HPM_REG_RO uint8_t  REVISION;                    /* 0x1: Revision of EtherCAT controller */
+    HPM_REG_RO uint16_t BUILD;                       /* 0x2: Build of EtherCAT controller */
+    HPM_REG_RO uint8_t  FMMU_NUM;                    /* 0x4: FMMU supported */
+    HPM_REG_RO uint8_t  SYNCM_NUM;                   /* 0x5: SyncManagers supported */
+    HPM_REG_RO uint8_t  RAM_SIZE;                    /* 0x6: RAM Size */
+    HPM_REG_RO uint8_t  PORT_DESC;                   /* 0x7: Port Descriptor */
+    HPM_REG_RO uint16_t FEATURE;                     /* 0x8: ESC Feature supported */
+    HPM_REG_RO uint8_t  RESERVED0[6];                /* 0xA - 0xF: Reserved */
+    HPM_REG_RO uint16_t STATION_ADDR;                /* 0x10: Configured Station Address */
+    HPM_REG_RW uint16_t STATION_ALS;                 /* 0x12: Configured Station Alias */
+    HPM_REG_RO uint8_t  RESERVED1[12];               /* 0x14 - 0x1F: Reserved */
+    HPM_REG_RO uint8_t  REG_WEN;                     /* 0x20: Register Write Enable */
+    HPM_REG_RO uint8_t  REG_WP;                      /* 0x21: Register Write Protection */
+    HPM_REG_RO uint8_t  RESERVED2[14];               /* 0x22 - 0x2F: Reserved */
+    HPM_REG_RO uint8_t  ESC_WEN;                     /* 0x30: ESC Write Enable */
+    HPM_REG_RO uint8_t  ESC_WP;                      /* 0x31: ESC Write Protection */
+    HPM_REG_RO uint8_t  RESERVED3[14];               /* 0x32 - 0x3F: Reserved */
+    HPM_REG_RO uint8_t  ESC_RST_ECAT;                /* 0x40: ESC Reset ECAT */
+    HPM_REG_RW uint8_t  ESC_RST_PDI;                 /* 0x41: ESC Reset PDI */
+    HPM_REG_RO uint8_t  RESERVED4[190];              /* 0x42 - 0xFF: Reserved */
+    HPM_REG_RO uint32_t ESC_DL_CTRL;                 /* 0x100: ESC DL Control */
+    HPM_REG_RO uint8_t  RESERVED5[4];                /* 0x104 - 0x107: Reserved */
+    HPM_REG_RO uint16_t PHYSICAL_RW_OFFSET;          /* 0x108: Physical Read/Write Offset */
+    HPM_REG_RO uint8_t  RESERVED6[6];                /* 0x10A - 0x10F: Reserved */
+    HPM_REG_RO uint16_t ESC_DL_STAT;                 /* 0x110: ESC DL Status */
+    HPM_REG_RO uint8_t  RESERVED7[14];               /* 0x112 - 0x11F: Reserved */
+    HPM_REG_RW uint16_t AL_CTRL;                     /* 0x120: AL Control */
+    HPM_REG_RO uint8_t  RESERVED8[14];               /* 0x122 - 0x12F: Reserved */
+    HPM_REG_RW uint16_t AL_STAT;                     /* 0x130: AL Status */
+    HPM_REG_RO uint8_t  RESERVED9[2];                /* 0x132 - 0x133: Reserved */
+    HPM_REG_RW uint16_t AL_STAT_CODE;                /* 0x134: AL Status Code */
+    HPM_REG_RO uint8_t  RESERVED10[2];               /* 0x136 - 0x137: Reserved */
+    HPM_REG_RW uint8_t  RUN_LED_OVRD;                /* 0x138: RUN LED Override */
+    HPM_REG_RW uint8_t  ERR_LED_OVRD;                /* 0x139: ERR LED Override */
+    HPM_REG_RO uint8_t  RESERVED11[6];               /* 0x13A - 0x13F: Reserved */
+    HPM_REG_RO uint8_t  PDI_CTRL;                    /* 0x140: PDI Control */
+    HPM_REG_RO uint8_t  ESC_CFG;                     /* 0x141: ESC Configuration */
+    HPM_REG_RO uint8_t  RESERVED12[12];              /* 0x142 - 0x14D: Reserved */
+    HPM_REG_RO uint16_t PDI_INFO;                    /* 0x14E: PDI Information */
+    HPM_REG_RO uint8_t  PDI_CFG;                     /* 0x150: PDI Configuration */
+    HPM_REG_RO uint8_t  PDI_SL_CFG;                  /* 0x151: PDI Sync/Latch[1:0] Configuration */
+    HPM_REG_RW uint16_t PDI_EXT_CFG;                 /* 0x152: PDI Extended Configuration */
+    HPM_REG_RO uint8_t  RESERVED13[172];             /* 0x154 - 0x1FF: Reserved */
+    HPM_REG_RO uint16_t ECAT_EVT_MSK;                /* 0x200: ECAT Event Mask */
+    HPM_REG_RO uint8_t  RESERVED14[2];               /* 0x202 - 0x203: Reserved */
+    HPM_REG_RW uint32_t PDI_AL_EVT_MSK;              /* 0x204: PDI AL Event Mask */
+    HPM_REG_RO uint8_t  RESERVED15[8];               /* 0x208 - 0x20F: Reserved */
+    HPM_REG_RO uint16_t ECAT_EVT_REQ;                /* 0x210: ECAT Event Request */
+    HPM_REG_RO uint8_t  RESERVED16[14];              /* 0x212 - 0x21F: Reserved */
+    HPM_REG_RO uint32_t AL_EVT_REQ;                  /* 0x220: AL Event Request */
+    HPM_REG_RO uint8_t  RESERVED17[220];             /* 0x224 - 0x2FF: Reserved */
+    HPM_REG_RO uint16_t RX_ERR_CNT[4];               /* 0x300 - 0x306: RX Error Counter */
+    HPM_REG_RO uint8_t  FWD_RX_ERR_CNT[4];           /* 0x308 - 0x30B: Forwarded RX Error Counter */
+    HPM_REG_RO uint8_t  ECAT_PU_ERR_CNT;             /* 0x30C: ECAT Processing Unit Error Counter */
+    HPM_REG_RO uint8_t  PDI_ERR_CNT;                 /* 0x30D: PDI Error Counter */
+    HPM_REG_RO uint8_t  RESERVED18[2];               /* 0x30E - 0x30F: Reserved */
+    HPM_REG_RO uint8_t  LOST_LINK_CNT[4];            /* 0x310 - 0x313: Lost Link Counter */
+    HPM_REG_RO uint8_t  RESERVED19[236];             /* 0x314 - 0x3FF: Reserved */
+    HPM_REG_RO uint16_t WDG_DIV;                     /* 0x400: Watchdog Divider */
+    HPM_REG_RO uint8_t  RESERVED20[14];              /* 0x402 - 0x40F: Reserved */
+    HPM_REG_RO uint16_t WDG_TIME_PDI;                /* 0x410: Watchdog Time PDI */
+    HPM_REG_RO uint8_t  RESERVED21[14];              /* 0x412 - 0x41F: Reserved */
+    HPM_REG_RO uint16_t WDG_TIME_PDAT;               /* 0x420: Watchdog Time Process Data */
+    HPM_REG_RO uint8_t  RESERVED22[30];              /* 0x422 - 0x43F: Reserved */
+    HPM_REG_RW uint16_t WDG_STAT_PDAT;               /* 0x440: Watchdog Status Process Data */
+    HPM_REG_RO uint8_t  WDG_CNT_PDAT;                /* 0x442: Watchdog Counter Process Data */
+    HPM_REG_RO uint8_t  WDG_CNT_PDI;                 /* 0x443: Watchdog Counter PDI */
+    HPM_REG_RO uint8_t  RESERVED23[188];             /* 0x444 - 0x4FF: Reserved */
+    HPM_REG_RO uint8_t  EEPROM_CFG;                  /* 0x500: EEPROM Configuration */
+    HPM_REG_RW uint8_t  EEPROM_PDI_ACC_STAT;         /* 0x501: EEPROM PDI Access State */
+    HPM_REG_RW uint16_t EEPROM_CTRL_STAT;            /* 0x502: EEPROM Control/Status */
+    HPM_REG_RW uint32_t EEPROM_ADDR;                 /* 0x504: EEPROM Address */
+    HPM_REG_RW uint64_t EEPROM_DATA;                 /* 0x508: EEPROM Data */
+    HPM_REG_RW uint16_t MII_MNG_CS;                  /* 0x510: MII Management Control/Status */
+    HPM_REG_RW uint8_t  PHY_ADDR;                    /* 0x512: PHY Address */
+    HPM_REG_RW uint8_t  PHY_REG_ADDR;                /* 0x513: PHY Register Address */
+    HPM_REG_RW uint16_t PHY_DATA;                    /* 0x514: PHY Data */
+    HPM_REG_RO uint8_t  MIIM_ECAT_ACC_STAT;          /* 0x516: MII Management ECAT Access State */
+    HPM_REG_RW uint8_t  MIIM_PDI_ACC_STAT;           /* 0x517: MII Management PDI Access State */
+    HPM_REG_RW uint8_t  PHY_STAT[4];                 /* 0x518 - 0x51B: PHY Port */
+    HPM_REG_RO uint8_t  RESERVED24[228];             /* 0x51C - 0x5FF: Reserved */
     struct {
-        __R  uint32_t LOGIC_START_ADDR;        /* 0x600: Logical Start Address */
-        __R  uint16_t LENGTH;                  /* 0x604: Length */
-        __R  uint8_t  LOGIC_START_BIT;         /* 0x606: Logical Start Bit */
-        __R  uint8_t  LOGIC_STOP_BIT;          /* 0x607: Logical Stop Bit */
-        __R  uint16_t PHYSICAL_START_ADDR;     /* 0x608: Physical Start Address */
-        __R  uint8_t  PHYSICAL_START_BIT;      /* 0x60A: Physical Start Bit */
-        __R  uint8_t  TYPE;                    /* 0x60B: Type */
-        __R  uint8_t  ACTIVATE;                /* 0x60C: Activate */
-        __R  uint8_t  RESERVED0[3];            /* 0x60D - 0x60F: Reserved */
+        HPM_REG_RO uint32_t LOGIC_START_ADDR;        /* 0x600: Logical Start Address */
+        HPM_REG_RO uint16_t LENGTH;                  /* 0x604: Length */
+        HPM_REG_RO uint8_t  LOGIC_START_BIT;         /* 0x606: Logical Start Bit */
+        HPM_REG_RO uint8_t  LOGIC_STOP_BIT;          /* 0x607: Logical Stop Bit */
+        HPM_REG_RO uint16_t PHYSICAL_START_ADDR;     /* 0x608: Physical Start Address */
+        HPM_REG_RO uint8_t  PHYSICAL_START_BIT;      /* 0x60A: Physical Start Bit */
+        HPM_REG_RO uint8_t  TYPE;                    /* 0x60B: Type */
+        HPM_REG_RO uint8_t  ACTIVATE;                /* 0x60C: Activate */
+        HPM_REG_RO uint8_t  RESERVED0[3];            /* 0x60D - 0x60F: Reserved */
     } FMMU[8];
-    __R  uint8_t  RESERVED25[384];             /* 0x680 - 0x7FF: Reserved */
+    HPM_REG_RO uint8_t  RESERVED25[384];             /* 0x680 - 0x7FF: Reserved */
     struct {
-        __R  uint16_t PHYSICAL_START_ADDR;     /* 0x800: Physical Start Address */
-        __R  uint16_t LENGTH;                  /* 0x802: Length */
-        __R  uint8_t  CONTROL;                 /* 0x804: Control */
-        __R  uint8_t  STATUS;                  /* 0x805: Status */
-        __RW uint8_t  ACTIVATE;                /* 0x806: Activate */
-        __RW uint8_t  PDI_CTRL;                /* 0x807: PDI Control */
+        HPM_REG_RO uint16_t PHYSICAL_START_ADDR;     /* 0x800: Physical Start Address */
+        HPM_REG_RO uint16_t LENGTH;                  /* 0x802: Length */
+        HPM_REG_RO uint8_t  CONTROL;                 /* 0x804: Control */
+        HPM_REG_RO uint8_t  STATUS;                  /* 0x805: Status */
+        HPM_REG_RW uint8_t  ACTIVATE;                /* 0x806: Activate */
+        HPM_REG_RW uint8_t  PDI_CTRL;                /* 0x807: PDI Control */
     } SYNCM[8];
-    __R  uint8_t  RESERVED26[192];             /* 0x840 - 0x8FF: Reserved */
-    __R  uint32_t RCV_TIME[4];                 /* 0x900 - 0x90C: Receive Time */
-    __RW uint64_t SYS_TIME;                    /* 0x910: System Time */
-    __R  uint64_t RCVT_ECAT_PU;                /* 0x918: Receive Time ECAT Processing Unit */
-    __RW uint64_t SYS_TIME_OFFSET;             /* 0x920: System Time Offset */
-    __RW uint32_t SYS_TIME_DELAY;              /* 0x928: System Time Delay */
-    __R  uint32_t SYS_TIME_DIFF;               /* 0x92C: System Time Difference */
-    __RW uint16_t SPD_CNT_START;               /* 0x930: Speed Counter Start */
-    __R  uint16_t SPD_CNT_DIFF;                /* 0x932: Speed Counter Diff */
-    __RW uint8_t  SYS_TIME_DIFF_FD;            /* 0x934: System Time Difference Filter Depth */
-    __RW uint8_t  SPD_CNT_FD;                  /* 0x935: Speed Counter Filter Depth */
-    __R  uint8_t  RCV_TIME_LM;                 /* 0x936: Receive Time Latch Mode */
-    __R  uint8_t  RESERVED27[73];              /* 0x937 - 0x97F: Reserved */
-    __R  uint8_t  CYC_UNIT_CTRL;               /* 0x980: Cyclic Unit Control */
-    __RW uint8_t  SYNCO_ACT;                   /* 0x981: SYNC Out Unit Activation */
-    __R  uint16_t PULSE_LEN;                   /* 0x982: Pulse Length of SyncSignals */
-    __R  uint8_t  ACT_STAT;                    /* 0x984: Activation Status */
-    __R  uint8_t  RESERVED28[9];               /* 0x985 - 0x98D: Reserved */
-    __RW uint8_t  SYNC0_STAT;                  /* 0x98E: SYNC0 Status */
-    __RW uint8_t  SYNC1_STAT;                  /* 0x98F: SYNC1 Status */
-    __RW uint64_t START_TIME_CO;               /* 0x990: Start Time Cyclic Operation */
-    __R  uint64_t NXT_SYNC1_PULSE;             /* 0x998: Next SYNC1 Pulse */
-    __RW uint32_t SYNC0_CYC_TIME;              /* 0x9A0: SYNC0 Cycle Time */
-    __RW uint32_t SYNC1_CYC_TIME;              /* 0x9A4: SYNC1 Cycle Time */
-    __RW uint8_t  LATCH0_CTRL;                 /* 0x9A8: Latch0 Control */
-    __RW uint8_t  LATCH1_CTRL;                 /* 0x9A9: Latch1 Control */
-    __R  uint8_t  RESERVED29[4];               /* 0x9AA - 0x9AD: Reserved */
-    __R  uint8_t  LATCH0_STAT;                 /* 0x9AE: Latch0 Status */
-    __R  uint8_t  LATCH1_STAT;                 /* 0x9AF: Latch1 Status */
-    __RW uint64_t LATCH0_TIME_PE;              /* 0x9B0: Latch0 Time Positive Edge */
-    __RW uint64_t LATCH0_TIME_NE;              /* 0x9B8: Latch0 Time Negative Edge */
-    __RW uint64_t LATCH1_TIME_PE;              /* 0x9C0: Latch1 Time Positive Edge */
-    __RW uint64_t LATCH1_TIME_NE;              /* 0x9C8: Latch1 Time Negative Edge */
-    __R  uint8_t  RESERVED30[32];              /* 0x9D0 - 0x9EF: Reserved */
-    __R  uint32_t ECAT_BUF_CET;                /* 0x9F0: EtherCAT Buffer Change Event Time */
-    __R  uint8_t  RESERVED31[4];               /* 0x9F4 - 0x9F7: Reserved */
-    __R  uint32_t PDI_BUF_SET;                 /* 0x9F8: PDI Buffer Start Event Time */
-    __R  uint32_t PDI_BUF_CET;                 /* 0x9FC: PDI Buffer Change Event Time */
-    __R  uint8_t  RESERVED32[1024];            /* 0xA00 - 0xDFF: Reserved */
-    __R  uint64_t PID;                         /* 0xE00: Product ID */
-    __R  uint64_t VID;                         /* 0xE08: Vendor ID */
-    __R  uint8_t  RESERVED33[240];             /* 0xE10 - 0xEFF: Reserved */
-    __R  uint32_t DIO_OUT_DATA;                /* 0xF00: Digital I/O Output Data */
-    __R  uint8_t  RESERVED34[12];              /* 0xF04 - 0xF0F: Reserved */
-    __RW uint64_t GPO;                         /* 0xF10: General Purpose Outputs */
-    __R  uint64_t GPI;                         /* 0xF18: General Purpose Inputs */
-    __R  uint8_t  RESERVED35[96];              /* 0xF20 - 0xF7F: Reserved */
-    __RW uint8_t  USER_RAM_BYTE0;              /* 0xF80: User Ram Byte 0 */
-    __RW uint8_t  USER_RAM_BYTE1;              /* 0xF81: User Ram Byte 1 */
-    __RW uint8_t  USER_RAM_BYTE2;              /* 0xF82: User Ram Byte 2 */
-    __RW uint8_t  USER_RAM_BYTE3;              /* 0xF83: User Ram Byte 3 */
-    __RW uint8_t  USER_RAM_BYTE4;              /* 0xF84: User Ram Byte 4 */
-    __RW uint8_t  USER_RAM_BYTE5;              /* 0xF85: User Ram Byte 5 */
-    __RW uint8_t  USER_RAM_BYTE6;              /* 0xF86: User Ram Byte 6 */
-    __RW uint8_t  USER_RAM_BYTE7;              /* 0xF87: User Ram Byte 7 */
-    __RW uint8_t  USER_RAM_BYTE8;              /* 0xF88: User Ram Byte 8 */
-    __RW uint8_t  USER_RAM_BYTE9;              /* 0xF89: User Ram Byte 9 */
-    __RW uint8_t  USER_RAM_BYTE10;             /* 0xF8A: User Ram Byte 10 */
-    __RW uint8_t  USER_RAM_BYTE11;             /* 0xF8B: User Ram Byte 11 */
-    __R  uint8_t  RESERVED36[2];               /* 0xF8C - 0xF8D: Reserved */
-    __RW uint8_t  USER_RAM_BYTE14;             /* 0xF8E: User Ram Byte 14 */
-    __RW uint8_t  USER_RAM_BYTE15;             /* 0xF8F: User Ram Byte 15 */
-    __R  uint8_t  RESERVED37[3];               /* 0xF90 - 0xF92: Reserved */
-    __RW uint8_t  USER_RAM_BYTE19;             /* 0xF93: User Ram Byte 19 */
-    __R  uint8_t  RESERVED38[108];             /* 0xF94 - 0xFFF: Reserved */
-    __RW uint32_t PDRAM;                       /* 0x1000: Process Data Ram */
-    __R  uint8_t  RESERVED39[61436];           /* 0x1004 - 0xFFFF: Reserved */
-    __RW uint32_t PDRAM_ALS;                   /* 0x10000: Process Data Ram Alias */
-    __R  uint8_t  RESERVED40[61436];           /* 0x10004 - 0x1EFFF: Reserved */
-    __RW uint32_t GPR_CFG0;                    /* 0x1F000: General Purpose Configure 0 */
-    __RW uint32_t GPR_CFG1;                    /* 0x1F004: General Purpose Configure 1 */
-    __RW uint32_t GPR_CFG2;                    /* 0x1F008: General Purpose Configure 2 */
-    __R  uint8_t  RESERVED41[4];               /* 0x1F00C - 0x1F00F: Reserved */
-    __RW uint32_t PHY_CFG0;                    /* 0x1F010: PHY Configure 0 */
-    __RW uint32_t PHY_CFG1;                    /* 0x1F014: PHY Configure 1 */
-    __R  uint8_t  RESERVED42[8];               /* 0x1F018 - 0x1F01F: Reserved */
-    __RW uint32_t GPIO_CTRL;                   /* 0x1F020: GPIO Output Enable */
-    __R  uint8_t  RESERVED43[12];              /* 0x1F024 - 0x1F02F: Reserved */
-    __RW uint32_t GPI_OVERRIDE0;               /* 0x1F030: GPI low word Override value */
-    __RW uint32_t GPI_OVERRIDE1;               /* 0x1F034: GPI high word Override value */
-    __R  uint32_t GPO_REG0;                    /* 0x1F038: GPO low word read value */
-    __R  uint32_t GPO_REG1;                    /* 0x1F03C: GPO high word read value */
-    __R  uint32_t GPI_REG0;                    /* 0x1F040: GPI low word read value */
-    __R  uint32_t GPI_REG1;                    /* 0x1F044: GPI high word read value */
-    __R  uint8_t  RESERVED44[24];              /* 0x1F048 - 0x1F05F: Reserved */
-    __R  uint32_t GPR_STATUS;                  /* 0x1F060: global status register */
-    __R  uint8_t  RESERVED45[28];              /* 0x1F064 - 0x1F07F: Reserved */
-    __RW uint32_t IO_CFG[9];                   /* 0x1F080 - 0x1F0A0: CTR IO Configure */
+    HPM_REG_RO uint8_t  RESERVED26[192];             /* 0x840 - 0x8FF: Reserved */
+    HPM_REG_RO uint32_t RCV_TIME[4];                 /* 0x900 - 0x90C: Receive Time */
+    HPM_REG_RW uint64_t SYS_TIME;                    /* 0x910: System Time */
+    HPM_REG_RO uint64_t RCVT_ECAT_PU;                /* 0x918: Receive Time ECAT Processing Unit */
+    HPM_REG_RW uint64_t SYS_TIME_OFFSET;             /* 0x920: System Time Offset */
+    HPM_REG_RW uint32_t SYS_TIME_DELAY;              /* 0x928: System Time Delay */
+    HPM_REG_RO uint32_t SYS_TIME_DIFF;               /* 0x92C: System Time Difference */
+    HPM_REG_RW uint16_t SPD_CNT_START;               /* 0x930: Speed Counter Start */
+    HPM_REG_RO uint16_t SPD_CNT_DIFF;                /* 0x932: Speed Counter Diff */
+    HPM_REG_RW uint8_t  SYS_TIME_DIFF_FD;            /* 0x934: System Time Difference Filter Depth */
+    HPM_REG_RW uint8_t  SPD_CNT_FD;                  /* 0x935: Speed Counter Filter Depth */
+    HPM_REG_RO uint8_t  RCV_TIME_LM;                 /* 0x936: Receive Time Latch Mode */
+    HPM_REG_RO uint8_t  RESERVED27[73];              /* 0x937 - 0x97F: Reserved */
+    HPM_REG_RO uint8_t  CYC_UNIT_CTRL;               /* 0x980: Cyclic Unit Control */
+    HPM_REG_RW uint8_t  SYNCO_ACT;                   /* 0x981: SYNC Out Unit Activation */
+    HPM_REG_RO uint16_t PULSE_LEN;                   /* 0x982: Pulse Length of SyncSignals */
+    HPM_REG_RO uint8_t  ACT_STAT;                    /* 0x984: Activation Status */
+    HPM_REG_RO uint8_t  RESERVED28[9];               /* 0x985 - 0x98D: Reserved */
+    HPM_REG_RW uint8_t  SYNC0_STAT;                  /* 0x98E: SYNC0 Status */
+    HPM_REG_RW uint8_t  SYNC1_STAT;                  /* 0x98F: SYNC1 Status */
+    HPM_REG_RW uint64_t START_TIME_CO;               /* 0x990: Start Time Cyclic Operation */
+    HPM_REG_RO uint64_t NXT_SYNC1_PULSE;             /* 0x998: Next SYNC1 Pulse */
+    HPM_REG_RW uint32_t SYNC0_CYC_TIME;              /* 0x9A0: SYNC0 Cycle Time */
+    HPM_REG_RW uint32_t SYNC1_CYC_TIME;              /* 0x9A4: SYNC1 Cycle Time */
+    HPM_REG_RW uint8_t  LATCH0_CTRL;                 /* 0x9A8: Latch0 Control */
+    HPM_REG_RW uint8_t  LATCH1_CTRL;                 /* 0x9A9: Latch1 Control */
+    HPM_REG_RO uint8_t  RESERVED29[4];               /* 0x9AA - 0x9AD: Reserved */
+    HPM_REG_RO uint8_t  LATCH0_STAT;                 /* 0x9AE: Latch0 Status */
+    HPM_REG_RO uint8_t  LATCH1_STAT;                 /* 0x9AF: Latch1 Status */
+    HPM_REG_RW uint64_t LATCH0_TIME_PE;              /* 0x9B0: Latch0 Time Positive Edge */
+    HPM_REG_RW uint64_t LATCH0_TIME_NE;              /* 0x9B8: Latch0 Time Negative Edge */
+    HPM_REG_RW uint64_t LATCH1_TIME_PE;              /* 0x9C0: Latch1 Time Positive Edge */
+    HPM_REG_RW uint64_t LATCH1_TIME_NE;              /* 0x9C8: Latch1 Time Negative Edge */
+    HPM_REG_RO uint8_t  RESERVED30[32];              /* 0x9D0 - 0x9EF: Reserved */
+    HPM_REG_RO uint32_t ECAT_BUF_CET;                /* 0x9F0: EtherCAT Buffer Change Event Time */
+    HPM_REG_RO uint8_t  RESERVED31[4];               /* 0x9F4 - 0x9F7: Reserved */
+    HPM_REG_RO uint32_t PDI_BUF_SET;                 /* 0x9F8: PDI Buffer Start Event Time */
+    HPM_REG_RO uint32_t PDI_BUF_CET;                 /* 0x9FC: PDI Buffer Change Event Time */
+    HPM_REG_RO uint8_t  RESERVED32[1024];            /* 0xA00 - 0xDFF: Reserved */
+    HPM_REG_RO uint64_t PID;                         /* 0xE00: Product ID */
+    HPM_REG_RO uint64_t VID;                         /* 0xE08: Vendor ID */
+    HPM_REG_RO uint8_t  RESERVED33[240];             /* 0xE10 - 0xEFF: Reserved */
+    HPM_REG_RO uint32_t DIO_OUT_DATA;                /* 0xF00: Digital I/O Output Data */
+    HPM_REG_RO uint8_t  RESERVED34[12];              /* 0xF04 - 0xF0F: Reserved */
+    HPM_REG_RW uint64_t GPO;                         /* 0xF10: General Purpose Outputs */
+    HPM_REG_RO uint64_t GPI;                         /* 0xF18: General Purpose Inputs */
+    HPM_REG_RO uint8_t  RESERVED35[96];              /* 0xF20 - 0xF7F: Reserved */
+    HPM_REG_RW uint8_t  USER_RAM_BYTE0;              /* 0xF80: User Ram Byte 0 */
+    HPM_REG_RW uint8_t  USER_RAM_BYTE1;              /* 0xF81: User Ram Byte 1 */
+    HPM_REG_RW uint8_t  USER_RAM_BYTE2;              /* 0xF82: User Ram Byte 2 */
+    HPM_REG_RW uint8_t  USER_RAM_BYTE3;              /* 0xF83: User Ram Byte 3 */
+    HPM_REG_RW uint8_t  USER_RAM_BYTE4;              /* 0xF84: User Ram Byte 4 */
+    HPM_REG_RW uint8_t  USER_RAM_BYTE5;              /* 0xF85: User Ram Byte 5 */
+    HPM_REG_RW uint8_t  USER_RAM_BYTE6;              /* 0xF86: User Ram Byte 6 */
+    HPM_REG_RW uint8_t  USER_RAM_BYTE7;              /* 0xF87: User Ram Byte 7 */
+    HPM_REG_RW uint8_t  USER_RAM_BYTE8;              /* 0xF88: User Ram Byte 8 */
+    HPM_REG_RW uint8_t  USER_RAM_BYTE9;              /* 0xF89: User Ram Byte 9 */
+    HPM_REG_RW uint8_t  USER_RAM_BYTE10;             /* 0xF8A: User Ram Byte 10 */
+    HPM_REG_RW uint8_t  USER_RAM_BYTE11;             /* 0xF8B: User Ram Byte 11 */
+    HPM_REG_RO uint8_t  RESERVED36[2];               /* 0xF8C - 0xF8D: Reserved */
+    HPM_REG_RW uint8_t  USER_RAM_BYTE14;             /* 0xF8E: User Ram Byte 14 */
+    HPM_REG_RW uint8_t  USER_RAM_BYTE15;             /* 0xF8F: User Ram Byte 15 */
+    HPM_REG_RO uint8_t  RESERVED37[3];               /* 0xF90 - 0xF92: Reserved */
+    HPM_REG_RW uint8_t  USER_RAM_BYTE19;             /* 0xF93: User Ram Byte 19 */
+    HPM_REG_RO uint8_t  RESERVED38[108];             /* 0xF94 - 0xFFF: Reserved */
+    HPM_REG_RW uint32_t PDRAM;                       /* 0x1000: Process Data Ram */
+    HPM_REG_RO uint8_t  RESERVED39[61436];           /* 0x1004 - 0xFFFF: Reserved */
+    HPM_REG_RW uint32_t PDRAM_ALS;                   /* 0x10000: Process Data Ram Alias */
+    HPM_REG_RO uint8_t  RESERVED40[61436];           /* 0x10004 - 0x1EFFF: Reserved */
+    HPM_REG_RW uint32_t GPR_CFG0;                    /* 0x1F000: General Purpose Configure 0 */
+    HPM_REG_RW uint32_t GPR_CFG1;                    /* 0x1F004: General Purpose Configure 1 */
+    HPM_REG_RW uint32_t GPR_CFG2;                    /* 0x1F008: General Purpose Configure 2 */
+    HPM_REG_RO uint8_t  RESERVED41[4];               /* 0x1F00C - 0x1F00F: Reserved */
+    HPM_REG_RW uint32_t PHY_CFG0;                    /* 0x1F010: PHY Configure 0 */
+    HPM_REG_RW uint32_t PHY_CFG1;                    /* 0x1F014: PHY Configure 1 */
+    HPM_REG_RO uint8_t  RESERVED42[8];               /* 0x1F018 - 0x1F01F: Reserved */
+    HPM_REG_RW uint32_t GPIO_CTRL;                   /* 0x1F020: GPIO Output Enable */
+    HPM_REG_RO uint8_t  RESERVED43[12];              /* 0x1F024 - 0x1F02F: Reserved */
+    HPM_REG_RW uint32_t GPI_OVERRIDE0;               /* 0x1F030: GPI low word Override value */
+    HPM_REG_RW uint32_t GPI_OVERRIDE1;               /* 0x1F034: GPI high word Override value */
+    HPM_REG_RO uint32_t GPO_REG0;                    /* 0x1F038: GPO low word read value */
+    HPM_REG_RO uint32_t GPO_REG1;                    /* 0x1F03C: GPO high word read value */
+    HPM_REG_RO uint32_t GPI_REG0;                    /* 0x1F040: GPI low word read value */
+    HPM_REG_RO uint32_t GPI_REG1;                    /* 0x1F044: GPI high word read value */
+    HPM_REG_RO uint8_t  RESERVED44[24];              /* 0x1F048 - 0x1F05F: Reserved */
+    HPM_REG_RO uint32_t GPR_STATUS;                  /* 0x1F060: global status register */
+    HPM_REG_RO uint8_t  RESERVED45[28];              /* 0x1F064 - 0x1F07F: Reserved */
+    HPM_REG_RW uint32_t IO_CFG[9];                   /* 0x1F080 - 0x1F0A0: CTR IO Configure */
 } ESC_Type;
 
 
@@ -4093,6 +4093,15 @@ typedef struct {
 #define ESC_PHY_CFG0_PORT2_RMII_EN_GET(x) (((uint32_t)(x) & ESC_PHY_CFG0_PORT2_RMII_EN_MASK) >> ESC_PHY_CFG0_PORT2_RMII_EN_SHIFT)
 
 /*
+ * PORT2_TX_SHIFT (RW)
+ *
+ */
+#define ESC_PHY_CFG0_PORT2_TX_SHIFT_MASK (0x30000UL)
+#define ESC_PHY_CFG0_PORT2_TX_SHIFT_SHIFT (16U)
+#define ESC_PHY_CFG0_PORT2_TX_SHIFT_SET(x) (((uint32_t)(x) << ESC_PHY_CFG0_PORT2_TX_SHIFT_SHIFT) & ESC_PHY_CFG0_PORT2_TX_SHIFT_MASK)
+#define ESC_PHY_CFG0_PORT2_TX_SHIFT_GET(x) (((uint32_t)(x) & ESC_PHY_CFG0_PORT2_TX_SHIFT_MASK) >> ESC_PHY_CFG0_PORT2_TX_SHIFT_SHIFT)
+
+/*
  * PORT1_RMII_EN (RW)
  *
  */
@@ -4100,6 +4109,15 @@ typedef struct {
 #define ESC_PHY_CFG0_PORT1_RMII_EN_SHIFT (15U)
 #define ESC_PHY_CFG0_PORT1_RMII_EN_SET(x) (((uint32_t)(x) << ESC_PHY_CFG0_PORT1_RMII_EN_SHIFT) & ESC_PHY_CFG0_PORT1_RMII_EN_MASK)
 #define ESC_PHY_CFG0_PORT1_RMII_EN_GET(x) (((uint32_t)(x) & ESC_PHY_CFG0_PORT1_RMII_EN_MASK) >> ESC_PHY_CFG0_PORT1_RMII_EN_SHIFT)
+
+/*
+ * PORT1_TX_SHIFT (RW)
+ *
+ */
+#define ESC_PHY_CFG0_PORT1_TX_SHIFT_MASK (0x300U)
+#define ESC_PHY_CFG0_PORT1_TX_SHIFT_SHIFT (8U)
+#define ESC_PHY_CFG0_PORT1_TX_SHIFT_SET(x) (((uint32_t)(x) << ESC_PHY_CFG0_PORT1_TX_SHIFT_SHIFT) & ESC_PHY_CFG0_PORT1_TX_SHIFT_MASK)
+#define ESC_PHY_CFG0_PORT1_TX_SHIFT_GET(x) (((uint32_t)(x) & ESC_PHY_CFG0_PORT1_TX_SHIFT_MASK) >> ESC_PHY_CFG0_PORT1_TX_SHIFT_SHIFT)
 
 /*
  * PORT0_RMII_EN (RW)
@@ -4110,16 +4128,45 @@ typedef struct {
 #define ESC_PHY_CFG0_PORT0_RMII_EN_SET(x) (((uint32_t)(x) << ESC_PHY_CFG0_PORT0_RMII_EN_SHIFT) & ESC_PHY_CFG0_PORT0_RMII_EN_MASK)
 #define ESC_PHY_CFG0_PORT0_RMII_EN_GET(x) (((uint32_t)(x) & ESC_PHY_CFG0_PORT0_RMII_EN_MASK) >> ESC_PHY_CFG0_PORT0_RMII_EN_SHIFT)
 
+/*
+ * PORT0_TX_SHIFT (RW)
+ *
+ */
+#define ESC_PHY_CFG0_PORT0_TX_SHIFT_MASK (0x3U)
+#define ESC_PHY_CFG0_PORT0_TX_SHIFT_SHIFT (0U)
+#define ESC_PHY_CFG0_PORT0_TX_SHIFT_SET(x) (((uint32_t)(x) << ESC_PHY_CFG0_PORT0_TX_SHIFT_SHIFT) & ESC_PHY_CFG0_PORT0_TX_SHIFT_MASK)
+#define ESC_PHY_CFG0_PORT0_TX_SHIFT_GET(x) (((uint32_t)(x) & ESC_PHY_CFG0_PORT0_TX_SHIFT_MASK) >> ESC_PHY_CFG0_PORT0_TX_SHIFT_SHIFT)
+
 /* Bitfield definition for register: PHY_CFG1 */
 /*
- * RMII_REFCLK_SEL (RW)
+ * RMII_P2_REFCLK_SEL (RW)
  *
  * 0:use RXCK as 50M refclk. 1:use TXCK as 50M refclk
  */
-#define ESC_PHY_CFG1_RMII_REFCLK_SEL_MASK (0x700U)
-#define ESC_PHY_CFG1_RMII_REFCLK_SEL_SHIFT (8U)
-#define ESC_PHY_CFG1_RMII_REFCLK_SEL_SET(x) (((uint32_t)(x) << ESC_PHY_CFG1_RMII_REFCLK_SEL_SHIFT) & ESC_PHY_CFG1_RMII_REFCLK_SEL_MASK)
-#define ESC_PHY_CFG1_RMII_REFCLK_SEL_GET(x) (((uint32_t)(x) & ESC_PHY_CFG1_RMII_REFCLK_SEL_MASK) >> ESC_PHY_CFG1_RMII_REFCLK_SEL_SHIFT)
+#define ESC_PHY_CFG1_RMII_P2_REFCLK_SEL_MASK (0x400U)
+#define ESC_PHY_CFG1_RMII_P2_REFCLK_SEL_SHIFT (10U)
+#define ESC_PHY_CFG1_RMII_P2_REFCLK_SEL_SET(x) (((uint32_t)(x) << ESC_PHY_CFG1_RMII_P2_REFCLK_SEL_SHIFT) & ESC_PHY_CFG1_RMII_P2_REFCLK_SEL_MASK)
+#define ESC_PHY_CFG1_RMII_P2_REFCLK_SEL_GET(x) (((uint32_t)(x) & ESC_PHY_CFG1_RMII_P2_REFCLK_SEL_MASK) >> ESC_PHY_CFG1_RMII_P2_REFCLK_SEL_SHIFT)
+
+/*
+ * RMII_P1_REFCLK_SEL (RW)
+ *
+ * 0:use RXCK as 50M refclk. 1:use TXCK as 50M refclk
+ */
+#define ESC_PHY_CFG1_RMII_P1_REFCLK_SEL_MASK (0x200U)
+#define ESC_PHY_CFG1_RMII_P1_REFCLK_SEL_SHIFT (9U)
+#define ESC_PHY_CFG1_RMII_P1_REFCLK_SEL_SET(x) (((uint32_t)(x) << ESC_PHY_CFG1_RMII_P1_REFCLK_SEL_SHIFT) & ESC_PHY_CFG1_RMII_P1_REFCLK_SEL_MASK)
+#define ESC_PHY_CFG1_RMII_P1_REFCLK_SEL_GET(x) (((uint32_t)(x) & ESC_PHY_CFG1_RMII_P1_REFCLK_SEL_MASK) >> ESC_PHY_CFG1_RMII_P1_REFCLK_SEL_SHIFT)
+
+/*
+ * RMII_P0_REFCLK_SEL (RW)
+ *
+ * 0:use RXCK as 50M refclk. 1:use TXCK as 50M refclk
+ */
+#define ESC_PHY_CFG1_RMII_P0_REFCLK_SEL_MASK (0x100U)
+#define ESC_PHY_CFG1_RMII_P0_REFCLK_SEL_SHIFT (8U)
+#define ESC_PHY_CFG1_RMII_P0_REFCLK_SEL_SET(x) (((uint32_t)(x) << ESC_PHY_CFG1_RMII_P0_REFCLK_SEL_SHIFT) & ESC_PHY_CFG1_RMII_P0_REFCLK_SEL_MASK)
+#define ESC_PHY_CFG1_RMII_P0_REFCLK_SEL_GET(x) (((uint32_t)(x) & ESC_PHY_CFG1_RMII_P0_REFCLK_SEL_MASK) >> ESC_PHY_CFG1_RMII_P0_REFCLK_SEL_SHIFT)
 
 /*
  * REFCK_25M_INV (RW)

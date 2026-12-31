@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 HPMicro
+ * Copyright (c) 2024-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -358,11 +358,11 @@ void ppi_config_cs_pin(PPI_Type *ppi, uint8_t index, ppi_cs_pin_config_t *config
 void ppi_config_cmd(PPI_Type *ppi, uint8_t index, ppi_cmd_config_t *config);
 
 /**
- * @brief convert ns to cycle
+ * @brief Round a duration up to PPI clock cycles and encode it for CYCLE_NUM.
  *
  * @param[in] freq_in_hz PPI clock frequency in Hz
  * @param[in] ns time in ns
- * @return cycle count
+ * @return Command duration in cycles minus one, clamped to 0..255.
  */
 uint32_t ppi_ns2cycle(uint32_t freq_in_hz, uint32_t ns);
 

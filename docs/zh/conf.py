@@ -56,6 +56,7 @@ source_suffix = {
 
 external_content_contents = [
     (HPM_SDK_BASE, "CHANGELOG.md"),
+    (HPM_SDK_BASE, "sw_registry.md"),
     (HPM_SDK_BASE, "docs/*.rst"),
     (HPM_SDK_BASE / "docs/zh", "[!_]*"),
     (HPM_SDK_BASE, "boards/**/*_zh.rst",),

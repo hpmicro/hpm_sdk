@@ -16,16 +16,6 @@
 #define ADC16_PRD_PERIOD_TOL_PERCENT (5U)
 #endif
 
-static uint64_t adc16_prd_ticks_to_ns(uint64_t ticks, uint32_t adc_clk_hz)
-{
-    uint64_t sec;
-    uint64_t rem;
-
-    sec = ticks / adc_clk_hz;
-    rem = ticks % adc_clk_hz;
-    return (sec * 1000000000ULL) + ((rem * 1000000000ULL) / adc_clk_hz);
-}
-
 void adc16_get_default_config(adc16_config_t *config)
 {
     config->res                = adc16_res_16_bits;
@@ -40,6 +30,9 @@ void adc16_get_default_config(adc16_config_t *config)
 #if defined(HPM_IP_FEATURE_ADC16_HAS_DMA_SEQ16BIT) && HPM_IP_FEATURE_ADC16_HAS_DMA_SEQ16BIT
     config->dma_seq16bit       = false;
 #endif
+#if !defined(HPM_IP_FEATURE_ADC16_NO_TRIGOUT_LEN) || !HPM_IP_FEATURE_ADC16_NO_TRIGOUT_LEN
+    config->trigout_len        = adc16_trigout_len_1_cycle;
+#endif
 }
 
 void adc16_get_channel_default_config(adc16_channel_config_t *config)
@@ -50,6 +43,9 @@ void adc16_get_channel_default_config(adc16_channel_config_t *config)
     config->thshdh             = 0xffff;
     config->thshdl             = 0x0000;
     config->wdog_int_en        = false;
+#if defined(HPM_IP_FEATURE_ADC16_WDOG_OPTION) && HPM_IP_FEATURE_ADC16_WDOG_OPTION
+    config->wdog_opt           = adc16_wdog_out_of_window;
+#endif
 #if defined(HPM_IP_FEATURE_ADC16_HAS_ADC_LOOP) && HPM_IP_FEATURE_ADC16_HAS_ADC_LOOP
     config->adc_loop_exp       = 0;
 #endif
@@ -187,6 +183,11 @@ hpm_stat_t adc16_init(ADC16_Type *ptr, adc16_config_t *config)
     if (config->adc_clk_div - 1 > ADC16_CONV_CFG1_CLOCK_DIVIDER_MASK)  {
         return status_invalid_argument;
     }
+#if !defined(HPM_IP_FEATURE_ADC16_NO_TRIGOUT_LEN) || !HPM_IP_FEATURE_ADC16_NO_TRIGOUT_LEN
+    if ((uint32_t)config->trigout_len > (uint32_t)adc16_trigout_len_8_cycles) {
+        return status_invalid_argument;
+    }
+#endif
 
     /* Set ADC minimum conversion cycle and ADC clock divider */
     ptr->CONV_CFG1 = ADC16_CONV_CFG1_CONVERT_CLOCK_NUMBER_SET(config->res)
@@ -209,6 +210,9 @@ hpm_stat_t adc16_init(ADC16_Type *ptr, adc16_config_t *config)
                   | ADC16_ADC_CFG0_PORT3_REALTIME_SET(config->port3_realtime)
 #if defined(HPM_IP_FEATURE_ADC16_HAS_DMA_SEQ16BIT) && HPM_IP_FEATURE_ADC16_HAS_DMA_SEQ16BIT
                   | ADC16_ADC_CFG0_DMA_SEQ16BIT_SET(config->dma_seq16bit ? 1U : 0U)
+#endif
+#if !defined(HPM_IP_FEATURE_ADC16_NO_TRIGOUT_LEN) || !HPM_IP_FEATURE_ADC16_NO_TRIGOUT_LEN
+                  | ADC16_ADC_CFG0_TRIGOUT_LEN_SET(config->trigout_len)
 #endif
                   ;
 
@@ -263,6 +267,11 @@ hpm_stat_t adc16_init_channel(ADC16_Type *ptr, adc16_channel_config_t *config)
     /* Set warning threshold */
     ptr->PRD_CFG[config->ch].PRD_THSHD_CFG = ADC16_PRD_CFG_PRD_THSHD_CFG_THSHDH_SET(config->thshdh)
                                            | ADC16_PRD_CFG_PRD_THSHD_CFG_THSHDL_SET(config->thshdl);
+
+#if defined(HPM_IP_FEATURE_ADC16_WDOG_OPTION) && HPM_IP_FEATURE_ADC16_WDOG_OPTION
+    /* Set watchdog event condition */
+    adc16_set_channel_wdog_option(ptr, config->ch, config->wdog_opt);
+#endif
 
     /* Set ADC sample cycles multiple */
     /* Set ADC sample cycles */
@@ -325,9 +334,24 @@ hpm_stat_t adc16_get_channel_threshold(ADC16_Type *ptr, uint8_t ch, adc16_channe
     config->ch     = ch;
     config->thshdh = ADC16_PRD_CFG_PRD_THSHD_CFG_THSHDH_GET(ptr->PRD_CFG[ch].PRD_THSHD_CFG);
     config->thshdl = ADC16_PRD_CFG_PRD_THSHD_CFG_THSHDL_GET(ptr->PRD_CFG[ch].PRD_THSHD_CFG);
+#if defined(HPM_IP_FEATURE_ADC16_WDOG_OPTION) && HPM_IP_FEATURE_ADC16_WDOG_OPTION
+    config->wdog_opt = (adc16_wdog_option_t)ADC16_PRD_CFG_PRD_CFG_WDOG_OPT_GET(ptr->PRD_CFG[ch].PRD_CFG);
+#endif
 
     return status_success;
 }
+
+#if defined(HPM_IP_FEATURE_ADC16_WDOG_OPTION) && HPM_IP_FEATURE_ADC16_WDOG_OPTION
+hpm_stat_t adc16_set_channel_wdog_option(ADC16_Type *ptr, uint8_t ch, adc16_wdog_option_t option)
+{
+    if (ADC16_IS_CHANNEL_INVALID(ch)) {
+        return status_invalid_argument;
+    }
+    ptr->PRD_CFG[ch].PRD_CFG = (ptr->PRD_CFG[ch].PRD_CFG & ~ADC16_PRD_CFG_PRD_CFG_WDOG_OPT_MASK)
+                             | ADC16_PRD_CFG_PRD_CFG_WDOG_OPT_SET(option);
+    return status_success;
+}
+#endif
 
 #if defined(ADC_SOC_BUSMODE_ENABLE_CTRL_SUPPORT) && ADC_SOC_BUSMODE_ENABLE_CTRL_SUPPORT
 void adc16_enable_oneshot_mode(ADC16_Type *ptr)
@@ -381,7 +405,7 @@ hpm_stat_t adc16_init_seq_dma(ADC16_Type *ptr, adc16_dma_config_t *dma_config)
     ptr->SEQ_DMA_CFG = (ptr->SEQ_DMA_CFG & ~ADC16_SEQ_DMA_CFG_BUF_LEN_MASK)
                      | ADC16_SEQ_DMA_CFG_BUF_LEN_SET(buf_len - 1U);
 
-    #if defined(ADC_SOC_SEQ_HCFG_EN) && ADC_SOC_SEQ_HCFG_EN
+    #if defined(HPM_IP_FEATURE_ADC16_SEQ_HCFG_EN) && HPM_IP_FEATURE_ADC16_SEQ_HCFG_EN
     /* Set high-half buffer length */
     ptr->SEQ_HIGH_CFG = (ptr->SEQ_HIGH_CFG & ~ADC16_SEQ_HIGH_CFG_BUF_LEN_HIGH_MASK)
                       | ADC16_SEQ_HIGH_CFG_BUF_LEN_HIGH_SET(((buf_len - 1U) >> 12));
@@ -393,7 +417,7 @@ hpm_stat_t adc16_init_seq_dma(ADC16_Type *ptr, adc16_dma_config_t *dma_config)
                      | ADC16_SEQ_DMA_CFG_STOP_POS_SET(dma_config->stop_pos)
                      | (dma_config->stop_en ? ADC16_SEQ_DMA_CFG_STOP_EN_MASK : 0U);
 
-    #if defined(ADC_SOC_SEQ_HCFG_EN) && ADC_SOC_SEQ_HCFG_EN
+    #if defined(HPM_IP_FEATURE_ADC16_SEQ_HCFG_EN) && HPM_IP_FEATURE_ADC16_SEQ_HCFG_EN
     ptr->SEQ_HIGH_CFG = (ptr->SEQ_HIGH_CFG & ~ADC16_SEQ_HIGH_CFG_STOP_POS_HIGH_MASK)
                       | ADC16_SEQ_HIGH_CFG_STOP_POS_HIGH_SET(((dma_config->stop_pos) >> 12));
     #endif
@@ -706,19 +730,34 @@ hpm_stat_t adc16_calc_clock_divider(uint32_t input_hz, uint32_t target_conv_hz, 
     return status_success;
 }
 
-hpm_stat_t adc16_calc_prd_config(uint32_t adc_clk_hz, uint64_t target_period_ns, adc16_prd_config_t *cfg)
+uint64_t adc16_get_prd_period_ns(uint32_t input_clk_hz, uint8_t prescale, uint8_t period_count)
+{
+    uint64_t ticks;
+    uint64_t sec;
+    uint64_t rem;
+
+    if ((period_count == 0U) || (input_clk_hz == 0U)) {
+        return 0ULL;
+    }
+
+    ticks = ((uint64_t)period_count + 1ULL) << prescale;
+    sec = ticks / input_clk_hz;
+    rem = ticks % input_clk_hz;
+    return (sec * 1000000000ULL) + ((rem * 1000000000ULL) / input_clk_hz);
+}
+
+hpm_stat_t adc16_calc_prd_config(uint32_t input_clk_hz, uint64_t target_period_ns, adc16_prd_config_t *cfg)
 {
     uint8_t prescale;
     uint8_t prescale_max;
     uint8_t best_prescale;
     uint8_t best_period_count;
-    uint16_t reload;
-    uint64_t ticks;
+    uint16_t period_count;
     uint64_t actual_ns;
     uint64_t diff;
     uint64_t best_diff;
 
-    if ((adc_clk_hz == 0) || (target_period_ns == 0) || (cfg == NULL)) {
+    if ((input_clk_hz == 0) || (target_period_ns == 0) || (cfg == NULL)) {
         return status_invalid_argument;
     }
 
@@ -727,11 +766,10 @@ hpm_stat_t adc16_calc_prd_config(uint32_t adc_clk_hz, uint64_t target_period_ns,
     best_prescale = 0;
     best_period_count = 1;
 
-    /* nearest discrete 2^prescale*prd step; period timer resolution is coarse at long periods */
+    /* nearest (PRD+1)*2^prescale step; period timer resolution is coarse at long periods */
     for (prescale = 0; prescale <= prescale_max; prescale++) {
-        for (reload = 2; reload <= 256; reload++) {
-            ticks = (1ULL << prescale) * reload;
-            actual_ns = adc16_prd_ticks_to_ns(ticks, adc_clk_hz);
+        for (period_count = 1; period_count <= 255; period_count++) {
+            actual_ns = adc16_get_prd_period_ns(input_clk_hz, prescale, (uint8_t)period_count);
             if (actual_ns > target_period_ns) {
                 diff = actual_ns - target_period_ns;
             } else {
@@ -740,7 +778,7 @@ hpm_stat_t adc16_calc_prd_config(uint32_t adc_clk_hz, uint64_t target_period_ns,
             if (diff < best_diff) {
                 best_diff = diff;
                 best_prescale = prescale;
-                best_period_count = (uint8_t)(reload - 1U);
+                best_period_count = (uint8_t)period_count;
             }
         }
     }

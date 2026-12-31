@@ -345,15 +345,80 @@ EEPROM HAL
         .. code-block:: c
 
             typedef struct {
-                uint32_t flash_base_addr; /* 模拟 eeprom 使用的 flash 基地址 */
-                uint32_t version; /* 模拟 eeprom 版本号 */
-                uint32_t opt_header; /* 模拟 eeprom 配置头 */
-                uint32_t opt0; /* 模拟 eeprom 配置选项0 */
-                uint32_t opt1; /* 模拟 eeprom 配置选项1 */
-                uint32_t start_addr; /* 模拟 eeprom 数据区起始地址 */
-                uint32_t erase_size; /* 模拟 eeprom 擦除单元大小 */
-                uint32_t sector_cnt; /* 模拟 eeprom 擦除单元数量 */
-            } e2p_emu_xpi_config_t;
+                uint32_t flash_base_addr;  /* 模拟 eeprom 使用的 flash 基地址 */
+                uint32_t version;          /* 模拟 eeprom 版本号（如 0x4553 'E''S'） */
+                uint32_t opt_header;       /* 模拟 eeprom 配置头 */
+                uint32_t opt0;             /* 模拟 eeprom 配置选项0 */
+                uint32_t opt1;             /* 模拟 eeprom 配置选项1 */
+                uint32_t start_sector;     /* 模拟区域起始扇区索引 */
+                uint32_t sector_cnt;       /* 模拟区域占用扇区数（必须为偶数） */
+                uint32_t block_size;       /* 逻辑块大小（字节，取 E2P_BLOCK_SIZE_*） */
+                uint32_t eeprom_size;      /* 请求的模拟 eeprom 容量（字节） */
+            } e2p_emu_xpi_attribute_config_t;
+
+            /* 功能宏 `E2P_NO_WRITE_IF_VALUE_MATCHES_EN`：控制所有 e2p 驱动（emulation + SPI/I2C device）的值匹配跳过写入。
+             * 设为 0 则每次写都直接写入（emulation：即使合并后的块和已有内容
+             * 完全一致也跳过；SPI/I2C：跳过读 + 比对预检）。
+             * 默认 1（开启值匹配跳过写入）。在包含任何 e2p 头文件前（或通过 -DE2P_NO_WRITE_IF_VALUE_MATCHES_EN=0）
+             * 把宏设为 0 即可关掉。 */
+
+        .. code-block:: c
+
+            /* 逻辑块大小可选项，通过 emu_config.block_size 设置 */
+            typedef enum {
+                E2P_BLOCK_SIZE_1  = 1,
+                E2P_BLOCK_SIZE_8  = 8,
+                E2P_BLOCK_SIZE_16 = 16,
+                E2P_BLOCK_SIZE_32 = 32,
+                E2P_BLOCK_SIZE_64 = 64,
+            } e2p_block_size_t;
+
+            /* 块大小的内部副本，由 e2p_emulation_xpi_register_param()
+             * 从 e2p_emu_xpi_attribute_config_t.block_size 同步而来，请勿直接赋值 */
+            extern e2p_block_size_t hpm_e2p_block_size;
+
+    - "block_size" 的含义
+
+        ``block_size`` 是模拟 EEPROM 的 **逻辑块大小**，即模拟器内部追踪
+        "这段 eeprom 区间被写过" 的最小粒度。对调用方而言 HAL API 仍然是
+        字节可寻址的（例如 ``hpm_eeprom_write_block(device, addr, 1, &byte)``
+        对任意 ``addr`` 都合法），但任何落在同一块内的写入都会在内部触发
+        对整块的 read-modify-write，并追加一条 info 描述符。
+
+        可选值及其权衡：
+
+        .. list-table::
+           :widths: 22 70
+           :header-rows: 1
+
+           * - 取值
+             - 适用场景
+           * - ``E2P_BLOCK_SIZE_1`` （1 字节）
+             - 真正的字节级可寻址。每个单字节写入都要付一次完整的
+               info 描述符写入（16 字节 ``e2p_block_t`` + 1 字节数据）。
+               适用于必须分散写单个字节、且 eeprom 流量很小的场景。
+           * - ``E2P_BLOCK_SIZE_8`` / ``E2P_BLOCK_SIZE_16``
+             - 块稍大一点，能让单条 info 描述符摊到几个字节上；
+               同时仍足够细，适合 "几个配置字节" 的常见负载。
+               通用性较好的默认选择。
+           * - ``E2P_BLOCK_SIZE_32`` / ``E2P_BLOCK_SIZE_64``
+             - 最大的块。每字节平均的 info 写入次数少，Flash 磨损更小，
+               flush / GC 也更快；但任何单字节写入仍然要重写整块
+               （32 或 64 字节）。适合应用倾向于以较大块集中写入配置。
+
+        .. note::
+           块越大，能放进预留 Flash 区域的 eeprom 容量越小，因为每条
+           条目开销为 ``block_size + sizeof(e2p_block_t)``（16 字节 info
+           头）。``e2p_emulation_xpi_register_param()`` 会校验请求的
+           ``eeprom_size`` 是否放得下；若校验失败请减小 ``eeprom_size``
+           或增大 ``sector_cnt``。
+
+        .. warning::
+           ``hpm_e2p_block_size`` 是 **组件内部变量**。请始终通过
+           ``e2p_emu_xpi_attribute_config_t`` 中的 ``emu_config.block_size``
+           来配置块大小；``e2p_emulation_xpi_register_param()`` 会把它
+           同步到 ``hpm_e2p_block_size`` 给读写路径使用。**不要** 在应用
+           代码中直接写 ``hpm_e2p_block_size``。
 
     - eeprom device spi 配置参数
 
@@ -367,6 +432,17 @@ EEPROM HAL
                 void (*cs_control)(uint32_t pin, uint8_t state); /* SPI 片选引脚控制函数指针 */
             } e2p_device_spi_host_config_t;
 
+            typedef struct {
+                uint32_t addr_bytes;   /* 地址字节数（1/2/3）*/
+                uint32_t page_size;    /* 页大小（字节）*/
+                uint32_t timeout;      /* 写周期超时时间（毫秒）*/
+                uint32_t max_freq;     /* 最大 SPI 时钟频率（Hz）*/
+                uint8_t  borrow_bits;  /* 地址借位（见 supported list）*/
+            } e2p_device_spi_attribute_t;
+
+            /* `E2P_NO_WRITE_IF_VALUE_MATCHES_EN`（定义见上方 e2p emulation 章节）同样控制本 SPI 写路径上的
+             * 读 + 比对预检。设为 0 则跳过预检，每次写直接走 page write。 */
+
     - eeprom device i2c 配置参数
 
         .. code-block:: c
@@ -378,11 +454,14 @@ EEPROM HAL
             } e2p_device_i2c_host_config_t;
 
             typedef struct {
-                uint32_t dev_addr; /* eeprom 设备地址 */
-                uint32_t addr_bytes; /* 地址字节数 */
-                uint32_t page_size; /* 页大小 */
-                uint32_t timeout; /* I2C 操作超时时间 */
+                uint32_t dev_addr;     /* eeprom 设备地址 */
+                uint32_t addr_bytes;   /* 地址字节数（1/2）*/
+                uint32_t page_size;    /* 页大小（字节）*/
+                uint32_t timeout;      /* I2C 操作超时时间（毫秒）*/
+                uint8_t  borrow_bits;  /* 地址借位（见 supported list）*/
             } e2p_device_i2c_attribute_t;
+
+            /* `E2P_NO_WRITE_IF_VALUE_MATCHES_EN`（见上方）同样控制 I2C 写路径。 */
 
 API调用流程介绍
 ---------------------
@@ -452,29 +531,34 @@ API调用流程介绍
     举例：
     - 注册一个模拟 eeprom 实例,使用 xpi 接口的 flash,具体可参考 unit_test/drivers/eeprom/e2p_emu/e2p_emu_test.c
 
-        - 准备工作: 需清楚使用的 flash 基地址,模拟 eeprom 版本号,配置头和选项,模拟 eeprom 数据区起始地址,擦除单元大小和数量等参数。
+        - 准备工作: 需清楚使用的 flash 基地址、模拟 eeprom 版本号、配置头和选项、模拟区域起始扇区与扇区数、请求容量以及逻辑块大小。
 
         .. code-block:: c
 
-            e2p_emu_xpi_config_t emu_config = {
+            e2p_emu_xpi_host_config_t emu_host = {
+                .base = BOARD_APP_XPI_NOR_XPI_BASE,
+            };
+
+            e2p_emu_xpi_attribute_config_t emu_config = {
                 .flash_base_addr = BOARD_FLASH_BASE_ADDRESS,
-                .version = 0x4553,
-                .opt_header = BOARD_APP_XPI_NOR_CFG_OPT_HDR,
-                .opt0 = BOARD_APP_XPI_NOR_CFG_OPT_OPT0,
-                .opt1 = BOARD_APP_XPI_NOR_CFG_OPT_OPT1,
-                .start_addr = BOARD_APP_EEPROM_EMU_START_ADDR,
-                .erase_size = BOARD_APP_EEPROM_EMU_ERASE_SIZE,
-                .sector_cnt = BOARD_APP_EEPROM_EMU_SECTOR_COUNT,
+                .version         = 0x4553,
+                .opt_header      = BOARD_APP_XPI_NOR_CFG_OPT_HDR,
+                .opt0            = BOARD_APP_XPI_NOR_CFG_OPT_OPT0,
+                .opt1            = BOARD_APP_XPI_NOR_CFG_OPT_OPT1,
+                .start_sector    = BOARD_APP_START_SECTOR,
+                .sector_cnt      = BOARD_APP_SECTOR_CNT,
+                .block_size      = E2P_BLOCK_SIZE_32,    /* 逻辑块大小，见枚举 e2p_block_size_t */
+                .eeprom_size     = BOARD_APP_EEPROM_SIZE,
             };
 
             hpm_eeprom_device_t e2p_emu_temp = {
-                .ptr = BOARD_APP_XPI_NOR_XPI_BASE,
-                .flag = EEPROM_FLAG_EMULATION_XPI,
+                .host   = &emu_host,
+                .flag   = EEPROM_FLAG_EMULATION_XPI,
                 .config = &emu_config,
             };  /* 配置模拟 eeprom 的参数 */
 
-            hpm_eeprom_register_emulation_xpi_param(&e2p_emu_temp); /* 获取模拟 eeprom 参数(主要获取 ops 接口) */
-            hpm_eeprom_register(&e2p_emu_temp, "e2p_emu"); /* 注册模拟 eeprom 实例 */
+            e2p_emulation_xpi_register_param(&e2p_emu_temp); /* 校验参数并绑定 ops */
+            hpm_eeprom_register(&e2p_emu_temp, "e2p_emu");    /* 注册模拟 eeprom 实例 */
 
     - 注册一个 spi 驱动的 eeprom 实例,以 AT25128 为例,获取相关参数,具体可参考 unit_test/drivers/eeprom/e2p_spi/e2p_spi_test.c
         eeprom hal 层提供了一个全局 list hpm_support_e2p_spi_device_list[] 用于存放支持的 spi eeprom 设备参数,用户需要根据具体设备选择对应的索引。

@@ -34,6 +34,9 @@ hpm_stat_t tsw_init(TSW_Type *ptr)
 {
     tsw_dma_config_t config;
     tsw_frame_action_config_t internal_config, broadcast_config, unknown_config;
+    hpm_enet_phy_bd_info_t bd_info;
+
+    board_tsw_phy_get_bd_info(&bd_info);
 
     /* Disable all MACs(TX/RX) */
     tsw_ep_disable_all_mac_ctrl(ptr, tsw_mac_type_emac);
@@ -45,10 +48,9 @@ hpm_stat_t tsw_init(TSW_Type *ptr)
     tsw_ep_set_mac_addr(ptr, BOARD_TSW_PORT, mac, true);
 
     /* Set MAC Mode: GMII, CLKSEL: refclk */
-    tsw_ep_set_mac_mode(ptr, BOARD_TSW_PORT, BOARD_TSW_PORT_ITF ==  tsw_port_phy_itf_rgmii ? tsw_mac_mode_gmii : tsw_mac_mode_mii);
-
-    /* Set port PHY interface */
-    tsw_set_port_interface(ptr, BOARD_TSW_PORT, BOARD_TSW_PORT_ITF);
+    tsw_ep_set_mac_mode(ptr, bd_info.port,
+                        bd_info.if_type == HPM_ENET_PHY_INTERFACE_RGMII ?
+                        tsw_mac_mode_gmii : tsw_mac_mode_mii);
 
 #if defined(TSW_NETIF_MTU)
     if (tsw_mac_jumbo_required_for_ip_mtu(TSW_NETIF_MTU)) {
@@ -99,17 +101,13 @@ hpm_stat_t tsw_init(TSW_Type *ptr)
     tsw_set_frame_action(ptr, &broadcast_config, tsw_frame_action_type_broadcast);
     tsw_set_frame_action(ptr, &unknown_config, tsw_frame_action_type_unknown);
 
-    /* Set MDC clock frequency to 2.5MHz */
-    tsw_ep_set_mdio_config(ptr, BOARD_TSW_PORT, 19);
-
     /* Initialize PHY */
-    if (board_init_tsw_port_phy(ptr) == status_success) {
-        printf("TSW phy init passed !\n");
-        return status_success;
-    } else {
+    if (tsw_phy_link_init() != status_success) {
         printf("TSW phy init failed !\n");
         return status_fail;
     }
+
+    printf("TSW phy init passed !\n");
 
     return status_success;
 }
@@ -125,9 +123,6 @@ int main(void)
     /* Initialize GPIOs */
     board_init_tsw_pins(BOARD_TSW);
 
-    /* Reset an TSW PHY */
-    board_reset_tsw_phy(BOARD_TSW, BOARD_TSW_PORT);
-
 #if defined(ENABLE_TSW_RECEIVE_INTERRUPT) && ENABLE_TSW_RECEIVE_INTERRUPT
     printf("This is a TSW demo: TCP Echo (Interrupt Usage)\n");
 #else
@@ -135,10 +130,6 @@ int main(void)
 #endif
 
     printf("LwIP Version: %s\n", LWIP_VERSION_STRING);
-
-    #if defined(HPM_TSW_RGMII) && HPM_TSW_RGMII
-    board_init_tsw_rgmii_clock_delay(BOARD_TSW, BOARD_TSW_PORT);
-    #endif
 
     /* Start a board timer */
     board_timer_create(LWIP_APP_TIMER_INTERVAL, sys_timer_callback);

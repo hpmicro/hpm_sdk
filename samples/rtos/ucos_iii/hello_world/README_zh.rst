@@ -26,11 +26,7 @@ set(CONFIG_UCOS_III_TIMER_RESOURCE_GPTMR 1)配置使用gptmr作为系统的滴�
 .. code-block:: console
 
    Toggle the led pin level.
-   LED is off.
-   LED is off.
-   LED is off.
-   LED is off.
-   Toggle the led pin level.
+   LED is on.
    LED is on.
    LED is on.
    LED is on.
@@ -39,4 +35,8 @@ set(CONFIG_UCOS_III_TIMER_RESOURCE_GPTMR 1)配置使用gptmr作为系统的滴�
    LED is off.
    LED is off.
    LED is off.
-
+   Toggle the led pin level.
+   LED is on.
+   LED is on.
+   LED is on.
+   LED is on.

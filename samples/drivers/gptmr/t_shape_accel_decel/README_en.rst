@@ -36,7 +36,7 @@ Software Setup
 
   - For SOCs with `DMA_SOC_MAX_COUNT == 1`, 32-bit HDMA is used, which can only transfer one 32-bit register value (RELOAD). Therefore, only the pulse frequency can be adjusted, but the duty cycle cannot.
   - For SOCs with `DMA_SOC_MAX_COUNT > 1`, 64-bit XDMA is used, which can transfer two consecutive 32-bit register values (CMP1 and RELOAD), allowing simultaneous adjustment of pulse frequency and duty cycle.
-  - Pulses are generated in center-aligned PWM mode, requiring `0 < CMP0 < CMP1 < RELOAD`, where the duty cycle is `CMP1 - CMP0` and the period is `RELOAD`.
+  - Pulses are generated in center-aligned PWM mode, requiring `0 < CMP0 < CMP1 < RELOAD`, where the pulse width in ticks is `CMP1 - CMP0`, the period in ticks is `RELOAD`, and the duty ratio is `(CMP1 - CMP0) / RELOAD`.
   - After generating the specified number of pulses, the timer counter must be stopped to avoid continuous pulse generation. The example achieves this through DMA linked transfers, which automatically configure the timer to stop counting on the last pulse.
   - The default value of CMP0 is 100 (defined by the macro `APP_OFFSET_CMP0_TICK`). It is recommended not to set this value too low to ensure sufficient time for DMA linked transfers.
   - You can adjust the macros `APP_MAX_CYCLE_US` and `APP_MIN_CYCLE_US` to configure the maximum and minimum pulse periods (in microseconds). The default maximum period is 100us, and the minimum period is 10us.

@@ -3,7 +3,7 @@
 
 cmake_minimum_required(VERSION 3.13)
 
-set(CONFIG_TSW_PHY 1)
+set(CONFIG_HPM_ENET_PHY 1)
 set(APP_USE_TSW_PORT_COUNT 1)
 #set(APP_USE_TSW_ITF_RGMII 1)
 
@@ -23,6 +23,8 @@ find_package(hpm-sdk REQUIRED HINTS $ENV{HPM_SDK_BASE})
 sdk_compile_definitions(-D__DISABLE_AUTO_NEGO=0)
 
 project(tsn_psfp_ingress_example)
+sdk_inc(../common)
+sdk_app_src(../common/tsw_phy_common.c)
 sdk_inc(inc)
 sdk_inc(inc/app)
 sdk_app_src(src/psfp_ingress.c)

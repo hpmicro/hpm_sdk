@@ -63,6 +63,7 @@ volatile bool rx_flag;
 volatile bool ready_play;
 volatile uint8_t rx_index;
 volatile uint32_t index_count;
+volatile uint32_t record_size;
 
 hpm_i2s_over_spi_t i2s_device;
 codec_control_t wm8978_device;
@@ -104,9 +105,26 @@ int main(void)
     init_i2c_pins(WM8978_I2C);
     i2s_emulation_pins_init();
     dma_mgr_init();
+#if defined(SPI_SOC_SPI0_RX_DMA_REQUIRE_HDMA_CH0_WORKAROUND) && \
+    (SPI_SOC_SPI0_RX_DMA_REQUIRE_HDMA_CH0_WORKAROUND == 1)
+    if (dma_mgr_reserve_specified_resource(HPM_HDMA, 0) != status_success) {
+        printf("Failed to reserve HDMA channel 0 for SPI0 RX\n");
+        while (1) {
+        }
+    }
+#endif
     for (uint8_t i = 0; i < 2; i++) {
         dma_resource_t *resource = &dma_resource_pools[i];
-        stat = dma_mgr_request_resource(resource);
+#if defined(SPI_SOC_SPI0_RX_DMA_REQUIRE_HDMA_CH0_WORKAROUND) && \
+    (SPI_SOC_SPI0_RX_DMA_REQUIRE_HDMA_CH0_WORKAROUND == 1)
+        /* dma_resource_pools[0] is used for RX; dma_resource_pools[1] is used for TX. */
+        if ((i == 0U) && (BOARD_APP_SPI_BASE == HPM_SPI0)) {
+            stat = dma_mgr_request_specified_resource_with_channel(resource, HPM_HDMA, 0);
+        } else
+#endif
+        {
+            stat = dma_mgr_request_resource(resource);
+        }
         if (stat != status_success) {
             while (1) {
             };
@@ -233,7 +251,7 @@ static void play_start(void)
             printf("there is no recorded content. Please record first...\n");
             break;
         }
-        size = TX_SIZE_MAX;
+        size = record_size;
         while (size > 0) {
             remain_size = (size > max_transfer_len) ? max_transfer_len : size;
             hpm_i2s_master_over_spi_tx_buffer_nonblocking(&i2s_device, protocol, sample_rate, audio_depth, (uint8_t *)&tx_buffer[index], remain_size);
@@ -269,14 +287,18 @@ static void record_start(void)
     uint8_t ch = 0;
     printf("record start enter....\n");
     wm8978_cfg_audio_channel(&wm8978_device, mic_left_on | mic_right_on | adc_on, output_off);
+    index_count = 0;
+    record_size = 0;
+    rx_flag = false;
+    ready_play = false;
+    memset(&tx_buffer, 0, TX_SIZE_MAX);
     hpm_i2s_master_over_spi_rx_config(&i2s_device, protocol, sample_rate, audio_depth, rx_buffer[0], rx_buffer[1], RX_SIZE_MAX);
     hpm_i2s_master_over_spi_rx_start(&i2s_device, rx_callback);
-    memset(&tx_buffer, 0, TX_SIZE_MAX);
     while (1) {
         if (get_char(&ch) == true) {
             if ((ch - '0') != start_record) {
+                hpm_i2s_master_over_spi_rx_stop(&i2s_device);
                 record_stop();
-                memset(&tx_buffer[index_count], 0, TX_SIZE_MAX - index_count);
                 printf("start record exit...\n");
                 break;
             }
@@ -286,6 +308,7 @@ static void record_start(void)
             memcpy(&tx_buffer[index_count], rx_buffer[rx_index], RX_SIZE_MAX);
             index_count += RX_SIZE_MAX;
             if (index_count >= TX_SIZE_MAX) {
+                record_size = TX_SIZE_MAX;
                 ready_play = true;
                 index_count = 0;
                 hpm_i2s_master_over_spi_rx_stop(&i2s_device);
@@ -299,12 +322,13 @@ static void record_start(void)
 static void record_stop(void)
 {
     if (index_count > 0) {
+        record_size = index_count;
+        index_count = 0;
         ready_play = true;
     } else {
         printf("no recording process has been initiated. Please start the recording procedure to proceed...\n");
         return;
     }
-    hpm_i2s_master_over_spi_rx_stop(&i2s_device);
     printf("record stop finish....\n");
 }
 

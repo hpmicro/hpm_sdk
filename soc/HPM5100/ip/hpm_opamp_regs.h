@@ -10,14 +10,14 @@
 #define HPM_OPAMP_H
 
 typedef struct {
-    __RW uint32_t CTRL0;                       /* 0x0: control reg */
-    __RW uint32_t STATUS;                      /* 0x4: status reg */
-    __RW uint32_t CTRL1;                       /* 0x8: control reg1 */
-    __R  uint8_t  RESERVED0[4];                /* 0xC - 0xF: Reserved */
+    HPM_REG_RW uint32_t CTRL0;                       /* 0x0: control reg */
+    HPM_REG_RW uint32_t STATUS;                      /* 0x4: status reg */
+    HPM_REG_RW uint32_t CTRL1;                       /* 0x8: control reg1 */
+    HPM_REG_RO uint8_t  RESERVED0[4];                /* 0xC - 0xF: Reserved */
     struct {
-        __RW uint32_t CFG0;                    /* 0x10:  */
-        __RW uint32_t CFG1;                    /* 0x14:  */
-        __RW uint32_t CFG2;                    /* 0x18:  */
+        HPM_REG_RW uint32_t CFG0;                    /* 0x10:  */
+        HPM_REG_RW uint32_t CFG1;                    /* 0x14:  */
+        HPM_REG_RW uint32_t CFG2;                    /* 0x18:  */
     } CFG[10];
 } OPAMP_Type;
 

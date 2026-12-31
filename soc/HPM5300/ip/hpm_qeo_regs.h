@@ -11,40 +11,40 @@
 
 typedef struct {
     struct {
-        __RW uint32_t MODE;                    /* 0x0: analog waves mode */
-        __RW uint32_t RESOLUTION;              /* 0x4: resolution of wave0/1/2 */
-        __RW uint32_t PHASE_SHIFT[3];          /* 0x8 - 0x10: wave0 phase shifter */
-        __RW uint32_t VD_VQ_INJECT[3];         /* 0x14 - 0x1C: wave0 vd vq inject value */
-        __W  uint32_t VD_VQ_LOAD;              /* 0x20: load wave0/1/2 vd vq value */
-        __RW uint32_t AMPLITUDE[3];            /* 0x24 - 0x2C: wave0 amplitude */
-        __RW uint32_t MID_POINT[3];            /* 0x30 - 0x38: wave0 output middle point offset */
+        HPM_REG_RW uint32_t MODE;                    /* 0x0: analog waves mode */
+        HPM_REG_RW uint32_t RESOLUTION;              /* 0x4: resolution of wave0/1/2 */
+        HPM_REG_RW uint32_t PHASE_SHIFT[3];          /* 0x8 - 0x10: wave0 phase shifter */
+        HPM_REG_RW uint32_t VD_VQ_INJECT[3];         /* 0x14 - 0x1C: wave0 vd vq inject value */
+        HPM_REG_WO uint32_t VD_VQ_LOAD;              /* 0x20: load wave0/1/2 vd vq value */
+        HPM_REG_RW uint32_t AMPLITUDE[3];            /* 0x24 - 0x2C: wave0 amplitude */
+        HPM_REG_RW uint32_t MID_POINT[3];            /* 0x30 - 0x38: wave0 output middle point offset */
         struct {
-            __RW uint32_t MIN;                 /* 0x3C: wave0 low area limit value */
-            __RW uint32_t MAX;                 /* 0x40: wave0 high area limit value */
+            HPM_REG_RW uint32_t MIN;                 /* 0x3C: wave0 low area limit value */
+            HPM_REG_RW uint32_t MAX;                 /* 0x40: wave0 high area limit value */
         } LIMIT[3];
-        __RW uint32_t DEADZONE_SHIFT[3];       /* 0x54 - 0x5C: deadzone_shifter_wave0 */
+        HPM_REG_RW uint32_t DEADZONE_SHIFT[3];       /* 0x54 - 0x5C: deadzone_shifter_wave0 */
     } WAVE;
     struct {
-        __RW uint32_t MODE;                    /* 0x60: wave_a/b/z output mode */
-        __RW uint32_t RESOLUTION;              /* 0x64: resolution of wave_a/b/z */
-        __RW uint32_t PHASE_SHIFT[3];          /* 0x68 - 0x70: wave_a phase shifter */
-        __RW uint32_t LINE_WIDTH;              /* 0x74: Two-phase orthogonality wave 1/4 period */
-        __RW uint32_t WDOG_WIDTH;              /* 0x78: wdog width of qeo */
-        __W  uint32_t POSTION_SYNC;            /* 0x7C: sync abz owned postion */
+        HPM_REG_RW uint32_t MODE;                    /* 0x60: wave_a/b/z output mode */
+        HPM_REG_RW uint32_t RESOLUTION;              /* 0x64: resolution of wave_a/b/z */
+        HPM_REG_RW uint32_t PHASE_SHIFT[3];          /* 0x68 - 0x70: wave_a phase shifter */
+        HPM_REG_RW uint32_t LINE_WIDTH;              /* 0x74: Two-phase orthogonality wave 1/4 period */
+        HPM_REG_RW uint32_t WDOG_WIDTH;              /* 0x78: wdog width of qeo */
+        HPM_REG_WO uint32_t POSTION_SYNC;            /* 0x7C: sync abz owned postion */
     } ABZ;
     struct {
-        __RW uint32_t MODE;                    /* 0x80: pwm mode */
-        __RW uint32_t RESOLUTION;              /* 0x84: resolution of pwm */
-        __RW uint32_t PHASE_SHIFT[4];          /* 0x88 - 0x94: pwm_a phase shifter */
-        __RW uint32_t PHASE_TABLE[24];         /* 0x98 - 0xF4: pwm_phase_table 0 */
+        HPM_REG_RW uint32_t MODE;                    /* 0x80: pwm mode */
+        HPM_REG_RW uint32_t RESOLUTION;              /* 0x84: resolution of pwm */
+        HPM_REG_RW uint32_t PHASE_SHIFT[4];          /* 0x88 - 0x94: pwm_a phase shifter */
+        HPM_REG_RW uint32_t PHASE_TABLE[24];         /* 0x98 - 0xF4: pwm_phase_table 0 */
     } PWM;
-    __RW uint32_t POSTION_SOFTWARE;            /* 0xF8: softwave inject postion */
-    __RW uint32_t POSTION_SEL;                 /* 0xFC: select softwave inject postion */
-    __R  uint32_t STATUS;                      /* 0x100: qeo status */
-    __R  uint32_t DEBUG0;                      /* 0x104: qeo debug 0 */
-    __R  uint32_t DEBUG1;                      /* 0x108: qeo debug 1 */
-    __R  uint32_t DEBUG2;                      /* 0x10C: qeo debug 2 */
-    __R  uint32_t DEBUG3;                      /* 0x110: qeo debug 3 */
+    HPM_REG_RW uint32_t POSTION_SOFTWARE;            /* 0xF8: softwave inject postion */
+    HPM_REG_RW uint32_t POSTION_SEL;                 /* 0xFC: select softwave inject postion */
+    HPM_REG_RO uint32_t STATUS;                      /* 0x100: qeo status */
+    HPM_REG_RO uint32_t DEBUG0;                      /* 0x104: qeo debug 0 */
+    HPM_REG_RO uint32_t DEBUG1;                      /* 0x108: qeo debug 1 */
+    HPM_REG_RO uint32_t DEBUG2;                      /* 0x10C: qeo debug 2 */
+    HPM_REG_RO uint32_t DEBUG3;                      /* 0x110: qeo debug 3 */
 } QEO_Type;
 
 

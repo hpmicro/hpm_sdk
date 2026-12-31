@@ -12,7 +12,7 @@ the sample use the SPI interface to operate SD card and use the FATFS file syste
 
 - Read 1st line from hello.txt
 
-- Directy creation/deletion
+- Directory creation/deletion
 
 - Large file write test
 

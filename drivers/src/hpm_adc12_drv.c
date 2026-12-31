@@ -16,16 +16,6 @@
 #define ADC12_PRD_PERIOD_TOL_PERCENT (5U)
 #endif
 
-static uint64_t adc12_prd_ticks_to_ns(uint64_t ticks, uint32_t adc_clk_hz)
-{
-    uint64_t sec;
-    uint64_t rem;
-
-    sec = ticks / adc_clk_hz;
-    rem = ticks % adc_clk_hz;
-    return (sec * 1000000000ULL) + ((rem * 1000000000ULL) / adc_clk_hz);
-}
-
 void adc12_get_default_config(adc12_config_t *config)
 {
     config->res                = adc12_res_12_bits;
@@ -443,19 +433,34 @@ hpm_stat_t adc12_calc_clock_divider(uint32_t input_hz, uint32_t target_conv_hz, 
     return status_success;
 }
 
-hpm_stat_t adc12_calc_prd_config(uint32_t adc_clk_hz, uint64_t target_period_ns, adc12_prd_config_t *cfg)
+uint64_t adc12_get_prd_period_ns(uint32_t input_clk_hz, uint8_t prescale, uint8_t period_count)
+{
+    uint64_t ticks;
+    uint64_t sec;
+    uint64_t rem;
+
+    if ((period_count == 0U) || (input_clk_hz == 0U)) {
+        return 0ULL;
+    }
+
+    ticks = ((uint64_t)period_count + 1ULL) << prescale;
+    sec = ticks / input_clk_hz;
+    rem = ticks % input_clk_hz;
+    return (sec * 1000000000ULL) + ((rem * 1000000000ULL) / input_clk_hz);
+}
+
+hpm_stat_t adc12_calc_prd_config(uint32_t input_clk_hz, uint64_t target_period_ns, adc12_prd_config_t *cfg)
 {
     uint8_t prescale;
     uint8_t prescale_max;
     uint8_t best_prescale;
     uint8_t best_period_count;
-    uint16_t reload;
-    uint64_t ticks;
+    uint16_t period_count;
     uint64_t actual_ns;
     uint64_t diff;
     uint64_t best_diff;
 
-    if ((adc_clk_hz == 0) || (target_period_ns == 0) || (cfg == NULL)) {
+    if ((input_clk_hz == 0) || (target_period_ns == 0) || (cfg == NULL)) {
         return status_invalid_argument;
     }
 
@@ -464,11 +469,10 @@ hpm_stat_t adc12_calc_prd_config(uint32_t adc_clk_hz, uint64_t target_period_ns,
     best_prescale = 0;
     best_period_count = 1;
 
-    /* nearest discrete 2^prescale*prd step; period timer resolution is coarse at long periods */
+    /* nearest (PRD+1)*2^prescale step; period timer resolution is coarse at long periods */
     for (prescale = 0; prescale <= prescale_max; prescale++) {
-        for (reload = 2; reload <= 256; reload++) {
-            ticks = (1ULL << prescale) * reload;
-            actual_ns = adc12_prd_ticks_to_ns(ticks, adc_clk_hz);
+        for (period_count = 1; period_count <= 255; period_count++) {
+            actual_ns = adc12_get_prd_period_ns(input_clk_hz, prescale, (uint8_t)period_count);
             if (actual_ns > target_period_ns) {
                 diff = actual_ns - target_period_ns;
             } else {
@@ -477,7 +481,7 @@ hpm_stat_t adc12_calc_prd_config(uint32_t adc_clk_hz, uint64_t target_period_ns,
             if (diff < best_diff) {
                 best_diff = diff;
                 best_prescale = prescale;
-                best_period_count = (uint8_t)(reload - 1U);
+                best_period_count = (uint8_t)period_count;
             }
         }
     }

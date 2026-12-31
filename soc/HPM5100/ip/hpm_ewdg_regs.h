@@ -10,18 +10,18 @@
 #define HPM_EWDG_H
 
 typedef struct {
-    __RW uint32_t CTRL0;                       /* 0x0: wdog ctrl register 0
+    HPM_REG_RW uint32_t CTRL0;                       /* 0x0: wdog ctrl register 0
 Note: Parity check is required once writing to this register. The result should be zero by modular two addition of all bits */
-    __RW uint32_t CTRL1;                       /* 0x4: wdog ctrl register 1
+    HPM_REG_RW uint32_t CTRL1;                       /* 0x4: wdog ctrl register 1
 Note: Parity check is required once writing to this register. The result should be zero by modular two addition of all bits */
-    __RW uint32_t OT_INT_VAL;                  /* 0x8: wdog timeout interrupt counter value */
-    __RW uint32_t OT_RST_VAL;                  /* 0xC: wdog timeout reset counter value */
-    __W  uint32_t WDT_REFRESH_REG;             /* 0x10: wdog refresh register */
-    __W  uint32_t WDT_STATUS;                  /* 0x14: wdog status register */
-    __RW uint32_t CFG_PROT;                    /* 0x18: ctrl register protection register */
-    __RW uint32_t REF_PROT;                    /* 0x1C: refresh protection register */
-    __RW uint32_t WDT_EN;                      /* 0x20: Wdog enable */
-    __RW uint32_t REF_TIME;                    /* 0x24: Refresh period value */
+    HPM_REG_RW uint32_t OT_INT_VAL;                  /* 0x8: wdog timeout interrupt counter value */
+    HPM_REG_RW uint32_t OT_RST_VAL;                  /* 0xC: wdog timeout reset counter value */
+    HPM_REG_WO uint32_t WDT_REFRESH_REG;             /* 0x10: wdog refresh register */
+    HPM_REG_WO uint32_t WDT_STATUS;                  /* 0x14: wdog status register */
+    HPM_REG_RW uint32_t CFG_PROT;                    /* 0x18: ctrl register protection register */
+    HPM_REG_RW uint32_t REF_PROT;                    /* 0x1C: refresh protection register */
+    HPM_REG_RW uint32_t WDT_EN;                      /* 0x20: Wdog enable */
+    HPM_REG_RW uint32_t REF_TIME;                    /* 0x24: Refresh period value */
 } EWDG_Type;
 
 

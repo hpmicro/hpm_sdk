@@ -1,22 +1,22 @@
-.. _flashsterss_example:
+.. _flashstress_example:
 
-FLASHSTERSS example
+FLASHSTRESS example
 ======================================
 
 Overview
 --------
 
-FLASHSTERSS example project stress test for external NOR Flash. It's contain the follow:
+FLASHSTRESS example project stress test for external NOR Flash. It contains the following:
 
 **dcache enable and read by api**
 
-- erase chip (earse whole chip in once)
+- erase chip (erase whole chip in once)
 
 - write 0x55
 
 - read verify
 
-- erase all block (earse one block until all block be erased)
+- erase all block (erase one block until all block be erased)
 
 - write 0xAA
 
@@ -24,13 +24,13 @@ FLASHSTERSS example project stress test for external NOR Flash. It's contain the
 
 **dcache enable and read by mem bus**
 
-- erase chip (earse whole chip in once)
+- erase chip (erase whole chip in once)
 
 - write 0x55
 
 - read verify
 
-- erase all block (earse one block until all block be erased)
+- erase all block (erase one block until all block be erased)
 
 - write 0xAA
 
@@ -38,13 +38,13 @@ FLASHSTERSS example project stress test for external NOR Flash. It's contain the
 
 **dcache disable  and read by api**
 
-- erase chip (earse whole chip in once)
+- erase chip (erase whole chip in once)
 
 - write 0x55
 
 - read verify
 
-- erase all block (earse one block until all block be erased)
+- erase all block (erase one block until all block be erased)
 
 - write 0xAA
 
@@ -52,13 +52,13 @@ FLASHSTERSS example project stress test for external NOR Flash. It's contain the
 
 **dcache disable  and read by mem bus**
 
-- erase chip (earse whole chip in once)
+- erase chip (erase whole chip in once)
 
 - write 0x55
 
 - read verify
 
-- erase all block (earse one block until all block be erased)
+- erase all block (erase one block until all block be erased)
 
 - write 0xAA
 
@@ -150,4 +150,6 @@ When the project runs correctly, and the serial port terminal will output the fo
    =============================================
 
 
-> *notes: The project takes about 10 mintues. wait patiently, please!*
+.. note::
+
+   The project takes about 10 minutes. Wait patiently, please!

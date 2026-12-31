@@ -106,7 +106,7 @@ I2C Initialization
 
   .. code-block:: c
 
-    void hpm_i2c_initialize(hpm_i2c_context_t *context);
+    hpm_stat_t hpm_i2c_initialize(hpm_i2c_context_t *context);
 
 - **Example**: Instantiate I2C0, set I2C0 to master mode, 1MHz speed, 7-bit address mode, and use big-endian for address register transmission.
 
@@ -133,7 +133,7 @@ I2C Initialization
 DMA Configuration
 ~~~~~~~~~~~~~~~~~
 
-- If using non-blocking read/write interfaces, this step is required.
+- If using non-blocking read/write interfaces, this step is required. Keep the transfer buffer valid until completion; process received data or reuse the buffer only after the corresponding DMA/I2C completion condition is met.
 - Use the `hpm_i2c_dma_mgr_install_callback` API to initialize DMA and register a callback function. When using non-blocking APIs for data transmission, this function must be called. If no callback function is needed, NULL can be passed as the callback argument.
 - The main function of this function is to install the user-provided DMA transfer completion callback into the given I2C context. This ensures that after the DMA transfer completes, the system automatically calls the user's callback function for subsequent processing.
 
@@ -141,7 +141,7 @@ DMA Configuration
 
   .. code-block:: c
 
-    hpm_stat_t hpm_i2c_dma_mgr_install_callback(hpm_i2c_context_t *context, hpm_i2c_dma_complete_cb complete)
+    hpm_stat_t hpm_i2c_dma_mgr_install_callback(hpm_i2c_context_t *context, hpm_i2c_dma_complete_cb complete);
 
   - Parameter Description:
 
@@ -172,20 +172,20 @@ DMA Configuration
 
     /* Define the callback function */
     void my_dma_complete_callback(uint32_t channel) {
-        printf("DMA transfer on channel %d completed.\n", channel);
+        printf("DMA transfer on channel %lu completed.\n", (unsigned long)channel);
     }
     int main(void) {
         hpm_i2c_context_t i2c_context;
         /* Initialize I2C context... Not listed here */
 
         /* Register DMA transfer completion callback */
-        hpm_stat_t result = hpm_i2c_dma_install_callback(&i2c_context, my_dma_complete_callback);
+        hpm_stat_t result = hpm_i2c_dma_mgr_install_callback(&i2c_context, my_dma_complete_callback);
 
         if (result == status_success) {
             printf("Callback installed successfully.\n");
             /* Continue with DMA setup and start transmission... */
         } else {
-            printf("Failed to install callback. Error code: %d\n", result);
+            printf("Failed to install callback. Error code: %lu\n", (unsigned long)result);
         }
 
         /* TODO */
@@ -210,7 +210,7 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
 
   .. code-block:: c
 
-    hpm_stat_t hpm_i2c_master_write_blocking(hpm_i2c_context_t *context, uint16_t device_address, uint8_t *buf, uint32_t size, uint32_t timeout)
+    hpm_stat_t hpm_i2c_master_write_blocking(hpm_i2c_context_t *context, uint16_t device_address, uint8_t *buf, uint32_t size, uint32_t timeout);
 
   - Parameter Description:
 
@@ -273,14 +273,14 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
         printf("Data successfully written to I2C slave.\n");
     } else {
         /* Write failed, handle error case */
-        printf("Failed to write data to I2C slave. Error code: %d\n", result);
+        printf("Failed to write data to I2C slave. Error code: %lu\n", (unsigned long)result);
     }
 
   - Prototype of `hpm_i2c_master_read_blocking` API:
 
   .. code-block:: c
 
-    hpm_stat_t hpm_i2c_master_read_blocking(hpm_i2c_context_t *context, uint16_t device_address, uint8_t *buf, uint32_t size, uint32_t timeout)
+    hpm_stat_t hpm_i2c_master_read_blocking(hpm_i2c_context_t *context, uint16_t device_address, uint8_t *buf, uint32_t size, uint32_t timeout);
 
   - Parameter Description:
 
@@ -345,7 +345,7 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
         /* Process received_data here */
     } else {
         /* Read failed, handle error case */
-        printf("Failed to read data from I2C slave. Error code: %d\n", result);
+        printf("Failed to read data from I2C slave. Error code: %lu\n", (unsigned long)result);
     }
 
 
@@ -408,7 +408,7 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
         uint8_t received_data[10]; /* Buffer for received data */
         uint32_t size = sizeof(received_data); /* Buffer size */
         uint32_t timeout = 1000; /* Timeout set to 1 second */
-        uint16_t register_address = 0x01; /* Register address to be read */
+        uint8_t register_address[2] = {0x01, 0x00}; /* Register address to be read */
         uint8_t flags = I2C_WR | I2C_NO_STOP; /* Write operation, no stop condition */
         /* Initialize I2C context... omitted */
         /* Use the hpm_i2c_master_seq_transfer_blocking API to write to the target register address of the slave device */
@@ -416,7 +416,7 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
             &i2c_context,
             device_address,
             flags,
-            &register_address,
+            register_address,
             sizeof(register_address),
             timeout
         );
@@ -438,11 +438,11 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
                 /* Process received_data here */
             } else {
                 /* Read failed, handle error */
-                printf("Failed to read data from I2C slave. Error code: %d\n", result);
+                printf("Failed to read data from I2C slave. Error code: %lu\n", (unsigned long)result);
             }
         } else {
             /* Write failed, handle error */
-            printf("Failed to read data from I2C slave. Error code: %d\n", result);
+            printf("Failed to read data from I2C slave. Error code: %lu\n", (unsigned long)result);
         }
 
 - **Address Register Read/Write Operations**: Used for blocking operations in I2C master mode to write addresses and data to slave devices. It will wait until both address and data transmissions are completed or a timeout occurs.
@@ -452,7 +452,7 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
 
   .. code-block:: c
 
-    hpm_stat_t hpm_i2c_master_addr_write_blocking(hpm_i2c_context_t *context, const uint16_t device_address, uint32_t addr, uint8_t addr_size, uint8_t *buf, uint32_t buf_size, uint32_t timeout)
+    hpm_stat_t hpm_i2c_master_addr_write_blocking(hpm_i2c_context_t *context, const uint16_t device_address, uint32_t addr, uint8_t addr_size, uint8_t *buf, uint32_t buf_size, uint32_t timeout);
 
   - Parameter Description:
 
@@ -521,14 +521,14 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
         printf("Data successfully written to I2C slave.\n");
     } else {
         // Write failed, handle error case
-        printf("Failed to write data to I2C slave. Error code: %d\n", result);
+        printf("Failed to write data to I2C slave. Error code: %lu\n", (unsigned long)result);
     }
 
   - Prototype of `hpm_i2c_master_addr_read_blocking` API:
 
   .. code-block:: c
 
-    hpm_stat_t hpm_i2c_master_addr_read_blocking(hpm_i2c_context_t *context, const uint16_t device_address, uint32_t addr, uint8_t addr_size, uint8_t *buf, uint32_t buf_size, uint32_t timeout)
+    hpm_stat_t hpm_i2c_master_addr_read_blocking(hpm_i2c_context_t *context, const uint16_t device_address, uint32_t addr, uint8_t addr_size, uint8_t *buf, uint32_t buf_size, uint32_t timeout);
 
   - Parameter Description:
 
@@ -587,8 +587,7 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
 
     /* Initialize I2C context... Not listed here */
 
-    /* Use the assumed hpm_i2c_master_addr_read_blocking function to read data from the device */
-    /* Note: Here it is assumed there exists a function named hpm_i2c_master_addr_read_blocking that allows specifying a register address */
+    /* Read data from the specified register address */
     hpm_stat_t result = hpm_i2c_master_addr_read_blocking(
         &i2c_context,
         device_address,
@@ -607,7 +606,7 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
         }
     } else {
         // Read failed, handle error case
-        printf("Failed to read data from I2C slave. Error code: %d\n", result);
+        printf("Failed to read data from I2C slave. Error code: %lu\n", (unsigned long)result);
     }
 
 Slave Mode
@@ -620,7 +619,7 @@ Slave Mode
 
   .. code-block:: c
 
-    hpm_stat_t hpm_i2c_slave_write_blocking(hpm_i2c_context_t *context, uint8_t *buf, uint32_t size, uint32_t timeout)
+    hpm_stat_t hpm_i2c_slave_write_blocking(hpm_i2c_context_t *context, uint8_t *buf, uint32_t size, uint32_t timeout);
 
   - Parameter Description:
 
@@ -672,7 +671,7 @@ Slave Mode
 
   .. code-block:: c
 
-    hpm_stat_t hpm_i2c_slave_read_blocking(hpm_i2c_context_t *context, uint8_t *buf, uint32_t size, uint32_t timeout)
+    hpm_stat_t hpm_i2c_slave_read_blocking(hpm_i2c_context_t *context, uint8_t *buf, uint32_t size, uint32_t timeout);
 
   - Parameter Description:
 
@@ -735,7 +734,7 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
 
   .. code-block:: c
 
-    hpm_stat_t hpm_i2c_master_write_nonblocking(hpm_i2c_context_t *context, uint16_t device_address, uint8_t *buf, uint32_t size)
+    hpm_stat_t hpm_i2c_master_write_nonblocking(hpm_i2c_context_t *context, uint16_t device_address, uint8_t *buf, uint32_t size);
 
   - Parameter Description:
 
@@ -778,7 +777,7 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
     uint32_t size = sizeof(data_to_send); // Data size
     /* Initialize I2C context... Not listed here */
     /* DMA configuration... Not listed here */
-    /* Use hpm_i2c_master_read_blocking function to read data from the device */
+    /* Start the nonblocking I2C transfer */
     hpm_stat_t result = hpm_i2c_master_write_nonblocking(
         &i2c_context,
         device_address,
@@ -788,7 +787,7 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
     if (result == status_success) {
         printf("Data transmission started successfully\n");
     } else {
-        printf("Failed to start data transmission. Error code: %d\n", result);
+        printf("Failed to start data transmission. Error code: %lu\n", (unsigned long)result);
     }
 
     /* TODO Since this is a non-blocking operation, the function returns immediately, allowing the program to continue executing other tasks. For example, wait for this transmission to complete */
@@ -797,7 +796,7 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
 
   .. code-block:: c
 
-    hpm_stat_t hpm_i2c_master_read_nonblocking(hpm_i2c_context_t *context, uint16_t device_address, uint8_t *buf, uint32_t size)
+    hpm_stat_t hpm_i2c_master_read_nonblocking(hpm_i2c_context_t *context, uint16_t device_address, uint8_t *buf, uint32_t size);
 
   - Parameter Description:
 
@@ -840,7 +839,7 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
     uint32_t size = sizeof(received_data); /* Buffer size */
     /* Initialize I2C context... Not listed here */
     /* DMA configuration... Not listed here */
-    /* Use hpm_i2c_master_read_blocking function to read data from the device */
+    /* Start the nonblocking I2C transfer */
     hpm_stat_t result = hpm_i2c_master_read_nonblocking(
         &i2c_context,
         device_address,
@@ -851,7 +850,7 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
     if (result == status_success) {
         printf("Data transmission started successfully\n");
     } else {
-        printf("Failed to start data transmission. Error code: %d\n", result);
+        printf("Failed to start data transmission. Error code: %lu\n", (unsigned long)result);
     }
 
     /* TODO Since this is a non-blocking operation, the function returns immediately, allowing the program to continue executing other tasks. For example, wait for this transmission to complete */
@@ -896,8 +895,6 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
 
       - ``status_i2c_no_addr_hit``: If no device response is detected at the target address
 
-      - ``status_i2c_transmit_not_completed``: If the data counter does not match the expected value before the end of the transfer
-
     - **Example**: An I2C master device reads a data value from a register address of a slave device via the I2C bus
 
     .. code-block:: c
@@ -908,7 +905,7 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
         /* Prepare the receive buffer and its size */
         uint8_t received_data[10]; /* Buffer for received data */
         uint32_t size = sizeof(received_data); /* Buffer size */
-        uint16_t register_address = 0x01; /* Register address to be read */
+        uint8_t register_address[2] = {0x01, 0x00}; /* Register address to be read */
         uint8_t flags = I2C_WR | I2C_NO_STOP; /* Write operation, no stop condition */
         /* Initialize I2C context... omitted */
         /* Use the hpm_i2c_master_seq_transfer_nonblocking API to write to the target register address of the slave device */
@@ -916,8 +913,8 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
             &i2c_context,
             device_address,
             flags,
-            &register_address,
-            sizeof(register_address),
+            register_address,
+            sizeof(register_address)
         );
 
         if (result == status_success) {
@@ -937,10 +934,10 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
             if (result == status_success) {
                 printf("Data reception started successfully\n");
             } else {
-                printf("Failed to start data reception. Error code: %d\n", result);
+                printf("Failed to start data reception. Error code: %lu\n", (unsigned long)result);
             }
         } else {
-            printf("Failed to start data transmission. Error code: %d\n", result);
+            printf("Failed to start data transmission. Error code: %lu\n", (unsigned long)result);
         }
 
 
@@ -951,7 +948,7 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
 
   .. code-block:: c
 
-    hpm_stat_t hpm_i2c_master_addr_write_nonblocking(hpm_i2c_context_t *context, const uint16_t device_address, uint32_t addr, uint8_t addr_size, uint8_t *buf, uint32_t buf_size)
+    hpm_stat_t hpm_i2c_master_addr_write_nonblocking(hpm_i2c_context_t *context, const uint16_t device_address, uint32_t addr, uint8_t addr_size, uint8_t *buf, uint32_t buf_size);
 
   - Parameter Description
 
@@ -982,7 +979,7 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
 
   - Return Values:
 
-    - ``status_success``: If the write operation completes successfully.
+    - ``status_success``: If the write operation is started successfully.
 
     - ``status_invalid_argument``: If the provided `addr_size` or `buf_size` does not meet requirements, or if the total data length exceeds the maximum transfer count supported by the hardware.
 
@@ -1012,7 +1009,7 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
     if (result == status_success) {
         printf("Data transmission started successfully\n");
     } else {
-        printf("Failed to start data transmission. Error code: %d\n", result);
+        printf("Failed to start data transmission. Error code: %lu\n", (unsigned long)result);
     }
 
     /* TODO Since it's a non-blocking operation, the function returns immediately, allowing the program to continue executing other tasks. For example, waiting for this transmission to complete. */
@@ -1021,7 +1018,7 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
 
   .. code-block:: c
 
-    hpm_stat_t hpm_i2c_master_addr_read_nonblocking(hpm_i2c_context_t *context, const uint16_t device_address, uint32_t addr, uint8_t addr_size, uint8_t *buf, uint32_t buf_size)
+    hpm_stat_t hpm_i2c_master_addr_read_nonblocking(hpm_i2c_context_t *context, const uint16_t device_address, uint32_t addr, uint8_t addr_size, uint8_t *buf, uint32_t buf_size);
 
   - Parameter Description
 
@@ -1055,11 +1052,11 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
 
   - Return Values:
 
-    - ``status_success``: If the read operation completes successfully.
+    - ``status_success``: If the read operation is started successfully.
 
     - ``status_invalid_argument``: If the provided `addr_size` or `buf_size` does not meet requirements, or if the total data length exceeds the maximum transfer count supported by the hardware.
 
-    - ``status_timeout``: If the operation is not completed within the specified timeout period.
+    - ``status_timeout``: If the register-address phase does not complete within the internal timeout.
 
     - ``status_i2c_no_addr_hit``: If no device responds at the target address.
 
@@ -1076,12 +1073,10 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
     uint32_t addr = 0x01; /* Target register address, modify as needed */
     uint8_t addr_size = 1; /* Register address size is 1 byte */
     uint32_t size = sizeof(received_data); /* Data size */
-    uint32_t timeout = 1000; /* Set timeout to 1 second */
 
     /* Initialize I2C context... Not shown here */
 
-    /* Use the assumed hpm_i2c_master_addr_read_nonblocking function to read data from the device */
-    /* Note: Here it is assumed there exists a function named hpm_i2c_master_addr_read_nonblocking that allows specifying a register address */
+    /* Start reading data from the specified register address */
     hpm_stat_t result = hpm_i2c_master_addr_read_nonblocking(
         &i2c_context,
         device_address,
@@ -1092,14 +1087,11 @@ Master Mode, Divided into Direct Read/Write Operations and Address Register Read
     );
 
     if (result == status_success) {
-        // Read successful
-        printf("Data successfully read from I2C slave.\n");
-        for (int i = 0; i < size; i++) {
-            printf("Received byte %d: 0x%02X\n", i, received_data[i]);
-        }
+        printf("Data reception started successfully\n");
+        /* Wait for DMA completion before processing received_data. */
     } else {
         // Read failed, handle error case
-        printf("Failed to read data from I2C slave. Error code: %d\n", result);
+        printf("Failed to read data from I2C slave. Error code: %lu\n", (unsigned long)result);
     }
 
     /* TODO Since it's a non-blocking operation, the function returns immediately, allowing the program to continue executing other tasks. For example, waiting for this transmission to complete. */
@@ -1114,7 +1106,7 @@ Slave Mode
 
   .. code-block:: c
 
-    hpm_stat_t hpm_i2c_slave_write_nonblocking(hpm_i2c_context_t *context, uint8_t *buf, uint32_t size)
+    hpm_stat_t hpm_i2c_slave_write_nonblocking(hpm_i2c_context_t *context, uint8_t *buf, uint32_t size);
 
   - Parameter Description
 
@@ -1136,11 +1128,11 @@ Slave Mode
 
   - Return Values:
 
-    - ``status_success``: If the write operation completes successfully.
+    - ``status_success``: If the write operation is started successfully.
 
     - ``status_invalid_argument``: If the provided `size` exceeds the maximum transfer count supported by the hardware.
 
-  - **Example**: An I2C slave device wanting to respond to a write request from a master device and send some data:
+  - **Example**: An I2C slave device wanting to respond to a read request from a master device and send some data:
 
   .. code-block:: c
 
@@ -1150,7 +1142,7 @@ Slave Mode
     uint8_t data_to_send[] = {0x01, 0x02, 0x03};
     hpm_stat_t result = hpm_i2c_slave_write_nonblocking(&context, data_to_send, sizeof(data_to_send));
     if (result == status_success) {
-         /* Successfully processed the write request */
+         /* DMA transmission started */
     } else {
         /* Handle error condition */
     }
@@ -1160,7 +1152,7 @@ Slave Mode
 
   .. code-block:: c
 
-    hpm_stat_t hpm_i2c_slave_read_nonblocking(hpm_i2c_context_t *context, uint8_t *buf, uint32_t size)
+    hpm_stat_t hpm_i2c_slave_read_nonblocking(hpm_i2c_context_t *context, uint8_t *buf, uint32_t size);
 
   - Parameter Description
 
@@ -1182,11 +1174,11 @@ Slave Mode
 
   - Return Values:
 
-    - ``status_success``: If the read operation completes successfully.
+    - ``status_success``: If the read operation is started successfully.
 
     - ``status_invalid_argument``: If the provided `size` exceeds the maximum transfer count supported by the hardware.
 
-  - **Example**: An I2C slave device wanting to respond to a read request from a master device and receive some data:
+  - **Example**: An I2C slave device wanting to receive data written by a master device:
 
   .. code-block:: c
 
@@ -1196,7 +1188,7 @@ Slave Mode
     uint8_t received_data[10];
     hpm_stat_t result = hpm_i2c_slave_read_nonblocking(&context, received_data, sizeof(received_data));
     if (result == status_success) {
-         /* Successfully processed the read request */
+         /* DMA reception started */
     } else {
         /* Handle error condition */
     }
@@ -1212,21 +1204,21 @@ Notes
 
   .. code-block:: c
 
-    dma_resource_t *hpm_i2c_get_dma_mgr_resource(hpm_i2c_context_t *context)
+    dma_resource_t *hpm_i2c_get_dma_mgr_resource(hpm_i2c_context_t *context);
 
 - **Example:** How to Use `hpm_i2c_get_dma_mgr_resource` Functions to Obtain DMA Channel Resources and Utilize Them for Data Transfer
 
     .. code-block:: c
 
         hpm_i2c_context_t context;
-        /* Initialize SPI... details omitted */
+        /* Initialize I2C... details omitted */
         /* Get DMA channel resource */
-        dma_resource_t *i2c_dma_resource = hpm_spi_get_tx_dma_resource(&context);
+        dma_resource_t *i2c_dma_resource = hpm_i2c_get_dma_mgr_resource(&context);
         if (i2c_dma_resource != NULL) {
             /* Successfully obtained transmit DMA channel resource */
             printf("I2C DMA channel resource obtained successfully.\n");
             /* Print the DMA instance and channel used by the transmit DMA resource */
-            printf("i2c DMA instance: %d, i2c DMA channel: %d\n", i2c_dma_resource->dma_instance, i2c_dma_resource->dma_channel);
+            printf("i2c DMA instance: %p, i2c DMA channel: %lu\n", (void *)i2c_dma_resource->base, (unsigned long)i2c_dma_resource->channel);
             /* Change the i2c DMA resource's interrupt priority to 1 */
             dma_mgr_enable_dma_irq_with_priority(i2c_dma_resource, 1);
         }

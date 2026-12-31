@@ -500,6 +500,36 @@ Pin Description
      * - PLB.Filter_OUT
        - J4[11]
 
+- PLB CS/READY WAIT Pin
+
+  Pins used by the PLB CS/READY WAIT example, multiplexed on the motor-control header J4.
+
+  .. list-table::
+     :header-rows: 1
+
+     * - Function
+       - Signal
+       - Pin
+       - Position
+       - TRGMUX
+     * - PLB.CS_IN
+       - PWM.WH / PWM1.P4
+       - PD12
+       - J4[11]
+       - HPM_TRGM0_INPUT_SRC_TRGM0_P12
+     * - PLB.READY_IN
+       - PWM.VH / PWM1.P2
+       - PD10
+       - J4[9]
+       - HPM_TRGM0_INPUT_SRC_TRGM0_P10
+     * - PLB.WAIT_OUT
+       - PWM.UH / PWM1.P0
+       - PD08
+       - J4[7]
+       - HPM_TRGM0_OUTPUT_SRC_TRGM0_P08
+
+  Set the PWM/RDC jumper (J20) to the PWM side so that J4[7] is the PWM.UH signal.
+
 - LOBS Pin
 
   .. list-table::

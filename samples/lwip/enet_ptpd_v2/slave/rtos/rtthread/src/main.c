@@ -1,0 +1,22 @@
+/*
+ * Copyright (c) 2026 HPMicro
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ */
+#include <stdio.h>
+
+#include "board.h"
+
+#include "main_task.h"
+
+int main(void)
+{
+    board_init();
+
+    printf("\nenet_ptpd_v2_slave rtthread\n");
+
+    main_task_start();
+
+    return 0;
+}

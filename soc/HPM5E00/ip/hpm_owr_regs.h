@@ -10,19 +10,19 @@
 #define HPM_OWR_H
 
 typedef struct {
-    __RW uint32_t CTRL;                        /* 0x0: Control Register */
-    __RW uint32_t DIV_CFG;                     /* 0x4:  */
-    __RW uint32_t RESET;                       /* 0x8:  */
-    __RW uint32_t CMD;                         /* 0xC:  */
-    __RW uint32_t DATA;                        /* 0x10:  */
-    __R  uint8_t  RESERVED0[64];               /* 0x14 - 0x53: Reserved */
-    __RW uint32_t RX_CNT;                      /* 0x54:  */
-    __RW uint32_t GLB_CFG;                     /* 0x58:  */
-    __R  uint8_t  RESERVED1[4];                /* 0x5C - 0x5F: Reserved */
-    __RW uint32_t DMA_EN;                      /* 0x60:  */
-    __R  uint8_t  RESERVED2[12];               /* 0x64 - 0x6F: Reserved */
-    __W  uint32_t IRQ_STS;                     /* 0x70:  */
-    __RW uint32_t IRQ_EN;                      /* 0x74:  */
+    HPM_REG_RW uint32_t CTRL;                        /* 0x0: Control Register */
+    HPM_REG_RW uint32_t DIV_CFG;                     /* 0x4:  */
+    HPM_REG_RW uint32_t RESET;                       /* 0x8:  */
+    HPM_REG_RW uint32_t CMD;                         /* 0xC:  */
+    HPM_REG_RW uint32_t DATA;                        /* 0x10:  */
+    HPM_REG_RO uint8_t  RESERVED0[64];               /* 0x14 - 0x53: Reserved */
+    HPM_REG_RW uint32_t RX_CNT;                      /* 0x54:  */
+    HPM_REG_RW uint32_t GLB_CFG;                     /* 0x58:  */
+    HPM_REG_RO uint8_t  RESERVED1[4];                /* 0x5C - 0x5F: Reserved */
+    HPM_REG_RW uint32_t DMA_EN;                      /* 0x60:  */
+    HPM_REG_RO uint8_t  RESERVED2[12];               /* 0x64 - 0x6F: Reserved */
+    HPM_REG_WO uint32_t IRQ_STS;                     /* 0x70:  */
+    HPM_REG_RW uint32_t IRQ_EN;                      /* 0x74:  */
 } OWR_Type;
 
 

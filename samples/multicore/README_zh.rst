@@ -52,11 +52,11 @@ Core0在启动时，会将 **sec_core_img.c**  里面的内容复制到Core1的I
 
 - 首先，编译Core1 Project
 
-  - 由于Core1 Project自动编译使用的是RISC-V GCC工具链，若用户需要使用Segger Embeded Studio的工具链，则用Segger Embeded Studio打开Core1 Project并执行编译。
+  - 由于Core1 Project自动编译使用的是RISC-V GCC工具链，若用户需要使用Segger Embedded Studio的工具链，则用Segger Embedded Studio打开Core1 Project并执行编译。
 
 - 然后，编译Core0 Project
 
-  - 若用户需要使用Segger Embeded Studio的工具链，则用Segger Embeded Studio打开Core0 Project并执行编译。
+  - 若用户需要使用Segger Embedded Studio的工具链，则用Segger Embedded Studio打开Core0 Project并执行编译。
 
 - 注意：
 

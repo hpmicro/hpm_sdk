@@ -106,7 +106,7 @@ I2C初始化
 
   .. code-block:: c
 
-        void hpm_i2c_initialize(hpm_i2c_context_t *context);
+        hpm_stat_t hpm_i2c_initialize(hpm_i2c_context_t *context);
 
 - **举例**: 实例化I2C0，设置I2C0为主机模式，1Mhz速度，7bit地址模式，地址寄存器传输采用大端模式。
 
@@ -134,6 +134,7 @@ DMA配置
 ^^^^^^^
 
 - 若使用非阻塞读写接口，需要进行这一步配置
+- 传输缓冲区必须保持有效，收到对应的DMA/I2C传输完成通知后，才能处理接收数据或复用缓冲区。
 - 通过 ``hpm_i2c_dma_mgr_install_callback`` API 进行 DMA 初始化并注册回调函数。在使用非阻塞（non-blocking）API 进行数据传输时，必须调用此函数。如果不需要回调函数，可以传递 NULL 作为回调参数。
 - 该函数的主要功能是将用户提供的DMA传输完成回调函数安装到给定的I2C上下文中。这样做可以确保在DMA传输完成后，系统能够自动调用用户的回调函数进行后续处理。
 
@@ -141,7 +142,7 @@ DMA配置
 
   .. code-block:: c
 
-        hpm_stat_t hpm_i2c_dma_mgr_install_callback(hpm_i2c_context_t *context, hpm_i2c_dma_complete_cb complete)
+        hpm_stat_t hpm_i2c_dma_mgr_install_callback(hpm_i2c_context_t *context, hpm_i2c_dma_complete_cb complete);
 
   - 参数说明
 
@@ -172,20 +173,20 @@ DMA配置
 
          /* 定义回调函数 */
         void my_dma_complete_callback(uint32_t channel) {
-            printf("DMA transfer on channel %d completed.\n", channel);
+            printf("DMA transfer on channel %lu completed.\n", (unsigned long)channel);
         }
         int main(void) {
             hpm_i2c_context_t i2c_context;
             /* 初始化I2C上下文... 不做列举 */
 
             /* 注册DMA传输完成回调 */
-            hpm_stat_t result = hpm_i2c_dma_install_callback(&i2c_context, my_dma_complete_callback);
+            hpm_stat_t result = hpm_i2c_dma_mgr_install_callback(&i2c_context, my_dma_complete_callback);
 
             if (result == status_success) {
                 printf("Callback installed successfully.\n");
                 /* 继续进行DMA传输设置和启动传输... */
             } else {
-                printf("Failed to install callback. Error code: %d\n", result);
+                printf("Failed to install callback. Error code: %lu\n", (unsigned long)result);
             }
 
             /* TODO */
@@ -212,7 +213,7 @@ DMA配置
 
     .. code-block:: c
 
-        hpm_stat_t hpm_i2c_master_write_blocking(hpm_i2c_context_t *context, uint16_t device_address,  uint8_t *buf, uint32_t size, uint32_t timeout)
+        hpm_stat_t hpm_i2c_master_write_blocking(hpm_i2c_context_t *context, uint16_t device_address,  uint8_t *buf, uint32_t size, uint32_t timeout);
 
     - 参数说明
 
@@ -275,14 +276,14 @@ DMA配置
             printf("Data successfully written to I2C slave.\n");
         } else {
             /* 写入失败，处理错误情况 */
-            printf("Failed to write data to I2C slave. Error code: %d\n", result);
+            printf("Failed to write data to I2C slave. Error code: %lu\n", (unsigned long)result);
         }
 
   - ``hpm_i2c_master_read_blocking`` API函数原型:
 
     .. code-block:: c
 
-        hpm_stat_t hpm_i2c_master_read_blocking(hpm_i2c_context_t *context, uint16_t device_address,  uint8_t *buf, uint32_t size, uint32_t timeout)
+        hpm_stat_t hpm_i2c_master_read_blocking(hpm_i2c_context_t *context, uint16_t device_address,  uint8_t *buf, uint32_t size, uint32_t timeout);
 
     - 参数说明
 
@@ -347,7 +348,7 @@ DMA配置
             /* 这里可以对received_data进行处理 */
         } else {
             /* 读取失败，处理错误情况 */
-            printf("Failed to read data from I2C slave. Error code: %d\n", result);
+            printf("Failed to read data from I2C slave. Error code: %lu\n", (unsigned long)result);
         }
 
 - hpm_i2c_master_seq_transfer_blocking 序列传输阻塞操作
@@ -409,7 +410,7 @@ DMA配置
         uint8_t received_data[10]; /* 接收数据的缓冲区 */
         uint32_t size = sizeof(received_data); /* 缓冲区大小 */
         uint32_t timeout = 1000; /* 超时时间设置为1秒 */
-        uint16_t register_address = 0x01; /* 要读取的寄存器地址 */
+        uint8_t register_address[2] = {0x01, 0x00}; /* 要读取的寄存器地址 */
         uint8_t flags = I2C_WR | I2C_NO_STOP; /* 写入操作, 不发送停止条件 */
         /* 初始化I2C上下文... 不做列举 */
         /* 使用hpm_i2c_master_seq_transfer_blocking函数写入从设备的目标寄存器地址 */
@@ -417,7 +418,7 @@ DMA配置
             &i2c_context,
             device_address,
             flags,
-            &register_address,
+            register_address,
             sizeof(register_address),
             timeout
         );
@@ -439,11 +440,11 @@ DMA配置
                 /* 这里可以对received_data进行处理 */
             } else {
                 /* 读取失败，处理错误情况 */
-                printf("Failed to read data from I2C slave. Error code: %d\n", result);
+                printf("Failed to read data from I2C slave. Error code: %lu\n", (unsigned long)result);
             }
         } else {
             /* 读取失败，处理错误情况 */
-            printf("Failed to read data from I2C slave. Error code: %d\n", result);
+            printf("Failed to read data from I2C slave. Error code: %lu\n", (unsigned long)result);
         }
 
 - **带地址寄存器读写操作**：用于I2C主模式下向从设备写入地址和数据的阻塞操作。它会等待直到地址和数据传输完成或超时
@@ -454,7 +455,7 @@ DMA配置
     .. code-block:: c
 
         hpm_stat_t hpm_i2c_master_addr_write_blocking(hpm_i2c_context_t *context, const uint16_t device_address, uint32_t addr, uint8_t addr_size,
-                                   uint8_t *buf, uint32_t buf_size, uint32_t timeout)
+                                   uint8_t *buf, uint32_t buf_size, uint32_t timeout);
 
     - 参数说明
 
@@ -523,14 +524,14 @@ DMA配置
             printf("Data successfully written to I2C slave.\n");
         } else {
             // 写入失败，处理错误情况
-            printf("Failed to write data to I2C slave. Error code: %d\n", result);
+            printf("Failed to write data to I2C slave. Error code: %lu\n", (unsigned long)result);
         }
 
   - ``hpm_i2c_master_addr_read_blocking`` API函数原型:
 
     .. code-block:: c
 
-        hpm_stat_t hpm_i2c_master_addr_read_blocking(hpm_i2c_context_t *context, const uint16_t device_address, uint32_t addr, uint8_t addr_size, uint8_t *buf, uint32_t buf_size, uint32_t timeout)
+        hpm_stat_t hpm_i2c_master_addr_read_blocking(hpm_i2c_context_t *context, const uint16_t device_address, uint32_t addr, uint8_t addr_size, uint8_t *buf, uint32_t buf_size, uint32_t timeout);
 
     - 参数说明
 
@@ -589,8 +590,7 @@ DMA配置
 
         /* 初始化I2C上下文... 不做列举 */
 
-        /* 使用假设存在的hpm_i2c_master_addr_read_blocking函数从设备读取数据 */
-        /* 注意：这里假设存在一个名为hpm_i2c_master_addr_read_blocking的函数，它允许指定寄存器地址 */
+        /* 从指定寄存器地址读取数据 */
         hpm_stat_t result = hpm_i2c_master_addr_read_blocking(
             &i2c_context,
             device_address,
@@ -609,10 +609,8 @@ DMA配置
             }
         } else {
             /* 读取失败，处理错误情况 */
-            printf("Failed to read data from I2C slave. Error code: %d\n", result);
+            printf("Failed to read data from I2C slave. Error code: %lu\n", (unsigned long)result);
         }
-
-
 
 从机模式
 ^^^^^^^^
@@ -624,7 +622,7 @@ DMA配置
 
     .. code-block:: c
 
-        hpm_stat_t hpm_i2c_slave_write_blocking(hpm_i2c_context_t *context,  uint8_t *buf, uint32_t size, uint32_t timeout)
+        hpm_stat_t hpm_i2c_slave_write_blocking(hpm_i2c_context_t *context,  uint8_t *buf, uint32_t size, uint32_t timeout);
 
     - 参数说明
 
@@ -676,7 +674,7 @@ DMA配置
 
     .. code-block:: c
 
-        hpm_stat_t hpm_i2c_slave_read_blocking(hpm_i2c_context_t *context,  uint8_t *buf, uint32_t size, uint32_t timeout)
+        hpm_stat_t hpm_i2c_slave_read_blocking(hpm_i2c_context_t *context,  uint8_t *buf, uint32_t size, uint32_t timeout);
 
     - 参数说明
 
@@ -739,7 +737,7 @@ DMA配置
 
     .. code-block:: c
 
-        hpm_stat_t hpm_i2c_master_write_nonblocking(hpm_i2c_context_t *context, uint16_t device_address, uint8_t *buf, uint32_t size)
+        hpm_stat_t hpm_i2c_master_write_nonblocking(hpm_i2c_context_t *context, uint16_t device_address, uint8_t *buf, uint32_t size);
 
     - 参数说明
 
@@ -764,7 +762,7 @@ DMA配置
 
     - 返回值：
 
-      - ``status_success``: 如果写操作成功完成
+      - ``status_success``: 如果传输成功启动
 
       - ``status_invalid_argument``: 如果提供的size超过了硬件支持的最大传输计数值
 
@@ -782,7 +780,7 @@ DMA配置
         uint32_t size = sizeof(data_to_send); // 数据大小
         /* 初始化I2C上下文... 不做列举 */
         /* DMA配置... 不做列举 */
-        /* 使用hpm_i2c_master_read_blocking函数从设备读取数据 */
+        /* 启动非阻塞I2C传输 */
         hpm_stat_t result = hpm_i2c_master_write_nonblocking(
             &i2c_context,
             device_address,
@@ -792,7 +790,7 @@ DMA配置
         if (result == status_success) {
             printf("Data transmission started successfully\n");
         } else {
-            printf("Failed to start data transmission. Error code: %d\n", result);
+            printf("Failed to start data transmission. Error code: %lu\n", (unsigned long)result);
         }
 
         /* TODO 由于是非阻塞操作，函数会立即返回，允许程序继续执行其他任务。比如等待此次传输完成 */
@@ -801,7 +799,7 @@ DMA配置
 
     .. code-block:: c
 
-        hpm_stat_t hpm_i2c_master_read_nonblocking(hpm_i2c_context_t *context, uint16_t device_address,  uint8_t *buf, uint32_t size)
+        hpm_stat_t hpm_i2c_master_read_nonblocking(hpm_i2c_context_t *context, uint16_t device_address,  uint8_t *buf, uint32_t size);
 
     - 参数说明
 
@@ -826,7 +824,7 @@ DMA配置
 
     - 返回值：
 
-      - ``status_success``: 如果写操作成功完成
+      - ``status_success``: 如果传输成功启动
 
       - ``status_invalid_argument``: 如果提供的size超过了硬件支持的最大传输计数值
 
@@ -844,7 +842,7 @@ DMA配置
         uint32_t size = sizeof(received_data); /* 缓冲区大小 */
         /* 初始化I2C上下文... 不做列举 */
         /* DMA配置... 不做列举 */
-        /* 使用hpm_i2c_master_read_blocking函数从设备读取数据 */
+        /* 启动非阻塞I2C传输 */
         hpm_stat_t result = hpm_i2c_master_read_nonblocking(
             &i2c_context,
             device_address,
@@ -855,7 +853,7 @@ DMA配置
         if (result == status_success) {
             printf("Data transmission started successfully\n");
         } else {
-            printf("Failed to start data transmission. Error code: %d\n", result);
+            printf("Failed to start data transmission. Error code: %lu\n", (unsigned long)result);
         }
 
         /* TODO 由于是非阻塞操作，函数会立即返回，允许程序继续执行其他任务。比如等待此次传输完成 */
@@ -893,13 +891,11 @@ DMA配置
              - 缓冲区中数据的字节数
 
     - 返回值：
-      - ``status_success``: 如果序列传输成功完成。
+      - ``status_success``: 如果序列传输成功启动。
 
       - ``status_invalid_argument``: 如果提供的size超过了硬件支持的最大传输计数值
 
       - ``status_i2c_no_addr_hit``: 如果目标地址上没有检测到设备响应
-
-      - ``status_i2c_transmit_not_completed``:  如果在传输结束前数据计数器与预期不符
 
     - **举例**: 一个I2C主设备，通过I2C总线向从设备的读取某个寄存器地址的数据值
 
@@ -911,7 +907,7 @@ DMA配置
         /* 准备接收数据的缓冲区和其大小 */
         uint8_t received_data[10]; /* 接收数据的缓冲区 */
         uint32_t size = sizeof(received_data); /* 缓冲区大小 */
-        uint16_t register_address = 0x01; /* 要读取的寄存器地址 */
+        uint8_t register_address[2] = {0x01, 0x00}; /* 要读取的寄存器地址 */
         uint8_t flags = I2C_WR | I2C_NO_STOP; /* 写入操作, 不发送停止条件 */
         /* 初始化I2C上下文... 不做列举 */
         /* 使用hpm_i2c_master_seq_transfer_nonblocking函数写入从设备的目标寄存器地址 */
@@ -919,8 +915,8 @@ DMA配置
             &i2c_context,
             device_address,
             flags,
-            &register_address,
-            sizeof(register_address),
+            register_address,
+            sizeof(register_address)
         );
 
         if (result == status_success) {
@@ -939,10 +935,10 @@ DMA配置
             if (result == status_success) {
                 printf("Data reception started successfully\n");
             } else {
-                printf("Failed to start data reception. Error code: %d\n", result);
+                printf("Failed to start data reception. Error code: %lu\n", (unsigned long)result);
             }
         } else {
-            printf("Failed to start data transmission. Error code: %d\n", result);
+            printf("Failed to start data transmission. Error code: %lu\n", (unsigned long)result);
         }
 
 
@@ -953,7 +949,7 @@ DMA配置
 
     .. code-block:: c
 
-        hpm_stat_t hpm_i2c_master_addr_write_nonblocking(hpm_i2c_context_t *context, const uint16_t device_address, uint32_t addr, uint8_t addr_size, uint8_t *buf, uint32_t buf_size)
+        hpm_stat_t hpm_i2c_master_addr_write_nonblocking(hpm_i2c_context_t *context, const uint16_t device_address, uint32_t addr, uint8_t addr_size, uint8_t *buf, uint32_t buf_size);
 
     - 参数说明
 
@@ -984,7 +980,7 @@ DMA配置
 
     - 返回值：
 
-      - ``status_success``: 如果写操作成功完成
+      - ``status_success``: 如果传输成功启动
 
       - ``status_invalid_argument``: 如果提供的addr_size或buf_size不符合要求，或者总数据长度超过了硬件支持的最大传输计数值
 
@@ -1014,7 +1010,7 @@ DMA配置
         if (result == status_success) {
             printf("Data transmission started successfully\n");
         } else {
-            printf("Failed to start data transmission. Error code: %d\n", result);
+            printf("Failed to start data transmission. Error code: %lu\n", (unsigned long)result);
         }
 
         /* TODO 由于是非阻塞操作，函数会立即返回，允许程序继续执行其他任务。比如等待此次传输完成 */
@@ -1023,7 +1019,7 @@ DMA配置
 
     .. code-block:: c
 
-        hpm_stat_t hpm_i2c_master_addr_read_nonblocking(hpm_i2c_context_t *context, const uint16_t device_address, uint32_t addr, uint8_t addr_size, uint8_t *buf, uint32_t buf_size)
+        hpm_stat_t hpm_i2c_master_addr_read_nonblocking(hpm_i2c_context_t *context, const uint16_t device_address, uint32_t addr, uint8_t addr_size, uint8_t *buf, uint32_t buf_size);
 
     - 参数说明
 
@@ -1054,7 +1050,7 @@ DMA配置
 
     - 返回值：
 
-      - ``status_success``: 如果写操作成功完成
+      - ``status_success``: 如果传输成功启动
 
       - ``status_invalid_argument``: 如果提供的addr_size或buf_size不符合要求，或者总数据长度超过了硬件支持的最大传输计数值
 
@@ -1075,12 +1071,10 @@ DMA配置
         uint32_t addr = 0x01; /* 目标寄存器地址，根据实际需求修改 */
         uint8_t addr_size = 1; /* 寄存器地址大小为1字节 */
         uint32_t size = sizeof(received_data); /* 数据大小 */
-        uint32_t timeout = 1000; /* 超时时间设置为1秒 */
 
         /* 初始化I2C上下文... 不做列举 */
 
-        /* 使用假设存在的hpm_i2c_master_addr_read_blocking函数从设备读取数据 */
-        /* 注意：这里假设存在一个名为hpm_i2c_master_addr_read_blocking的函数，它允许指定寄存器地址 */
+        /* 启动指定寄存器地址的非阻塞读取 */
         hpm_stat_t result = hpm_i2c_master_addr_read_nonblocking(
             &i2c_context,
             device_address,
@@ -1093,7 +1087,7 @@ DMA配置
         if (result == status_success) {
             printf("Data transmission started successfully\n");
         } else {
-            printf("Failed to start data transmission. Error code: %d\n", result);
+            printf("Failed to start data transmission. Error code: %lu\n", (unsigned long)result);
         }
 
         /* TODO 由于是非阻塞操作，函数会立即返回，允许程序继续执行其他任务。比如等待此次传输完成 */
@@ -1108,7 +1102,7 @@ DMA配置
 
     .. code-block:: c
 
-        hpm_stat_t hpm_i2c_slave_write_nonblocking(hpm_i2c_context_t *context,  uint8_t *buf, uint32_t size)
+        hpm_stat_t hpm_i2c_slave_write_nonblocking(hpm_i2c_context_t *context,  uint8_t *buf, uint32_t size);
 
     - 参数说明
 
@@ -1130,11 +1124,11 @@ DMA配置
 
     - 返回值：
 
-      - ``status_success``: 如果写操作成功完成。
+      - ``status_success``: 如果传输成功启动。
 
       - ``status_invalid_argument``: 如果提供的size超过了硬件支持的最大传输计数值
 
-    - **举例**: 一个I2C从设备，想要响应来自主设备的写请求并发送一些数据:
+    - **举例**: 一个I2C从设备，想要响应来自主设备的读请求并发送数据:
 
     .. code-block:: c
 
@@ -1143,7 +1137,7 @@ DMA配置
         uint8_t data_to_send[] = {0x01, 0x02, 0x03};
         hpm_stat_t result = hpm_i2c_slave_write_nonblocking(&context, data_to_send, sizeof(data_to_send));
         if (result == status_success) {
-             /* 成功处理写请求 */
+             /* DMA传输已启动，需等待完成后再使用或复用缓冲区 */
         } else {
             /* 处理错误情况 */
         }
@@ -1153,7 +1147,7 @@ DMA配置
 
     .. code-block:: c
 
-        hpm_stat_t hpm_i2c_slave_read_nonblocking(hpm_i2c_context_t *context,  uint8_t *buf, uint32_t size)
+        hpm_stat_t hpm_i2c_slave_read_nonblocking(hpm_i2c_context_t *context,  uint8_t *buf, uint32_t size);
 
     - 参数说明
 
@@ -1175,11 +1169,11 @@ DMA配置
 
     - 返回值：
 
-      - ``status_success``: 如果写操作成功完成
+      - ``status_success``: 如果传输成功启动
 
       - ``status_invalid_argument``: 如果提供的size超过了硬件支持的最大传输计数值
 
-    - **举例**: 一个I2C从设备，想要响应来自主设备的写请求并发送一些数据:
+    - **举例**: 一个I2C从设备，想要接收主设备写入的数据:
 
     .. code-block:: c
 
@@ -1188,7 +1182,7 @@ DMA配置
         uint8_t received_data[10];
         hpm_stat_t result = hpm_i2c_slave_read_nonblocking(&context, received_data, sizeof(received_data));
         if (result == status_success) {
-             /* 成功处理写请求 */
+             /* DMA传输已启动，需等待完成后再使用或复用缓冲区 */
         } else {
             /* 处理错误情况 */
         }
@@ -1204,7 +1198,7 @@ DMA配置
 
     .. code-block:: c
 
-        dma_resource_t *hpm_i2c_get_dma_mgr_resource(hpm_i2c_context_t *context)
+        dma_resource_t *hpm_i2c_get_dma_mgr_resource(hpm_i2c_context_t *context);
 
 - **举例** : 如何使用 hpm_i2c_get_dma_mgr_resource 函数获取DMA通道资源以及获取到DMA通道资源后如何使用DMA通道资源
     .. code-block:: c
@@ -1217,7 +1211,7 @@ DMA配置
                 /* 成功获取DMA通道资源 */
                 printf("I2C DMA channel resource obtained successfully.\n");
                 /* 打印获取到的DMA通道资源占用的DMA实例以及DMA通道 */
-                printf("i2c DMA instance: %d, i2c DMA channel: %d\n", i2c_dma_resource->dma_instance, i2c_dma_resource->dma_channel);
+                printf("i2c DMA instance: %p, i2c DMA channel: %lu\n", (void *)i2c_dma_resource->base, (unsigned long)i2c_dma_resource->channel);
                 /* 改变DMA资源的中断优先级为1*/
                 dma_mgr_enable_dma_irq_with_priority(i2c_dma_resource, 1);
             }

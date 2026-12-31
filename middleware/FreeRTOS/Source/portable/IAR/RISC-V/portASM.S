@@ -1,5 +1,5 @@
 /*
- * FreeRTOS Kernel V10.5.1
+ * FreeRTOS Kernel V11.3.1
  * Copyright (C) 2021 Amazon.com, Inc. or its affiliates.  All Rights Reserved.
  *
  * SPDX-License-Identifier: MIT
@@ -99,6 +99,7 @@ definitions. */
     EXTERN pullNextTime
     EXTERN uxTimerIncrementsForOneTick /* size_t type so 32-bit on 32-bit core and 64-bits on 64-bit core. */
     EXTERN xTaskReturnAddress
+    EXTERN freertos_restore_context_from_stack
 
 #define freertos_risc_v_application_interrupt_handler portasmHANDLE_INTERRUPT
 /*-----------------------------------------------------------*/
@@ -144,7 +145,7 @@ portUPDATE_MTIMER_COMPARE_REGISTER MACRO
  * for the function is as per the other ports:
  * StackType_t *pxPortInitialiseStack( StackType_t *pxTopOfStack, TaskFunction_t pxCode, void *pvParameters );
  *
- * As per the standard RISC-V ABI pxTopcOfStack is passed in in a0, pxCode in
+ * As per the standard RISC-V ABI pxTopOfStack is passed in in a0, pxCode in
  * a1, and pvParameters in a2.  The new top of stack is passed out in a0.
  *
  * RISC-V maps registers to ABI names as follows (X1 to X31 integer registers
@@ -164,11 +165,10 @@ portUPDATE_MTIMER_COMPARE_REGISTER MACRO
  * x18-27        s2-11       Saved registers                   Callee
  * x28-31        t3-6        Temporaries                       Caller
  *
- * The RISC-V context is saved t FreeRTOS tasks in the following stack frame,
+ * The RISC-V context is saved to FreeRTOS tasks in the following stack frame,
  * where the global and thread pointers are currently assumed to be constant so
  * are not saved:
  *
- * mstatus
  * xCriticalNesting
  * x31
  * x30
@@ -198,6 +198,8 @@ portUPDATE_MTIMER_COMPARE_REGISTER MACRO
  * x6
  * x5
  * portTASK_RETURN_ADDRESS
+ * [FPU registers (when enabled/available) go here]
+ * mstatus
  * [chip specific registers go here]
  * pxCode
  */
@@ -205,50 +207,47 @@ portUPDATE_MTIMER_COMPARE_REGISTER MACRO
     ALIGN 2
     CODE
 pxPortInitialiseStack:
-    csrr t0, CSR_MSTATUS					/* Obtain current mstatus value. */
-    andi t0, t0, ~0x8                   /* Ensure interrupts are disabled when the stack is restored within an ISR.  Required when a task is created after the schedulre has been started, otherwise interrupts would be disabled anyway. */
-#ifdef __riscv_flen
-    addi t1, x0, 0x388                   /* Generate the value 0x3880, which are the MPIE and MPP bits to set and FS bits to 1 in mstatus. */
+    addi a0, a0, -portWORD_SIZE         /* Space for critical nesting count. */
+    store_x x0, 0(a0)                   /* Critical nesting count starts at 0 for every task. */
+
+#ifdef __riscv_32e
+    addi a0, a0, -(6 * portWORD_SIZE)   /* Space for registers x10-x15. */
 #else
-    addi t1, x0, 0x188                   /* Generate the value 0x1880, which are the MPIE and MPP bits to set in mstatus. */
+    addi a0, a0, -(22 * portWORD_SIZE)  /* Space for registers x10-x31. */
 #endif
+    store_x a2, 0(a0)                   /* Task parameters (pvParameters parameter) goes into register x10/a0 on the stack. */
+
+    addi a0, a0, -(6 * portWORD_SIZE)   /* Space for registers x5-x9 + taskReturnAddress (register x1). */
+    load_x t0, xTaskReturnAddress
+    store_x t0, 0(a0)                   /* Return address onto the stack. */
+
+    csrr t0, CSR_MSTATUS                    /* Obtain current mstatus value. */
+    andi t0, t0, ~0x8                   /* Ensure interrupts are disabled when the stack is restored within an ISR.  Required when a task is created after the scheduler has been started, otherwise interrupts would be disabled anyway. */
+    addi t1, x0, 0x188                  /* Generate the value 0x1880, which are the MPIE=1 and MPP=M_Mode in mstatus. */
     slli t1, t1, 4
     or t0, t0, t1                       /* Set MPIE and MPP bits in mstatus value. */
 
-    addi a0, a0, -(2 * portWORD_SIZE)   /* Move double portWORD_SIZE to align 16 bytes */
-    store_x t0, 0(a0)                   /* mstatus onto the stack. */
-    addi a0, a0, -portWORD_SIZE         /* Space for critical nesting count. */
-    store_x x0, 0(a0)                   /* Critical nesting count starts at 0 for every task. */
-#ifdef __riscv_32e
-    addi a0, a0, -(6 * portWORD_SIZE)   /* Space for registers x11-x15. */
-#else
-    addi a0, a0, -(22 * portWORD_SIZE)  /* Space for registers x11-x31. */
+#ifdef __riscv_flen
+    /* A new task has no saved FPU context. */
+    li t1, ~MSTATUS_FS_MASK
+    and t0, t0, t1
+    li t1, MSTATUS_FS_INITIAL
+    or t0, t0, t1
 #endif
-    store_x a2, 0(a0)                   /* Task parameters (pvParameters parameter) goes into register X10/a0 on the stack. */
-    addi a0, a0, -(6 * portWORD_SIZE)   /* Space for registers x5-x9. */
-    load_x t0, xTaskReturnAddress
-    store_x t0, 0(a0)                   /* Return address onto the stack. */
+
+
+    addi a0, a0, -portWORD_SIZE
+    store_x t0, 0(a0)                   /* mstatus onto the stack. */
+
     addi t0, x0, portasmADDITIONAL_CONTEXT_SIZE /* The number of chip specific additional registers. */
 chip_specific_stack_frame:              /* First add any chip specific registers to the stack frame being created. */
-    beq t0, x0, no_more_regs			/* No more chip specific registers to save. */
+    beq t0, x0, no_more_regs                      /* No more chip specific registers to save. */
     addi a0, a0, -portWORD_SIZE         /* Make space for chip specific register. */
     store_x x0, 0(a0)                   /* Give the chip specific register an initial value of zero. */
     addi t0, t0, -1                     /* Decrement the count of chip specific registers remaining. */
     j chip_specific_stack_frame         /* Until no more chip specific registers. */
 no_more_regs:
 
-#ifdef __riscv_flen
-    add a0, a0, -portFPU_CONTEXT_SIZE
-    mv t2, a0
-    addi t0, x0, portFPU_CONTEXT_SIZE
-fpu_specific_stack_frame:
-    beq t0, x0, fpu_stack_init_done      /* No more chip specific registers to save. */
-    store_x x0, 0(t2)                    /* Give the chip specific register an initial value of zero. */
-    addi t2, t2, portWORD_SIZE           /* Make space for chip specific register. */
-    addi t0, t0, -portWORD_SIZE          /* Decrement the count of chip specific registers remaining. */
-    j fpu_specific_stack_frame           /* Until no more chip specific registers. */
-fpu_stack_init_done:
-#endif
     addi a0, a0, -portWORD_SIZE
     store_x a1, 0(a0)                   /* mret value (pxCode parameter) onto the stack. */
     ret
@@ -260,55 +259,9 @@ fpu_stack_init_done:
 xPortStartFirstTask:
     load_x  sp, pxCurrentTCB            /* Load pxCurrentTCB. */
     load_x  sp, 0( sp )                 /* Read sp from first TCB member. */
-
-    load_x  x1, 0( sp ) /* Note for starting the scheduler the exception return address is used as the function return address. */
-
-#ifdef __riscv_flen
-    portasmRESTORE_FPU_REGISTERS
-#endif
-    portasmRESTORE_ADDITIONAL_REGISTERS /* Defined in freertos_risc_v_chip_specific_extensions.h to restore any registers unique to the RISC-V implementation. */
-
-    load_x  x7, 4 * portWORD_SIZE( sp )     /* t2 */
-    load_x  x8, 5 * portWORD_SIZE( sp )     /* s0/fp */
-    load_x  x9, 6 * portWORD_SIZE( sp )     /* s1 */
-    load_x  x10, 7 * portWORD_SIZE( sp )    /* a0 */
-    load_x  x11, 8 * portWORD_SIZE( sp )    /* a1 */
-    load_x  x12, 9 * portWORD_SIZE( sp )    /* a2 */
-    load_x  x13, 10 * portWORD_SIZE( sp )   /* a3 */
-    load_x  x14, 11 * portWORD_SIZE( sp )   /* a4 */
-    load_x  x15, 12 * portWORD_SIZE( sp )   /* a5 */
-    load_x  x16, 13 * portWORD_SIZE( sp )   /* a6 */
-    load_x  x17, 14 * portWORD_SIZE( sp )   /* a7 */
-#ifndef __riscv_32e
-    load_x  x18, 15 * portWORD_SIZE( sp )   /* s2 */
-    load_x  x19, 16 * portWORD_SIZE( sp )   /* s3 */
-    load_x  x20, 17 * portWORD_SIZE( sp )   /* s4 */
-    load_x  x21, 18 * portWORD_SIZE( sp )   /* s5 */
-    load_x  x22, 19 * portWORD_SIZE( sp )   /* s6 */
-    load_x  x23, 20 * portWORD_SIZE( sp )   /* s7 */
-    load_x  x24, 21 * portWORD_SIZE( sp )   /* s8 */
-    load_x  x25, 22 * portWORD_SIZE( sp )   /* s9 */
-    load_x  x26, 23 * portWORD_SIZE( sp )   /* s10 */
-    load_x  x27, 24 * portWORD_SIZE( sp )   /* s11 */
-    load_x  x28, 25 * portWORD_SIZE( sp )   /* t3 */
-    load_x  x29, 26 * portWORD_SIZE( sp )   /* t4 */
-    load_x  x30, 27 * portWORD_SIZE( sp )   /* t5 */
-    load_x  x31, 28 * portWORD_SIZE( sp )   /* t6 */
-#endif
-
-    load_x  x5, portCRITICAL_NESTING_OFFSET * portWORD_SIZE( sp )    /* Obtain xCriticalNesting value for this task from task's stack. */
-    load_x  x6, pxCriticalNesting           /* Load the address of xCriticalNesting into x6. */
-    store_x x5, 0( x6 )                     /* Restore the critical nesting value for this task. */
-
-    load_x  x5, portMSTATUS_OFFSET * portWORD_SIZE( sp )    /* Initial mstatus into x5 (t0). */
-    addi    x5, x5, 0x08                    /* Set MIE bit so the first task starts with interrupts enabled - required as returns with ret not eret. */
-    csrrw   x0, CSR_MSTATUS, x5             /* Interrupts enabled from here! */
-
-    load_x  x5, 2 * portWORD_SIZE( sp )     /* Initial x5 (t0) value. */
-    load_x  x6, 3 * portWORD_SIZE( sp )     /* Initial x6 (t1) value. */
-
-    addi    sp, sp, portCONTEXT_SIZE
-    ret
+    /* Use the same header and register restore as an interrupt return.
+     * mret enables interrupts only after sp and all GPRs are restored. */
+    j freertos_restore_context_from_stack
 /*-----------------------------------------------------------*/
 
     SECTION `.isr_vector`:CODE:NOROOT(2)
@@ -375,10 +328,12 @@ asynchronous_interrupt:
     store_x a1, 0( sp )                 /* Asynchronous interrupt so save unmodified exception return address. */
     csrr t0, mscratch                   /* Only save SP in not nested situation */
 #if portIRQ_PREEMPTIVE                  /* If we enable irq preemptive */
+    mv s0, sp
     bne t0, x0, skip_switch_stack0
 #endif
     load_x sp, xISRStackTop             /* Switch to ISR stack. */
 skip_switch_stack0:
+    andi sp, sp, -portISR_STACK_ALIGNMENT
     addi t0, t0, 1
     csrw mscratch, t0                   /* Increase nested value */
     j handle_interrupt
@@ -388,10 +343,12 @@ synchronous_exception:
     store_x a1, 0( sp )                 /* Save updated exception return address. */
     csrr t0, mscratch                   /* Only save SP in not nested situation */
 #if portIRQ_PREEMPTIVE                  /* If we enable irq preemptive */
+    mv s0, sp
     bne t0, x0, skip_switch_stack1
 #endif
     load_x sp, xISRStackTop             /* Switch to ISR stack. */
 skip_switch_stack1:
+    andi sp, sp, -portISR_STACK_ALIGNMENT
     addi t0, t0, 1
     csrw mscratch, t0                   /* Increase nested value */
     j handle_exception
@@ -454,13 +411,15 @@ handle_exception:
     /* Disable task scheduler, if it's already in ISR */
     addi t1, t0, -1
 #if defined(CONFIG_SEGGER_SYSVIEW) && (CONFIG_SEGGER_SYSVIEW != 0)
-    bgtz t1, _record_exit_ecall
+    mv s1, t1
+    bgtz s1, _record_exit_ecall
 _record_exit_ecall_to_scheduler:
     call traceISR_EXIT_TO_SCHEDULER
     j _record_exit_end
 _record_exit_ecall:
     call traceISR_EXIT
 _record_exit_end:
+    mv t1, s1
 #endif
     bgtz t1, processed_source
     call vTaskSwitchContext

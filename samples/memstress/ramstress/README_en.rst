@@ -1,12 +1,12 @@
-.. _ramsterss_example:
+.. _ramstress_example:
 
-RAMSTERSS example
+RAMSTRESS example
 ==================================
 
 Overview
 --------
 
-RAMSTERSS example project stress test for external memory. It's contain the follow:
+RAMSTRESS example project stress test for external memory. It contains the following:
 
 - algo_fill_selfaddress
 
@@ -62,4 +62,6 @@ When the project runs correctly, and the serial port terminal will output the fo
    =============================================
 
 
-> *notes: The project takes about 50 mintues. wait patiently, please!*
+.. note::
+
+   The project takes about 50 minutes. Wait patiently, please!

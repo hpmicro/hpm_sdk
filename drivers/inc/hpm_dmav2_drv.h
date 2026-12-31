@@ -157,6 +157,23 @@ typedef struct dma_handshake_config {
     uint16_t interrupt_mask;
 } dma_handshake_config_t;
 
+#if defined(HPM_IP_FEATURE_DMAV2_TRGO) && (HPM_IP_FEATURE_DMAV2_TRGO == 1)
+/**
+ * @brief DMA trigger output configuration
+ *
+ * Only four DMA channels support trigger output, ch0 to ch3.
+ * In each channel mask, bit0, bit1, bit2 and bit3 correspond to ch0, ch1, ch2 and ch3, respectively.
+ * A set bit enables the corresponding channel event on that output.
+ * A zero mask disables that event on that output.
+ */
+typedef struct dma_trigger_output_config {
+    uint8_t length;              /**< Trigger pulse length in DMA bus clock cycles, shared by both outputs */
+    uint8_t trg0_full_done_mask; /**< Transfer complete channel mask for trigger output 0. Only ch0 ~ ch3 supported, corresponding to bit0 ~ bit3. */
+    uint8_t trg1_full_done_mask; /**< Transfer complete channel mask for trigger output 1. Only ch0 ~ ch3 supported, corresponding to bit0 ~ bit3. */
+    uint8_t trg0_half_done_mask; /**< Half transfer complete channel mask for trigger output 0. Only ch0 ~ ch3 supported, corresponding to bit0 ~ bit3. */
+    uint8_t trg1_half_done_mask; /**< Half transfer complete channel mask for trigger output 1. Only ch0 ~ ch3 supported, corresponding to bit0 ~ bit3. */
+} dma_trigger_output_config_t;
+#endif
 
 /* @brief DMA specific status */
 enum {
@@ -548,7 +565,8 @@ static inline void dma_set_swap_table(DMAV2_Type *ptr, uint32_t ch_index, uint32
  */
 static inline void dma_abort_channel(DMAV2_Type *ptr, uint32_t ch_index_mask)
 {
-    ptr->CHABORT |= DMAV2_CHABORT_CHABORT_SET(ch_index_mask);
+    /* CHABORT is write-only; do not read-modify-write it. */
+    ptr->CHABORT = DMAV2_CHABORT_CHABORT_SET(ch_index_mask);
 }
 
 /**
@@ -670,6 +688,17 @@ static inline uint32_t dma_check_channel_interrupt_mask(DMAV2_Type *ptr, uint8_t
 }
 
 /**
+ * @brief Check whether DMA is idle
+ * @param [in] ptr DMA base address
+ * @return true DMA is idle
+ * @return false DMA is busy
+ */
+static inline bool dma_is_idle(DMAV2_Type *ptr)
+{
+    return (DMAV2_IDMISC_DMASTATE_GET(ptr->IDMISC) == dmav2_state_idle) ? true : false;
+}
+
+/**
  * @brief   Get default channel config
  *
  * @param[in] ptr DMA base address
@@ -738,17 +767,17 @@ void dma_default_handshake_config(DMAV2_Type *ptr, dma_handshake_config_t *confi
  */
 hpm_stat_t dma_setup_handshake(DMAV2_Type *ptr,  dma_handshake_config_t *pconfig, bool start_transfer);
 
+#if defined(HPM_IP_FEATURE_DMAV2_TRGO) && (HPM_IP_FEATURE_DMAV2_TRGO == 1)
 /**
- * @brief Check whether DMA is idle
- * @param [in] ptr DMA base address
- * @return true DMA is idle
- * @return false DMA is busy
+ * @brief Configure both DMA trigger outputs and their shared pulse length
+ *
+ * @param[in] ptr DMA base address
+ * @param[in] config Trigger output configuration. Only channels 0 to 3 support trigger output.
+ * @retval status_success Configuration applied
+ * @retval status_invalid_argument A channel mask contains bits outside channels 0 to 3
  */
-static inline bool dma_is_idle(DMAV2_Type *ptr)
-{
-    return (DMAV2_IDMISC_DMASTATE_GET(ptr->IDMISC) == dmav2_state_idle) ? true : false;
-}
-
+hpm_stat_t dma_config_trigger_output(DMAV2_Type *ptr, const dma_trigger_output_config_t *config);
+#endif
 
 #ifdef __cplusplus
 }

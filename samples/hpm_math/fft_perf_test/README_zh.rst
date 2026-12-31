@@ -100,7 +100,7 @@ FFT 性能测试示例
 
   .. code-block:: shell
 
-     cmake -GNinja -DBOARD=hpm6750evkmini -DHPM_BUILD_TYPE=ram ..
+     cmake -GNinja -DBOARD=hpm6750evk2 -DHPM_BUILD_TYPE=ram ..
 
 运行现象
 ------------

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 HPMicro
+ * Copyright (c) 2022,2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -11,6 +11,7 @@
 
 #include "hpm_common.h"
 #include "hpm_tsns_regs.h"
+#include "hpm_soc_feature.h"
 
 /**
  * @brief TSNS driver APIs
@@ -26,6 +27,22 @@
  *
  **********************************************************************************************************************/
 #define TSNS_TEMP_SCALE 256
+/* Bandgap settling time after enable, in microseconds. */
+#ifndef TSNS_BANDGAP_SETTLE_US
+#define TSNS_BANDGAP_SETTLE_US (100U)
+#endif
+
+/* Poll budget while waiting out TSNS_BANDGAP_SETTLE_US. */
+#ifndef TSNS_BANDGAP_WAIT_TIMEOUT
+#define TSNS_BANDGAP_WAIT_TIMEOUT (1000000U)
+#endif
+
+/* AGE/VALIDITY/SPEED time base (Hz). TSNS_SOC_TIME_BASE_FREQ overrides the 24 MHz default. */
+#ifndef TSNS_SOC_TIME_BASE_FREQ
+#define TSNS_TIME_BASE_FREQ (24000000UL)
+#else
+#define TSNS_TIME_BASE_FREQ (TSNS_SOC_TIME_BASE_FREQ)
+#endif
 
 typedef enum {
     tsns_clear_min = TSNS_FLAG_RECORD_MIN_CLR_MASK,
@@ -215,7 +232,23 @@ static inline void tsns_enable_limit_trigger_irq(TSNS_Type *ptr)
 }
 
 /**
- * @brief   Set validity of current measured temperature in 24Mhz clock cycles
+ * @brief   Convert a validity time to cycles
+ *
+ * AGE/VALIDITY/SPEED use TSNS_TIME_BASE_FREQ. Callers pass milliseconds.
+ *
+ * @param ms validity time in milliseconds
+ * @return  cycle count for tsns_set_validity
+ */
+static inline uint32_t tsns_validity_cycles_from_ms(uint32_t ms)
+{
+    return ms * (TSNS_TIME_BASE_FREQ / 1000U);
+}
+
+/**
+ * @brief   Set validity in time-base cycles
+ *
+ * @note    VALIDITY is a 32-bit field. At TSNS_TIME_BASE_FREQ (24 MHz) the maximum
+ *          value is 178.957 s.
  *
  * @param ptr base address
  * @param validity  clock cycle count
@@ -355,7 +388,9 @@ static inline void tsns_enable_continuous_mode(TSNS_Type *ptr)
 }
 
 /**
- * @brief   trigger measurement
+ * @brief   Start one measurement in trigger mode
+ *
+ * The trigger write clears STATUS.VALID. The temperature register keeps the previous value until the new sample is valid.
  *
  * @param ptr base address
  */
@@ -389,6 +424,34 @@ static inline uint32_t tsns_get_flag_value(TSNS_Type *ptr)
     return ptr->FLAG;
 }
 
+
+/**
+ * @brief   Start continuous measurement
+ *
+ * Enable the sensor, read AGE until the bandgap settling time has elapsed,
+ * program VALIDITY, then enable continuous mode.
+ * AGE counts at TSNS_TIME_BASE_FREQ. The wait stops if AGE does not advance
+ * within the internal timeout.
+ *
+ * @param ptr base address
+ * @param validity_ms validity time in milliseconds
+ * @return status_success continuous mode is started
+ * @return status_timeout AGE did not advance within the internal timeout
+ */
+hpm_stat_t tsns_start_continuous_mode(TSNS_Type *ptr, uint32_t validity_ms);
+
+/**
+ * @brief   Prepare trigger mode
+ *
+ * Switch to trigger mode, enable the sensor, and read AGE until the bandgap
+ * settling time has elapsed. VALIDITY is left unchanged. TRIGGER is not written.
+ * Call tsns_trigger_measurement for each later sample.
+ *
+ * @param ptr base address
+ * @return status_success trigger mode is ready for tsns_trigger_measurement
+ * @return status_timeout AGE did not advance within the internal timeout
+ */
+hpm_stat_t tsns_prepare_trigger_mode(TSNS_Type *ptr);
 
 /**
  * @brief   configure low temperature limite to trigger event

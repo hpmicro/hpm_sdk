@@ -9,7 +9,6 @@
 #include "hpm_common.h"
 #include "hpm_enet_drv.h"
 #include "hpm_enet_phy.h"
-#include "hpm_enet_phy_adaptive_glue.h"
 #include "hpm_l1c_drv.h"
 #include "hpm_otp_drv.h"
 #include "nx_api.h"
@@ -108,8 +107,80 @@ static VOID _nx_driver_packet_send(NX_IP_DRIVER *driver_req_ptr);
 static VOID _nx_driver_link_enable(NX_IP_DRIVER *driver_req_ptr);
 static VOID _nx_driver_link_disable(NX_IP_DRIVER *driver_req_ptr);
 
-static enet_phy_status_t last_status_eth0 = {.enet_phy_link = enet_phy_link_unknown};
-static enet_phy_status_t last_status_eth1 = {.enet_phy_link = enet_phy_link_unknown};
+static enet_inf_type_t nx_phy_inf_type(hpm_enet_phy_interface_t if_type)
+{
+    if (if_type == HPM_ENET_PHY_INTERFACE_RGMII) {
+        return enet_inf_rgmii;
+    }
+
+    if (if_type == HPM_ENET_PHY_INTERFACE_RMII) {
+        return enet_inf_rmii;
+    }
+
+    return enet_inf_mii;
+}
+
+static void nx_phy_poll_timer_cb(ULONG arg)
+{
+    NX_PARAMETER_NOT_USED(arg);
+
+    hpm_enet_phy_dev_poll_per_sec();
+}
+
+static void nx_phy_poll_timer_start(void)
+{
+    static TX_TIMER phy_timer;
+    static bool started;
+
+    if (started) {
+        return;
+    }
+
+    if (tx_timer_create(&phy_timer, "phy poll", nx_phy_poll_timer_cb, 0,
+                        TX_TIMER_TICKS_PER_SECOND, TX_TIMER_TICKS_PER_SECOND,
+                        TX_NO_ACTIVATE) != TX_SUCCESS) {
+        return;
+    }
+
+    tx_timer_activate(&phy_timer);
+    started = true;
+}
+
+static void nx_phy_adjust_link(hpm_enet_phy_dev_t *phydev, void *priv,
+                               hpm_enet_phy_link_event_t event,
+                               hpm_enet_phy_speed_t speed,
+                               hpm_enet_phy_duplex_t duplex)
+{
+    NX_DRIVER_INFORMATION *p = (NX_DRIVER_INFORMATION *)priv;
+    bool link_up = (event != HPM_ENET_PHY_LINK_DOWN);
+    bool changed;
+
+    printf("Enet link %s: %s@%d, speed %s, %s duplex\n",
+           (event == HPM_ENET_PHY_LINK_DOWN) ? "down" : "up",
+           hpm_enet_phy_get_name(phydev), phydev->bd_info.phy_addr,
+           hpm_enet_phy_speed_str(speed), hpm_enet_phy_duplex_str(duplex));
+
+    if (link_up) {
+        if (speed == HPM_ENET_PHY_SPEED_10M) {
+            enet_set_line_speed(p->base, enet_line_speed_10mbps);
+        } else if (speed == HPM_ENET_PHY_SPEED_100M) {
+            enet_set_line_speed(p->base, enet_line_speed_100mbps);
+        } else {
+            enet_set_line_speed(p->base, enet_line_speed_1000mbps);
+        }
+
+        enet_set_duplex_mode(p->base, (duplex == HPM_ENET_PHY_DUPLEX_FULL) ? enet_full_duplex : enet_half_duplex);
+    }
+
+    changed = (p->link_up != link_up);
+    p->link_up = link_up;
+
+    if (changed && (p->nx_driver_information_ip_ptr != NULL) &&
+        (p->nx_driver_information_interface != NULL)) {
+        _nx_ip_driver_link_status_event(p->nx_driver_information_ip_ptr,
+                                        p->nx_driver_information_interface->nx_interface_index);
+    }
+}
 
 static uint8_t _nx_driver_get_enet_port_index(ENET_Type *base)
 {
@@ -125,7 +196,7 @@ static uint8_t _nx_driver_get_enet_port_index(ENET_Type *base)
     return 0;
 }
 
-void register_nx_ip(NX_IP *ip, ENET_Type *enet, bool is_rgmii, enet_inf_type_t itf)
+void register_nx_ip(NX_IP *ip, ENET_Type *enet)
 {
     NX_DRIVER_INFORMATION *p;
     if (enet == HPM_ENET0) {
@@ -137,10 +208,8 @@ void register_nx_ip(NX_IP *ip, ENET_Type *enet, bool is_rgmii, enet_inf_type_t i
     } else {
         assert(0);
     }
-    p->is_rgmii = is_rgmii;
     p->base = enet;
     p->nx_driver_information_ip_ptr = ip;
-    p->itf = itf;
 
 }
 
@@ -156,45 +225,6 @@ ATTR_RAMFUNC NX_DRIVER_INFORMATION *get_info_struct_from_ip_driver(NX_IP *ip)
     }
     assert(0);
     return NULL;
-}
-
-VOID enet_self_adaptive_port_speed(VOID)
-{
-    enet_phy_adaptive_binding_t binding_eth0 = {
-        .last = &last_status_eth0,
-        .enet_base = enet0_drv_info_p->base,
-        .phy_port = _nx_driver_get_enet_port_index(enet0_drv_info_p->base),
-        .log_prefix = "ETH0",
-        .print_port_banner = false,
-        .notify_netif = false,
-        .netif_idx = 0,
-        .notify_link = NULL,
-        .status_mbox = NULL,
-        .link_msg = NULL,
-    };
-    enet_phy_adaptive_binding_t binding_eth1 = {
-        .last = &last_status_eth1,
-        .enet_base = enet1_drv_info_p->base,
-        .phy_port = _nx_driver_get_enet_port_index(enet1_drv_info_p->base),
-        .log_prefix = "ETH1",
-        .print_port_banner = false,
-        .notify_netif = false,
-        .netif_idx = 0,
-        .notify_link = NULL,
-        .status_mbox = NULL,
-        .link_msg = NULL,
-    };
-
-    enet_phy_status_t status = {0};
-
-    board_get_enet_phy_status(binding_eth0.phy_port, &status);
-    enet_phy_adaptive_binding_poll(&binding_eth0, &status);
-    board_get_enet_phy_status(binding_eth1.phy_port, &status);
-    enet_phy_adaptive_binding_poll(&binding_eth1, &status);
-}
-VOID sys_timer_callback(VOID)
-{
-    enet_self_adaptive_port_speed();
 }
 
 static VOID _nx_driver_hardware_packet_transmitted(NX_IP_DRIVER *driver_req_ptr);
@@ -385,23 +415,7 @@ static UINT _nx_driver_hardware_initialize(NX_IP_DRIVER *driver_req_ptr)
         }
     }
 
-    if (board_init_enet_phy(p->base) == status_success) {
-        if (p->is_rgmii) {
-            printf("Enet RGMII phy init passed !\n");
-        } else {
-            printf("Enet RMII phy init passed !\n");
-        }
-        return status_success;
-    } else {
-        if (p->is_rgmii) {
-            printf("Enet RGMII phy init failed !\n");
-        } else {
-            printf("Enet RMII phy init failed !\n");
-        }
-        return status_fail;
-    }
-    /* Return success!  */
-    return (NX_SUCCESS);
+    return status_success;
 }
 
 ATTR_RAMFUNC
@@ -502,14 +516,43 @@ static VOID _nx_driver_hardware_packet_transmitted(NX_IP_DRIVER *driver_req_ptr)
     /* Nothing need to do because we copy the packet data, and packet can be release immediately */
 }
 
+/* The ENET controller init may depend on the clock the PHY provides, so the
+ * PHY is brought up first. */
+static UINT _nx_driver_hardware_phy_init(NX_IP_DRIVER *driver_req_ptr)
+{
+    NX_DRIVER_INFORMATION *p = get_info_struct_from_ip_driver(driver_req_ptr->nx_ip_driver_ptr);
+
+    hpm_enet_phy_bd_info_t phy_bd;
+
+    if (board_enet_phy_get_bd_info_by_idx(_nx_driver_get_enet_port_index(p->base), &phy_bd) != status_success) {
+        return NX_DRIVER_ERROR;
+    }
+
+    p->itf = nx_phy_inf_type(phy_bd.if_type);
+    p->phydev = hpm_enet_phy_create(&phy_bd);
+    if (p->phydev == NULL) {
+        return NX_DRIVER_ERROR;
+    }
+
+    hpm_enet_phy_register_adjust_link(p->phydev, nx_phy_adjust_link, p);
+    hpm_enet_phy_poll_start(p->phydev);
+    nx_phy_poll_timer_start();
+
+    return NX_SUCCESS;
+}
+
 static UINT _nx_driver_hardware_enable(NX_IP_DRIVER *driver_req_ptr)
 {
     NX_PARAMETER_NOT_USED(driver_req_ptr);
     NX_DRIVER_INFORMATION *p = get_info_struct_from_ip_driver(driver_req_ptr->nx_ip_driver_ptr);
 
-    enet_phy_status_t status = {0};
     enet_int_config_t int_config = {.int_enable = 0, .int_mask = 0};
     enet_mac_config_t enet_config;
+
+    if (_nx_driver_hardware_phy_init(driver_req_ptr) != NX_SUCCESS) {
+        printf("Enet phy init failed !\n");
+        return NX_DRIVER_ERROR;
+    }
 
     /* Set MAC0 address */
     if (p->base == HPM_ENET0) {
@@ -545,12 +588,7 @@ static UINT _nx_driver_hardware_enable(NX_IP_DRIVER *driver_req_ptr)
     /* Disable LPI interrupt */
     enet_disable_lpi_interrupt(p->base);
 
-    while (1) {
-        board_get_enet_phy_status(_nx_driver_get_enet_port_index(p->base), &status);
-        if (status.enet_phy_link)
-            break;
-        tx_thread_sleep(10);
-    }
+    printf("Enet phy init passed !\n");
 
     /* Return success!  */
     return (NX_SUCCESS);
@@ -1030,7 +1068,7 @@ VOID _nx_driver_hpm(NX_IP_DRIVER *driver_req_ptr)
         case NX_LINK_GET_STATUS: {
 
             /* Return the link status in the supplied return pointer.  */
-            *(driver_req_ptr->nx_ip_driver_return_ptr) = ip_ptr->nx_ip_interface[0].nx_interface_link_up;
+            *(driver_req_ptr->nx_ip_driver_return_ptr) = p->link_up;
             break;
         }
 

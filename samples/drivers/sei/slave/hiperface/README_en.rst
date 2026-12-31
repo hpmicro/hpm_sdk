@@ -8,7 +8,7 @@ Overview
 
 - This demo shows SEI interface simulate Hiperface encoder and generate position data, then print related information by uart console.
 
-- The simulated Hiperface encoder is SKM36-HFA0-K02。
+- The simulated Hiperface encoder is SKM36-HFA0-K02.
 
 Configuration
 ---------------

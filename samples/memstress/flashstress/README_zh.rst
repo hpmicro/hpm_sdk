@@ -1,22 +1,22 @@
-.. _flashsterss_example:
+.. _flashstress_example:
 
-FLASHSTERSS example
+FLASHSTRESS example
 ======================================
 
 概述
 ------
 
-FLASHSTERSS 示例工程对外部的NOR Flash进行压力测试. 主要包含如下测试内容:
+FLASHSTRESS 示例工程对外部的NOR Flash进行压力测试. 主要包含如下测试内容:
 
 **使能 dcache 并且使用 API 读**
 
-- erase chip (earse whole chip in once)
+- erase chip (erase whole chip in once)
 
 - write 0x55
 
 - read verify
 
-- erase all block (earse one block until all block be erased)
+- erase all block (erase one block until all block be erased)
 
 - write 0xAA
 
@@ -24,13 +24,13 @@ FLASHSTERSS 示例工程对外部的NOR Flash进行压力测试. 主要包含如
 
 **使能 dcache 并且使用内存总线读**
 
-- erase chip (earse whole chip in once)
+- erase chip (erase whole chip in once)
 
 - write 0x55
 
 - read verify
 
-- erase all block (earse one block until all block be erased)
+- erase all block (erase one block until all block be erased)
 
 - write 0xAA
 
@@ -38,13 +38,13 @@ FLASHSTERSS 示例工程对外部的NOR Flash进行压力测试. 主要包含如
 
 **禁止 dcache 并且使用 API 读**
 
-- erase chip (earse whole chip in once)
+- erase chip (erase whole chip in once)
 
 - write 0x55
 
 - read verify
 
-- erase all block (earse one block until all block be erased)
+- erase all block (erase one block until all block be erased)
 
 - write 0xAA
 
@@ -52,13 +52,13 @@ FLASHSTERSS 示例工程对外部的NOR Flash进行压力测试. 主要包含如
 
 **禁止 dcache 并且使用内存总线读**
 
-- erase chip (earse whole chip in once)
+- erase chip (erase whole chip in once)
 
 - write 0x55
 
 - read verify
 
-- erase all block (earse one block until all block be erased)
+- erase all block (erase one block until all block be erased)
 
 - write 0xAA
 

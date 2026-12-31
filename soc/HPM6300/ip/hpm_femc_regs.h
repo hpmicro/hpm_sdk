@@ -10,33 +10,34 @@
 #define HPM_FEMC_H
 
 typedef struct {
-    __RW uint32_t CTRL;                        /* 0x0: Control Register */
-    __RW uint32_t IOCTRL;                      /* 0x4: IO Mux Control Register */
-    __RW uint32_t BMW0;                        /* 0x8: Bus (AXI) Weight Control Register 0 */
-    __RW uint32_t BMW1;                        /* 0xC: Bus (AXI) Weight Control Register 1 */
-    __RW uint32_t BR[7];                       /* 0x10 - 0x28: Base Register 0 (for SDRAM CS0 device) */
-    __R  uint8_t  RESERVED0[12];               /* 0x2C - 0x37: Reserved */
-    __RW uint32_t INTEN;                       /* 0x38: Interrupt Enable Register */
-    __W  uint32_t INTR;                        /* 0x3C: Interrupt Status Register */
-    __RW uint32_t SDRCTRL0;                    /* 0x40: SDRAM Control Register 0 */
-    __RW uint32_t SDRCTRL1;                    /* 0x44: SDRAM Control Register 1 */
-    __RW uint32_t SDRCTRL2;                    /* 0x48: SDRAM Control Register 2 */
-    __RW uint32_t SDRCTRL3;                    /* 0x4C: SDRAM Control Register 3 */
-    __R  uint8_t  RESERVED1[32];               /* 0x50 - 0x6F: Reserved */
-    __RW uint32_t SRCTRL0;                     /* 0x70: SRAM0 control register 0 */
-    __RW uint32_t SRCTRL1;                     /* 0x74: SRAM0 control register 1 */
-    __R  uint8_t  RESERVED2[24];               /* 0x78 - 0x8F: Reserved */
-    __RW uint32_t SADDR;                       /* 0x90: IP Command Control Register 0 */
-    __RW uint32_t DATSZ;                       /* 0x94: IP Command Control Register 1 */
-    __RW uint32_t BYTEMSK;                     /* 0x98: IP Command Control Register 2 */
-    __RW uint32_t IPCMD;                       /* 0x9C: IP Command Register */
-    __RW uint32_t IPTX;                        /* 0xA0: TX DATA Register */
-    __R  uint8_t  RESERVED3[12];               /* 0xA4 - 0xAF: Reserved */
-    __RW uint32_t IPRX;                        /* 0xB0: RX DATA Register */
-    __R  uint8_t  RESERVED4[12];               /* 0xB4 - 0xBF: Reserved */
-    __R  uint32_t STAT0;                       /* 0xC0: Status Register 0 */
-    __R  uint8_t  RESERVED5[140];              /* 0xC4 - 0x14F: Reserved */
-    __RW uint32_t DLYCFG;                      /* 0x150: Delay Line Config Register */
+    HPM_REG_RW uint32_t CTRL;                        /* 0x0: Control Register */
+    HPM_REG_RW uint32_t IOCTRL;                      /* 0x4: IO Mux Control Register */
+    HPM_REG_RW uint32_t BMW0;                        /* 0x8: Bus (AXI) Weight Control Register 0 */
+    HPM_REG_RW uint32_t BMW1;                        /* 0xC: Bus (AXI) Weight Control Register 1 */
+    HPM_REG_RW uint32_t BR[7];                       /* 0x10 - 0x28: Base Register 0 (for SDRAM CS0 device) */
+    HPM_REG_RO uint8_t  RESERVED0[12];               /* 0x2C - 0x37: Reserved */
+    HPM_REG_RW uint32_t INTEN;                       /* 0x38: Interrupt Enable Register */
+    HPM_REG_WO uint32_t INTR;                        /* 0x3C: Interrupt Status Register */
+    HPM_REG_RW uint32_t SDRCTRL0;                    /* 0x40: SDRAM Control Register 0 */
+    HPM_REG_RW uint32_t SDRCTRL1;                    /* 0x44: SDRAM Control Register 1 */
+    HPM_REG_RW uint32_t SDRCTRL2;                    /* 0x48: SDRAM Control Register 2 */
+    HPM_REG_RW uint32_t SDRCTRL3;                    /* 0x4C: SDRAM Control Register 3 */
+    HPM_REG_RO uint8_t  RESERVED1[32];               /* 0x50 - 0x6F: Reserved */
+    HPM_REG_RW uint32_t SRCTRL0;                     /* 0x70: SRAM0 control register 0 */
+    HPM_REG_RW uint32_t SRCTRL1;                     /* 0x74: SRAM0 control register 1 */
+    HPM_REG_RW uint32_t SRCTRL4;                     /* 0x78: SRAM0 control register 2 */
+    HPM_REG_RO uint8_t  RESERVED2[20];               /* 0x7C - 0x8F: Reserved */
+    HPM_REG_RW uint32_t SADDR;                       /* 0x90: IP Command Control Register 0 */
+    HPM_REG_RW uint32_t DATSZ;                       /* 0x94: IP Command Control Register 1 */
+    HPM_REG_RW uint32_t BYTEMSK;                     /* 0x98: IP Command Control Register 2 */
+    HPM_REG_RW uint32_t IPCMD;                       /* 0x9C: IP Command Register */
+    HPM_REG_RW uint32_t IPTX;                        /* 0xA0: TX DATA Register */
+    HPM_REG_RO uint8_t  RESERVED3[12];               /* 0xA4 - 0xAF: Reserved */
+    HPM_REG_RW uint32_t IPRX;                        /* 0xB0: RX DATA Register */
+    HPM_REG_RO uint8_t  RESERVED4[12];               /* 0xB4 - 0xBF: Reserved */
+    HPM_REG_RO uint32_t STAT0;                       /* 0xC0: Status Register 0 */
+    HPM_REG_RO uint8_t  RESERVED5[140];              /* 0xC4 - 0x14F: Reserved */
+    HPM_REG_RW uint32_t DLYCFG;                      /* 0x150: Delay Line Config Register */
 } FEMC_Type;
 
 
@@ -67,6 +68,18 @@ typedef struct {
 #define FEMC_CTRL_CTO_SHIFT (16U)
 #define FEMC_CTRL_CTO_SET(x) (((uint32_t)(x) << FEMC_CTRL_CTO_SHIFT) & FEMC_CTRL_CTO_MASK)
 #define FEMC_CTRL_CTO_GET(x) (((uint32_t)(x) & FEMC_CTRL_CTO_MASK) >> FEMC_CTRL_CTO_SHIFT)
+
+/*
+ * WAIT_POL (RW)
+ *
+ * WAIT polarity for SRAM.
+ * 0b - WAIT polarity is not changed.
+ * 1b - WAIT polarity is inverted.
+ */
+#define FEMC_CTRL_WAIT_POL_MASK (0x40U)
+#define FEMC_CTRL_WAIT_POL_SHIFT (6U)
+#define FEMC_CTRL_WAIT_POL_SET(x) (((uint32_t)(x) << FEMC_CTRL_WAIT_POL_SHIFT) & FEMC_CTRL_WAIT_POL_MASK)
+#define FEMC_CTRL_WAIT_POL_GET(x) (((uint32_t)(x) & FEMC_CTRL_WAIT_POL_MASK) >> FEMC_CTRL_WAIT_POL_SHIFT)
 
 /*
  * DQS (RW)
@@ -705,6 +718,30 @@ typedef struct {
 #define FEMC_SRCTRL0_ADM_GET(x) (((uint32_t)(x) & FEMC_SRCTRL0_ADM_MASK) >> FEMC_SRCTRL0_ADM_SHIFT)
 
 /*
+ * WAITSP (RW)
+ *
+ * Wait Sample.
+ * Wait pin is sampled by internal clock if this bit is set. It is ignored when WAITEN bit clear.
+ * It should be set for ASYNC mode.
+ */
+#define FEMC_SRCTRL0_WAITSP_MASK (0x8U)
+#define FEMC_SRCTRL0_WAITSP_SHIFT (3U)
+#define FEMC_SRCTRL0_WAITSP_SET(x) (((uint32_t)(x) << FEMC_SRCTRL0_WAITSP_SHIFT) & FEMC_SRCTRL0_WAITSP_MASK)
+#define FEMC_SRCTRL0_WAITSP_GET(x) (((uint32_t)(x) & FEMC_SRCTRL0_WAITSP_MASK) >> FEMC_SRCTRL0_WAITSP_SHIFT)
+
+/*
+ * WAITEN (RW)
+ *
+ * Wait Enable.
+ * The FEMC monitors wait pin if this bit set.
+ * It is for ASYNC mode only.
+ */
+#define FEMC_SRCTRL0_WAITEN_MASK (0x4U)
+#define FEMC_SRCTRL0_WAITEN_SHIFT (2U)
+#define FEMC_SRCTRL0_WAITEN_SET(x) (((uint32_t)(x) << FEMC_SRCTRL0_WAITEN_SHIFT) & FEMC_SRCTRL0_WAITEN_MASK)
+#define FEMC_SRCTRL0_WAITEN_GET(x) (((uint32_t)(x) & FEMC_SRCTRL0_WAITEN_MASK) >> FEMC_SRCTRL0_WAITEN_SHIFT)
+
+/*
  * PORTSZ (RW)
  *
  * port size
@@ -796,6 +833,17 @@ typedef struct {
 #define FEMC_SRCTRL1_CES_SHIFT (0U)
 #define FEMC_SRCTRL1_CES_SET(x) (((uint32_t)(x) << FEMC_SRCTRL1_CES_SHIFT) & FEMC_SRCTRL1_CES_MASK)
 #define FEMC_SRCTRL1_CES_GET(x) (((uint32_t)(x) & FEMC_SRCTRL1_CES_MASK) >> FEMC_SRCTRL1_CES_SHIFT)
+
+/* Bitfield definition for register: SRCTRL4 */
+/*
+ * CEITV (RW)
+ *
+ * Chip enable interval minimux time, is CEITV+1 clock cycles
+ */
+#define FEMC_SRCTRL4_CEITV_MASK (0xF000000UL)
+#define FEMC_SRCTRL4_CEITV_SHIFT (24U)
+#define FEMC_SRCTRL4_CEITV_SET(x) (((uint32_t)(x) << FEMC_SRCTRL4_CEITV_SHIFT) & FEMC_SRCTRL4_CEITV_MASK)
+#define FEMC_SRCTRL4_CEITV_GET(x) (((uint32_t)(x) & FEMC_SRCTRL4_CEITV_MASK) >> FEMC_SRCTRL4_CEITV_SHIFT)
 
 /* Bitfield definition for register: SADDR */
 /*

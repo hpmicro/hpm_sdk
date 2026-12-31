@@ -179,7 +179,7 @@ void init_trigger_source(PWM_Type *ptr)
     pwm_cmp_config_t pwm_cmp_cfg;
     pwm_output_channel_t pwm_output_ch_cfg;
 
-    int mot_clock_freq;
+    uint32_t mot_clock_freq;
 
     mot_clock_freq = clock_get_frequency(BOARD_APP_ADC12_HW_TRIG_SRC_CLK_NAME);
     /* reload value */
@@ -311,7 +311,6 @@ void init_period_config(void)
 {
     adc12_channel_config_t ch_cfg;
     adc12_prd_config_t prd_cfg;
-    uint64_t ticks;
     uint64_t actual_ns;
     uint64_t target_ns;
     uint64_t min_ns;
@@ -337,20 +336,18 @@ void init_period_config(void)
         return;
     }
     prd_cfg.ch           = BOARD_APP_ADC12_CH_1;
-    if (adc12_calc_prd_config(s_adc12_conv_hz, target_ns, &prd_cfg) != status_success) {
-        printf("ADC12 period cannot meet %u ns from conv %u Hz\n", (unsigned int)target_ns, (unsigned int)s_adc12_conv_hz);
+    if (adc12_calc_prd_config(s_adc12_input_hz, target_ns, &prd_cfg) != status_success) {
+        printf("ADC12 period cannot meet %u ns from input %u Hz\n", (unsigned int)target_ns, (unsigned int)s_adc12_input_hz);
         return;
     }
-    ticks = (1ULL << prd_cfg.prescale) * (prd_cfg.period_count + 1U);
-    if (ticks < conv_cycles) {
-        printf("ADC12 period actual ticks shorter than one sample\n");
+    actual_ns = adc12_get_prd_period_ns(s_adc12_input_hz, prd_cfg.prescale, prd_cfg.period_count);
+    if (actual_ns < min_ns) {
+        printf("ADC12 period actual (%u ns) shorter than one sample (%u ns)\n", (unsigned int)actual_ns, (unsigned int)min_ns);
         return;
     }
-    /* period timer only hits 2^prescale*prd steps, so actual may differ from target */
-    actual_ns = (ticks / s_adc12_conv_hz) * 1000000000ULL + ((ticks % s_adc12_conv_hz) * 1000000000ULL) / s_adc12_conv_hz;
     printf("ADC12 period: target=%u ns, actual=%u ns (prescale=%u prd=%u)\n",
            (unsigned int)target_ns, (unsigned int)actual_ns,
-           (unsigned int)prd_cfg.prescale, (unsigned int)(prd_cfg.period_count + 1U));
+           (unsigned int)prd_cfg.prescale, (unsigned int)prd_cfg.period_count);
 
     adc12_set_prd_config(BOARD_APP_ADC12_BASE, &prd_cfg);
 }

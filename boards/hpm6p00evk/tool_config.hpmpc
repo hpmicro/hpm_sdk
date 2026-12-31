@@ -1,15 +1,15 @@
 {
-  "clientKey": "b60312a5aef9729ee2b702947dd687c0",
-  "secretKey": "07f1a74954498e14595e8313e376d6cc",
+  "clientKey": "c632c9485e7f02fab751ea137b422de6",
+  "secretKey": "ee874dfb9b461fff67b9d7ce50ef2127",
   "content": {
-    "pid": "f7635bfa-1a01-4e1e-8bbf-00eb149f7e30",
+    "pid": "27bd3a6d-d775-4259-980d-7c4287e70591",
     "info": {
       "projectName": "tool_config",
-      "sdkName": "1.12.0",
+      "sdkName": "1.13.0",
       "socName": "HPM6P81",
       "packageName": "LQFP176",
-      "createTime": 1787194666509,
-      "updateTime": 1787194874459,
+      "createTime": 1796113984626,
+      "updateTime": 1796113984710,
       "vscodePid": "4b7b7fc7-c871-4b68-93ab-f95ec48558e9"
     },
     "pinmux": {
@@ -657,6 +657,22 @@
             }
           }
         },
+        "init_plb_cs_ready_wait_pins": {
+          "selectPins": {
+            "PD08": {
+              "signal": "TRGM.D.P[08]",
+              "padCtls": {}
+            },
+            "PD10": {
+              "signal": "TRGM.D.P[10]",
+              "padCtls": {}
+            },
+            "PD12": {
+              "signal": "TRGM.D.P[12]",
+              "padCtls": {}
+            }
+          }
+        },
         "init_plb_filter_pins": {
           "selectPins": {
             "PD10": {
@@ -1293,7 +1309,8 @@
         "init_gptmr3_channel0_pin_as_output",
         "init_gptmr3_channel2_pin_as_output",
         "init_brownout_indicate_pin",
-        "init_trgm_gptmr3_cap2_invert_pins"
+        "init_trgm_gptmr3_cap2_invert_pins",
+        "init_plb_cs_ready_wait_pins"
       ]
     },
     "clock": {
@@ -1974,6 +1991,15 @@
             "clk_ptmr": 1
           }
         },
+        "init_puart_clock": {
+          "selectClocks": {
+            "srcClocks": [],
+            "funcClocks": []
+          },
+          "enableClocks": {
+            "clk_puart": 0
+          }
+        },
         "init_spi0_clock": {
           "selectClocks": {
             "srcClocks": [],
@@ -2104,6 +2130,7 @@
         "init_uart5_clock",
         "init_uart6_clock",
         "init_uart7_clock",
+        "init_puart_clock",
         "init_i2c0_clock",
         "init_i2c1_clock",
         "init_i2c2_clock",

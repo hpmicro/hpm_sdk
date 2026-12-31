@@ -69,7 +69,8 @@ Run Example (FPU enabled):
    * 7 - INVSQRT TEST                                                              *
    * 8 - ANANPU2 TEST                                                              *
    * 9 - CORDIC32 OPERATION                                                        *
-   * A - MIXED OPERATION                                                           *
+   * A - CORDIC16 OPERATION                                                        *
+   * B - MIXED OPERATION                                                           *
    *                                                                               *
    *********************************************************************************
 
@@ -97,12 +98,14 @@ Menu 0–9 test 10 TFA functions, comparing result and cycle time against the li
    tfa and math diff value:0.000000, math calculation time:513 ticks, tfa calculation time:121 ticks.
    9
    math angle value:6.981057, tfa angle value:6.980525, tfa and math angle diff value:-0.000533,math mode value:98.731964, tfa mode value:98.000000, tfa and math mode diff value:-0.731964,math calculation time:401 ticks, tfa calculation time:80 ticks.
+   a
+   math angle value:6.981057, tfa angle value:6.981040, tfa and math angle diff value:-0.000018,math mode value:98.731964, tfa mode value:98.000000, tfa and math mode diff value:-0.731964,math calculation time:446 ticks, tfa calculation time:92 ticks.
 
-Menu option A performs a complex calculation, comparing its result and timing against the library function. Results:
+Menu option B performs a complex calculation, comparing its result and timing against the library function. Results:
 
 .. code-block:: console
 
-   A
+   B
    tfa and math diff value:-0.000000, math calculation time:1269 ticks, tfa calculation time:288 ticks.
 
 Note: The mathematical function powf used in Menu 4 POW2 TEST cannot calculate correct values under the zcc 4.1.5 toolchain. This issue has been fixed in zcc 4.1.8, and users can upgrade to version 4.1.8 for accurate computation.

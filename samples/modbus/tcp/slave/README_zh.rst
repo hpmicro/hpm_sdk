@@ -31,31 +31,14 @@ modbus tcp slave
 
 .. code-block:: console
 
-   This is an ethernet demo: modbus tcp (Polling Usage)
    LwIP Version: 2.1.2
-   Enet phy init passed !
-   Static IP: 192.168.100.10
-   Netmask  : 255.255.255.0
-   Gateway  : 192.168.100.1
+   IPv4 Address: 192.168.100.10
+   IPv4 Netmask: 255.255.255.0
+   IPv4 Gateway: 192.168.100.1
    modbus tcp slave example
-   Link Status: Down
+   [lwip_enet] [I: hpm_lwip_enet_phy_adjust_link:1739]: en0(RTL8211F@2): link up speed=1000M duplex=full
    server litened
    parse ok, recv master msg len:12
-   Link Status: Up
-   Link Speed:  1000Mbps
-   Link Duplex: Full duplex
    parse ok, recv master msg len:12
    parse ok, recv master msg len:12
    parse ok, recv master msg len:12
-   parse ok, recv master msg len:12
-   parse ok, recv master msg len:12
-   parse ok, recv master msg len:12
-   parse ok, recv master msg len:12
-   parse ok, recv master msg len:12
-   parse ok, recv master msg len:12
-   parse ok, recv master msg len:12
-   parse ok, recv master msg len:12
-   parse ok, recv master msg len:12
-   parse ok, recv master msg len:12
-   parse ok, recv master msg len:12
-

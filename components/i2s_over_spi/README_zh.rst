@@ -33,7 +33,7 @@ I2S emulation
         typedef struct {
             GPTMR_Type *ptr;          /**< GPTMR硬件寄存器指针 */
             clock_name_t clock_name;  /**< 时钟源选择（如clock_mclk）*/
-            uint8_t channel;          /**< 定时器通道编号（0或1）*/
+            uint8_t channel;          /**< 由板级配置指定的定时器通道编号*/
         } hpm_i2s_gptmr_context_t;
 
   - SPI从机上下文配置结构体，这个结构体用于I2S数据通道模拟，封装了通过SPI接口实现I2S数据传输所需的硬件资源
@@ -104,7 +104,7 @@ API调用流程介绍
             /*------------------------ 时钟系统配置 ------------------------*/
             /* 主时钟生成器配置 */
             i2s->mclk.ptr = BOARD_GPTMR_I2S_MCLK;          // 使用GPTMR定时器生成MCLK
-            i2s->mclk.channel = BOARD_GPTMR_I2S_MCLK_CHANNEL; // 使用通道0/1
+            i2s->mclk.channel = BOARD_GPTMR_I2S_MCLK_CHANNEL; // 使用板级配置指定的通道
             i2s->mclk.clock_name = BOARD_GPTMR_I2S_MCLK_CLK_NAME; // 时钟源选择
 
             /* 声道时钟配置（采样率控制）*/
@@ -156,7 +156,7 @@ I2S-over-SPI初始化
 
     .. code-block:: c
 
-        hpm_stat_t hpm_i2s_master_over_spi_init(hpm_i2s_over_spi_t *i2s)
+        hpm_stat_t hpm_i2s_master_over_spi_init(hpm_i2s_over_spi_t *i2s);
 
     - 参数说明
 
@@ -216,7 +216,7 @@ I2S-over-SPI接收操作
               - I2S-over-SPI上下文结构体指针
             * - protocol
               - uint8_t
-              - 协议类型，当前不支持：``I2S_PROTOCOL_PCM`` 和 ``I2S_PROTOCOL_I2S_PHILIPS``
+              - 协议类型，支持 ``I2S_PROTOCOL_MSB_JUSTIFIED`` 和 ``I2S_PROTOCOL_LSB_JUSTIFIED``，当前不支持：``I2S_PROTOCOL_PCM`` 和 ``I2S_PROTOCOL_I2S_PHILIPS``
             * - lrck_hz
               - uint32_t
               - 声道时钟频率（采样率），单位Hz 比如 8000/48000
@@ -245,7 +245,7 @@ I2S-over-SPI接收操作
             * - status_invalid_argument
               - 参数错误（包含以下情况）：缓冲区指针无效，协议类型不支持，缓冲区大小超限
 
-- **举例**: 如何使用 ``hpm_i2s_master_over_spi_init`` 函数来初始化 I2S-over-SPI
+- **举例**: 如何使用 ``hpm_i2s_master_over_spi_rx_config`` 函数来配置 I2S-over-SPI 接收
 
 .. code-block:: c
 
@@ -269,7 +269,7 @@ I2S-over-SPI接收操作
 
   - 启动I2S接收流程，开始接收数据。
   - 该API会根据配置信息启动I2S-over-SPI的接收操作，开始接收数据。
-  - 接收完成后，会触发相应的回调函数（如 ``rx_callback``）进行数据处理。
+  - 需要在 ``transfer_time`` 对应的GPTMR中断处理函数中调用 ``i2s_device.transfer_complete(&i2s_device)``，以分发接收回调。可参考 ``samples/i2s_emulation/src/main.c``。
 
 - ``hpm_i2s_master_over_spi_rx_start`` API原型：
 
@@ -290,7 +290,7 @@ I2S-over-SPI接收操作
               - I2S-over-SPI上下文结构体指针（需已通过rx_config配置）
             * - callback
               - i2s_rx_data_tc
-              - 接收完成回调函数指针，当DMA完成一个缓冲区传输时触发
+              - 接收回调函数指针，由传输计时器的GPTMR重载中断分发调用
 
     - 返回值：
 
@@ -310,7 +310,7 @@ I2S-over-SPI接收操作
 
     /* 定义接收完成回调 */
     void rx_done_callback(uint32_t buf_index) {
-        printf("Buffer %d received\n", buf_index);
+        printf("Buffer %lu received\n", (unsigned long)buf_index);
         /* 处理接收完成的数据缓冲区 buf_index为缓存索引，比如双缓存模式下，0代表缓存0，1代表缓存1 */
     }
 
@@ -321,7 +321,7 @@ I2S-over-SPI接收操作
         /* 启动接收并注册回调 */
         hpm_stat_t result = hpm_i2s_master_over_spi_rx_start(&i2s_device, rx_done_callback);
         if (result != status_success) {
-            printf("RX start failed: 0x%x\n", result);
+            printf("RX start failed: 0x%lx\n", (unsigned long)result);
         }
         /* TODO */
     }
@@ -331,7 +331,7 @@ I2S-over-SPI接收操作
 - 调用 ``hpm_i2s_master_over_spi_rx_stop`` API 停止正在进行的I2S接收流程。
   - 该API会停止I2S-over-SPI的接收操作，停止接收数据。
 
-- ``hpm_i2s_master_over_spi_rx_start`` API原型：
+- ``hpm_i2s_master_over_spi_rx_stop`` API原型：
 
     .. code-block:: c
 
@@ -368,7 +368,7 @@ I2S-over-SPI接收操作
     /* 停止接收流程 */
     hpm_stat_t result = hpm_i2s_master_over_spi_rx_stop(&i2s_device);
     if (result != status_success) {
-        printf("Failed to stop RX: 0x%x\n", result);
+        printf("Failed to stop RX: 0x%lx\n", (unsigned long)result);
     }
 
 I2S-over-SPI发送操作
@@ -404,7 +404,7 @@ I2S-over-SPI发送操作
               - I2S-over-SPI上下文结构体指针（需已初始化）
             * - protocol
               - uint8_t
-              - 协议类型，当前不支持：``I2S_PROTOCOL_PCM`` 和 ``I2S_PROTOCOL_I2S_PHILIPS``
+              - 协议类型，支持 ``I2S_PROTOCOL_MSB_JUSTIFIED`` 和 ``I2S_PROTOCOL_LSB_JUSTIFIED``，当前不支持：``I2S_PROTOCOL_PCM`` 和 ``I2S_PROTOCOL_I2S_PHILIPS``
             * - lrck_hz
               - uint32_t
               - 声道时钟频率（采样率），单位Hz 比如8000/16000
@@ -444,7 +444,7 @@ I2S-over-SPI发送操作
                                                                             tx_buffer,
                                                                             TX_SIZE_MAX);
             if (result != status_success) {
-                printf("非阻塞发送启动失败: 0x%x\n", result);
+                printf("非阻塞发送启动失败: 0x%lx\n", (unsigned long)result);
             }
 
 - 调用 ``hpm_i2s_master_over_spi_tx_is_busy`` API 检查I2S发送状态，当 ``hpm_i2s_master_over_spi_tx_buffer_nonblocking`` 发送完成后会返回true。
@@ -515,7 +515,7 @@ I2S-over-SPI发送操作
                   - I2S-over-SPI上下文结构体指针（需已初始化）
                 * - protocol
                   - uint8_t
-                  - 协议类型，当前不支持：``I2S_PROTOCOL_PCM`` 和 ``I2S_PROTOCOL_I2S_PHILIPS``
+                  - 协议类型，支持 ``I2S_PROTOCOL_MSB_JUSTIFIED`` 和 ``I2S_PROTOCOL_LSB_JUSTIFIED``，当前不支持：``I2S_PROTOCOL_PCM`` 和 ``I2S_PROTOCOL_I2S_PHILIPS``
                 * - lrck_hz
                   - uint32_t
                   - 声道时钟频率（采样率），单位Hz 比如8000/16000
@@ -541,6 +541,8 @@ I2S-over-SPI发送操作
                   - 描述
                 * - status_success
                   - 发送成功完成
+                * - status_timeout
+                  - 发送未在超时时间内完成
                 * - status_invalid_argument
                   - 参数错误（包含以下情况）：缓冲区指针无效，协议类型不支持，数据长度超限
 
@@ -559,7 +561,7 @@ I2S-over-SPI发送操作
                                                                             TX_SIZE_MAX,
                                                                             1000000);
                 if (result != status_success) {
-                    printf("阻塞发送失败: 0x%x\n", result);
+                    printf("阻塞发送失败: 0x%lx\n", (unsigned long)result);
                 }
 
 注意
@@ -577,11 +579,13 @@ I2S-over-SPI发送操作
         hpm_i2s_over_spi_t i2s_device;
         /* 初始I2S over SPI实例... 不做列举 */
         /* 打印发送DMA通道资源占用的DMA实例以及DMA通道 */
-        printf("TX DMA instance: %d, TX DMA channel: %d\n", i2s_device.rx_dma.resource->dma_instance, i2s_device.rx_dma.resource->dma_channel);
+        printf("TX DMA instance: %p, TX DMA channel: %lu\n",
+               (void *)i2s_device.tx_dma.resource->base, (unsigned long)i2s_device.tx_dma.resource->channel);
         /* 改变TX DMA资源的中断优先级为1*/
-        dma_mgr_enable_dma_irq_with_priority(i2s_device.rx_dma.resource, 1);
+        dma_mgr_enable_dma_irq_with_priority(i2s_device.tx_dma.resource, 1);
         /* 获取接收DMA通道资源占用的DMA实例以及DMA通道 */
-        printf("RX DMA instance: %d, TX DMA channel: %d\n", i2s_device.rx_dma.resource->dma_instance, i2s_device.rx_dma.resource->dma_channel);
+        printf("RX DMA instance: %p, RX DMA channel: %lu\n",
+               (void *)i2s_device.rx_dma.resource->base, (unsigned long)i2s_device.rx_dma.resource->channel);
         /* 改变RX DMA资源的中断优先级为1*/
         dma_mgr_enable_dma_irq_with_priority(i2s_device.rx_dma.resource, 1);
 

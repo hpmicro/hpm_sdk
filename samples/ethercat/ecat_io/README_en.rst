@@ -152,14 +152,14 @@ Due to licensing issues, HPMSDK does not provide EtherCAT slave protocol stack c
   .. image:: doc/ssc_pdi_int.png
      :alt:
 
-  Execute in the command line window under the SSC directory：patch -d Src < ssc_pdi_mask.patch
+  Execute in the command line window under the SSC directory: patch -d Src < ssc_pdi_mask.patch
 
   .. image:: doc/ssc_patch.png
      :alt:
 
   **Note**: On HPM5E00, hardware supports setting sync0 and sync1 to not trigger PDI interrupts, so there is no need to use this patch again.
 
-  **Note** ：If the patch command is not installed on your PC, you will need to install ver.2.5.9 or a laterversion of GNU patch. If it is already installed, skip this step. Download the patch command (currently ver.2.5.9) from the following Web page and store "patch.exe" in a folder on a path that makes the file executable from the command prompt. http://gnuwin32.sourceforge.net/packages/patch.htm
+  **Note**: If the patch command is not installed on your PC, you will need to install ver.2.5.9 or a later version of GNU patch. If it is already installed, skip this step. Download the patch command (currently ver.2.5.9) from the following Web page and store "patch.exe" in a folder on a path that makes the file executable from the command prompt. http://gnuwin32.sourceforge.net/packages/patch.htm
 
 5. TwinCAT Project setting
 --------------------------
@@ -177,7 +177,7 @@ Due to licensing issues, HPMSDK does not provide EtherCAT slave protocol stack c
 5.2 Create Project
 ~~~~~~~~~~~~~~~~~~
 
-  1. Open TwinCAT，click **File->New->Project**
+  1. Open TwinCAT, click **File->New->Project**
 
     .. image:: doc/Twincat_new_project_1.png
        :alt:
@@ -200,7 +200,7 @@ Due to licensing issues, HPMSDK does not provide EtherCAT slave protocol stack c
 
   2. clock setting
 
-    The TwinCAT may report the error during runtime: Init4\RTime：Start Interrupt：Ticker started >> AdsWarning4115 （0x1013,RTIME：system clock setup failed）, win8settick.bat needs to run with administrator privileges(C：\TwinCAT\3.1\System\win8settick.bat)
+    The TwinCAT may report the error during runtime: Init4\RTime: Start Interrupt: Ticker started >> AdsWarning4115 (0x1013, RTIME: system clock setup failed), win8settick.bat needs to run with administrator privileges (C:\TwinCAT\3.1\System\win8settick.bat)
 
       .. image:: doc/Twincat_set_tick.png
          :alt:
@@ -221,16 +221,16 @@ Due to licensing issues, HPMSDK does not provide EtherCAT slave protocol stack c
 5.5 Update EEPROM context
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-  1. Double click on the scanned device, click **Online** , right click **Box** , then click **EEPROM Update** 。
+  1. Double click on the scanned device, click **Online** , right click **Box** , then click **EEPROM Update**.
 
-      * **For cases where the EEPROM content is empty, it is not possible to find a matching Box when scanning the device. In this case, it is necessary to update the EEPROM content。** *
+      * **For cases where the EEPROM content is empty, it is not possible to find a matching Box when scanning the device. In this case, it is necessary to update the EEPROM content.** *
 
       * **In the case where EEPROM content is empty, When ESC is powered on to load EEPROM data, a checksum error will occur, which will cause PDI to not work. At this time, EtherCAT communication is possible and EEPROM content can be updated through the main station.** *
 
       .. image:: doc/Twincat_eeprom_update_io.png
          :alt:
 
-  2. chosse correct files, click **OK** , wait for completion
+  2. choose correct files, click **OK** , wait for completion
 
       .. image:: doc/Twincat_eeprom_update_3.png
          :alt:

@@ -10,16 +10,6 @@
 
 #include <stddef.h>
 #include "hpm_common.h"
-#ifdef __cplusplus
-/*
- * __R, __RW, __W may conflict with C++ standard library internal identifiers
- * (e.g., __R used in stl_tree.h). Undefine them here since hpm_math does not
- * use these macros. __I, __IO, __O remain available.
- */
-#undef __R
-#undef __RW
-#undef __W
-#endif
 /**
  * @defgroup hpmmath HPMicro Math Functions
  * @ingroup middleware_interfaces

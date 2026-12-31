@@ -10,22 +10,22 @@
 #define HPM_PGPR_H
 
 typedef struct {
-    __RW uint32_t PMIC_GPR00;                  /* 0x0: Generic control */
-    __RW uint32_t PMIC_GPR01;                  /* 0x4: Generic control */
-    __RW uint32_t PMIC_GPR02;                  /* 0x8: Generic control */
-    __RW uint32_t PMIC_GPR03;                  /* 0xC: Generic control */
-    __RW uint32_t PMIC_GPR04;                  /* 0x10: Generic control */
-    __RW uint32_t PMIC_GPR05;                  /* 0x14: Generic control */
-    __RW uint32_t PMIC_GPR06;                  /* 0x18: Generic control */
-    __RW uint32_t PMIC_GPR07;                  /* 0x1C: Generic control */
-    __RW uint32_t PMIC_GPR08;                  /* 0x20: Generic control */
-    __RW uint32_t PMIC_GPR09;                  /* 0x24: Generic control */
-    __RW uint32_t PMIC_GPR10;                  /* 0x28: Generic control */
-    __RW uint32_t PMIC_GPR11;                  /* 0x2C: Generic control */
-    __RW uint32_t PMIC_GPR12;                  /* 0x30: Generic control */
-    __RW uint32_t PMIC_GPR13;                  /* 0x34: Generic control */
-    __RW uint32_t PMIC_GPR14;                  /* 0x38: Generic control */
-    __RW uint32_t PMIC_GPR15;                  /* 0x3C: Generic control */
+    HPM_REG_RW uint32_t PMIC_GPR00;                  /* 0x0: Generic control */
+    HPM_REG_RW uint32_t PMIC_GPR01;                  /* 0x4: Generic control */
+    HPM_REG_RW uint32_t PMIC_GPR02;                  /* 0x8: Generic control */
+    HPM_REG_RW uint32_t PMIC_GPR03;                  /* 0xC: Generic control */
+    HPM_REG_RW uint32_t PMIC_GPR04;                  /* 0x10: Generic control */
+    HPM_REG_RW uint32_t PMIC_GPR05;                  /* 0x14: Generic control */
+    HPM_REG_RW uint32_t PMIC_GPR06;                  /* 0x18: Generic control */
+    HPM_REG_RW uint32_t PMIC_GPR07;                  /* 0x1C: Generic control */
+    HPM_REG_RW uint32_t PMIC_GPR08;                  /* 0x20: Generic control */
+    HPM_REG_RW uint32_t PMIC_GPR09;                  /* 0x24: Generic control */
+    HPM_REG_RW uint32_t PMIC_GPR10;                  /* 0x28: Generic control */
+    HPM_REG_RW uint32_t PMIC_GPR11;                  /* 0x2C: Generic control */
+    HPM_REG_RW uint32_t PMIC_GPR12;                  /* 0x30: Generic control */
+    HPM_REG_RW uint32_t PMIC_GPR13;                  /* 0x34: Generic control */
+    HPM_REG_RW uint32_t PMIC_GPR14;                  /* 0x38: Generic control */
+    HPM_REG_RW uint32_t PMIC_GPR15;                  /* 0x3C: Generic control */
 } PGPR_Type;
 
 

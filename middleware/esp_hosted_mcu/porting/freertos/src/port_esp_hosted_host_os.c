@@ -611,9 +611,11 @@ int hosted_config_gpio(void* gpio_port, uint32_t gpio_num, uint32_t mode)
 
     switch (gpio_idx)
     {
+#ifdef GPIO_DI_GPIOY
     case GPIO_DI_GPIOY :
         HPM_PIOC->PAD[gpio_num].FUNC_CTL = 3;
         break;
+#endif
 #ifdef GPIO_DI_GPIOZ
     case GPIO_DI_GPIOZ :
 #ifdef HPM_BIOC

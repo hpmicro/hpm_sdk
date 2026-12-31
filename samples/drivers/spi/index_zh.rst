@@ -68,30 +68,30 @@ SPI SCLK时钟配置
             uint32_t clk_src_freq_in_hz; /*!< SPI时钟源频率 */
             uint32_t sclk_freq_in_hz;    /*!< SPI SCLK时钟频率 */
             uint8_t cs2sclk;             /*!< CS 有效到 SCLK 边缘最短时间。 SCLK_周期 *（CS2SCLK+1）/2 */
-            uint8_t csht;                /*< CS 有效到 SCLK 有效时间。 SCLK_周期 *（CSHT+1）/2 */
-        } spi_master_timing_config_t
+            uint8_t csht;                /*!< CS 高电平的最短时间。 SCLK_周期 *（CSHT+1）/2 */
+        } spi_master_timing_config_t;
 
         typedef struct {
             spi_master_timing_config_t master_config; /*!< SPI主机模式配置 */
         } spi_timing_config_t;
 
-    - `clk_src_freq_in_hz` ：SPI时钟源频率，单位Hz。SPI的时钟源频率可以通过 `hpm_clock_drv.h` 的 `clock_get_frequency` API获取， SPI时钟源默认80Mhz。
+    - `clk_src_freq_in_hz` ：SPI时钟源频率，单位Hz。SPI的时钟源频率可以通过 `hpm_clock_drv.h` 的 `clock_get_frequency` API获取， SPI时钟源默认80MHz。
     - `sclk_freq_in_hz` ：SPI SCLK时钟频率，单位Hz。用户根据实际情况设置。设置的条件如下：
 
-      - 时钟源频率 `sclk_freq_in_hz` 必须能被目标SCLK频率 `clk_src_freq_in_hz` 整除。
+      - 当目标SCLK频率小于时钟源频率时，时钟源频率 `clk_src_freq_in_hz` 必须能被目标SCLK频率 `sclk_freq_in_hz` 整除。
       - 分频系数必须为偶数，即 时钟源频率 `clk_src_freq_in_hz` / 目标SCLK频率  `sclk_freq_in_hz` 必须为偶数。并且分频系数不可超过510。
       - 目标SCLK时钟频率大于等于SPI时钟源时，目标SCLK频率强制等于SPI时钟源。
 
       - 成功设置：
 
-        - 时钟源频率80Mhz，目标SCLK频率10Mhz，分频系数为8，即 80Mhz / 10Mhz = 8。
-        - 时钟源频率60Mhz，目标SCLK频率16Mhz，分频系数为6，即 60Mhz / 10Mhz = 6。
+        - 时钟源频率80MHz，目标SCLK频率10MHz，分频系数为8，即 80MHz / 10MHz = 8。
+        - 时钟源频率60MHz，目标SCLK频率10MHz，分频系数为6，即 60MHz / 10MHz = 6。
 
       - 失败设置：
 
         - 时钟源80MHz，目标频率33MHz → 不满足整除条件
         - 时钟源80MHz，目标频率16MHz → 分频系数5（不满足分频系数为偶数）
-        - 时钟源80MHz，目标频率1KHz → 分频系数800（超过510上限）
+        - 时钟源80MHz，目标频率1kHz → 分频系数80000（超过510上限）
 
     - 如果 `spi_master_timing_init` API 无法满足设置的目标SCLK频率 `sclk_freq_in_hz`，可以调整SPI时钟源频率来适配以上的设置条件。
 
@@ -112,7 +112,7 @@ SPI SCLK时钟配置
 
         .. code-block:: c
 
-            void spi_master_get_default_timing_config(spi_master_timing_config_t *config);
+            void spi_master_get_default_timing_config(spi_timing_config_t *config);
 
        - 参数说明：
 
@@ -123,7 +123,7 @@ SPI SCLK时钟配置
                - 类型
                - 描述
              * - config
-               - spi_master_timing_config_t*
+               - spi_timing_config_t*
                - 指向SPI主机模式SCLK时钟配置结构体的指针，包含SCLK时钟频率和相关配置信息
 
        - 返回值：
@@ -136,7 +136,7 @@ SPI SCLK时钟配置
 
        .. code-block:: c
 
-          hpm_stat_t spi_master_timing_init(SPI_Type *ptr, spi_master_timing_config_t *config);
+          hpm_stat_t spi_master_timing_init(SPI_Type *ptr, spi_timing_config_t *config);
 
        - 参数说明：
 
@@ -150,7 +150,7 @@ SPI SCLK时钟配置
                - SPI_Type*
                - 指向SPI控制器基地址的指针，用于指定要配置的SPI控制器。
              * - config
-               - spi_master_timing_config_t*
+               - spi_timing_config_t*
                - 指向SPI主机模式SCLK时钟配置结构体的指针，包含SCLK时钟频率和相关配置信息
 
        - 返回值：
@@ -171,12 +171,12 @@ SPI SCLK时钟配置
 
         void spi_master_timing_init_example(void)
         {
-                spi_master_timing_config_t config;
+                spi_timing_config_t config;
                 uint32_t clock_freq_in_hz;
                 /* 初始化SPI控制器引脚 ，不做举例 */
 
                 /* 使能SPI时钟源 */
-                clock_add_to_group(clock_spi1, 0); /* 默认80Mhz */
+                clock_add_to_group(clock_spi1, 0); /* 默认80MHz */
 
                 /* 获取SPI时钟源频率 */
                 clock_freq_in_hz = clock_get_frequency(clock_spi1);
@@ -185,10 +185,10 @@ SPI SCLK时钟配置
                 spi_master_get_default_timing_config(&config);
 
                 /* 设置SPI主机模式的SCLK时钟频率 */
-                config.clk_src_freq_in_hz = clock_freq_in_hz;
-                config.sclk_freq_in_hz = 10000000; /* 设置SCLK时钟频率为10MHz */
-                config.cs2sclk = 1;                /* 设置CS2SCLK为1 */
-                config.csht = 1;                   /* 设置CSHT为1 */
+                config.master_config.clk_src_freq_in_hz = clock_freq_in_hz;
+                config.master_config.sclk_freq_in_hz = 10000000; /* 设置SCLK时钟频率为10MHz */
+                config.master_config.cs2sclk = 1; /* 设置CS2SCLK为1 */
+                config.master_config.csht = 1; /* 设置CSHT为1 */
                 if (spi_master_timing_init(HPM_SPI1, &config) != status_success) {
                     /* 设置失败 */
                     printf("spi_master_timing_init failed\n");
@@ -463,7 +463,7 @@ SPI数据传输
       - 地址阶段禁能：`addr_enable` 设置为false，地址阶段禁能。
       - 地址阶段的地址长度可配置8，16，24，32bit。
       - 地址阶段的地址长度每次传输都固定不变，可通过设置  `spi_format_init` 中的 `addr_len_in_bytes` 成员进行设置。
-      - 地址阶段的地址长度值可通过 `spi_write_address` API接口设置。
+      - 地址阶段的地址值可通过 `spi_write_address` API接口设置。
       - 地址阶段的地址传输支持SPI，DSPI，QSPI三种格式，可 `addr_phase_fmt` 成员进行设置。
         - `addr_phase_fmt` ：
 
@@ -478,12 +478,14 @@ SPI数据传输
 
     - dummy阶段：
 
-      - `dummy_cnt` ：设置dummy数，单位是 `spi_format_init` 中的 `data_len_in_bits` 。比如 `data_len_in_bits` 设置为8bit， `dummy_cnt` 设置为2，那么dummy阶段的长度为16bit。
+      - `dummy_cnt` ：通过 `spi_dummy_count_t` 枚举设置 dummy 数据单元数，枚举编码为实际数量减 1。例如 `spi_dummy_count_2` 表示 2 个数据单元；`data_len_in_bits` 为 8 时，dummy 阶段长度为 16 bit。
       - 只在 `trans_mode` 设置为 `spi_trans_write_dummy_read`、`spi_trans_read_dummy_write`、`spi_trans_dummy_write`、`spi_trans_dummy_read` 时有效。
 
     - 数据阶段：
 
-      - `data_phase_fmt` ：设置数据阶段的格式，支持十种数据传输格式。可在 `spi_trans_mode_t` 枚举类型中查看。
+      - `data_phase_fmt` ：通过 `spi_data_phase_format_t` 选择数据阶段的线宽：`spi_single_io_mode`、`spi_dual_io_mode` 或 `spi_quad_io_mode`。
+
+      - `trans_mode` ：通过 `spi_trans_mode_t` 选择以下十种数据传输顺序。
 
         - `spi_trans_write_read_together`：同时读写传输顺序，仅支持SPI模式。比如在SPI模式下，SPI控制器在发送数据时，也会同时接收数据。
         - `spi_trans_write_only`：仅发送数据。
@@ -492,7 +494,7 @@ SPI数据传输
         - `spi_trans_read_write`：先接收数据再发送数据。
         - `spi_trans_write_dummy_read`：先发送数据再发送dummy再接收数据。
         - `spi_trans_read_dummy_write`：先接收数据再接收dummy再发送数据。
-        - `spi_trans_no_data`: 无数据传输。仅传输命令和地址。需要开启命令和地址阶段。
+        - `spi_trans_no_data`：无数据阶段。主机模式下，命令阶段或地址阶段至少使能一个，也可同时使能。
         - `spi_trans_dummy_write`：先发送dummy再发送数据
         - `spi_trans_dummy_read`：先发送dummy再接收数据
 
@@ -501,7 +503,7 @@ SPI数据传输
     - 纯数据模式：
 
       - 从机纯数据模式：`slave_data_only` 设置为true，从机纯数据模式。
-      - 从机纯数据模式下，从机在总线收发都是数据阶段。仅支持 `spi_trans_write_read_together` 传输模式。
+      - 从机纯数据模式下，总线传输只有数据阶段。应设置 `trans_mode = spi_trans_write_read_together`、`data_phase_fmt = spi_single_io_mode`，并在格式配置中设置 `mosi_bidir = false`。
 
     - 非纯数据模式：
 
@@ -535,7 +537,7 @@ SPI数据传输
               - 指向SPI控制配置结构体的指针，包含SPI控制配置信息
             * - cmd
               - uint8_t*
-              - 指向命令值的指针，用于指定命令值。
+              - 指向命令字节的指针；主机使能命令阶段时作为输入。轮询接口在从机非纯数据模式下用它输出接收到的命令。
             * - addr
               - uint32_t*
               - 指向地址值的指针，用于指定地址值。
@@ -544,26 +546,28 @@ SPI数据传输
               - 指向发送缓冲区的指针，用于指定发送缓冲区。
             * - wcount
               - uint32_t
-              - 发送数据的字节数。
+              - 发送数据单元数，每个单元的位宽由 `spi_format_init()` 的 `data_len_in_bits` 配置，最大为 `SPI_SOC_TRANSFER_COUNT_MAX`。
             * - rbuff
               - uint8_t*
               - 指向接收缓冲区的指针，用于指定接收缓冲区。
             * - rcount
               - uint32_t
-              - 接收数据的字节数。
+              - 接收数据单元数，每个单元的位宽由 `spi_format_init()` 的 `data_len_in_bits` 配置，最大为 `SPI_SOC_TRANSFER_COUNT_MAX`。
 
       - 返回值：
 
         - `status_success`：传输成功。
         - `status_invalid_argument`：参数无效。
         - `status_timeout`：传输超时。
-        - `status_fail`：传输错误。
+        - `status_spi_master_busy`：主机控制器正在传输。
 
      - 提示：
 
-        - `cmd_enable` 设置为false, 则 `cmd` 可设置为NULL。
-        - `addr_enable` 设置为false, 则 `addr` 可设置为NULL。
-        - `data_phase_fmt` 设置为 `spi_trans_no_data` 时， `wcount` 和 `rcount` 可设置为0。
+        - 主机模式下，`cmd_enable = false` 时 `cmd` 可为 `NULL`；从机轮询传输仅在 `slave_data_only = true` 时可省略 `cmd`，非纯数据模式需要提供命令输出空间。
+        - 主机模式下，`addr_enable = false` 时 `addr` 可为 `NULL`；从机模式下不使用 `addr`。
+        - `trans_mode = spi_trans_no_data` 时，`wcount`、`rcount` 可为 0，`wbuff`、`rbuff` 可为 `NULL`；单向传输未使用方向的计数可为 0、缓冲区可为 `NULL`，使用方向必须提供有效缓冲区和非零计数。
+        - `wcount`、`rcount` 按数据单元计数。关闭数据合并时，轮询接口的每个数据单元占用 `(data_len_in_bits + 7) / 8` 字节，例如 16 bit、5 个单元需要 10 字节缓冲区。全双工同时读写时，两端计数应相等。
+        - 以下轮询示例省略引脚、时钟和 `spi_format_init()` 初始化，要求已设置对应主从角色、`data_len_in_bits = 8`、`data_merge = false`、`mosi_bidir = false`；主机地址阶段使能时还需配置地址长度。
 
       举例：
 
@@ -575,7 +579,7 @@ SPI数据传输
                 #include "hpm_spi_drv.h"
                 void spi_transfer_example(void)
                 {
-                    spi_control_config_t control_config;
+                    spi_control_config_t control_config = {0};
                     uint8_t cmd = 0x01;
                     uint32_t addr = 0x02;
                     uint8_t wbuff[5] = {0x01, 0x02, 0x03, 0x04, 0x05};
@@ -584,9 +588,9 @@ SPI数据传输
                     /* 使能SPI时钟源，不做举例.. */
                     /* 设置SPI主机模式的SCLK时钟频率，不做举例..*/
                     /* 设置SPI主机模式的SPI格式配置，不做举例..*/
-                    spi_master_get_default_format_config(&control_config);
+                    spi_master_get_default_control_config(&control_config);
                     control_config.common_config.trans_mode = spi_trans_write_read_together; /* 设置传输模式为同时读写传输顺序 */
-                    control_config.common_config.data_phase_fmt = spi_single_io_mode; /* 设置数据阶段的格式为同时读写传输顺序 */
+                    control_config.common_config.data_phase_fmt = spi_single_io_mode; /* 设置数据阶段为单线 SPI */
                     control_config.master_config.cmd_enable = true; /* 开启命令阶段 */
                     control_config.master_config.addr_enable = true; /* 开启地址阶段 */
                     control_config.master_config.addr_phase_fmt = spi_address_phase_format_single_io_mode; /* 设置地址阶段的格式为SPI格式 */
@@ -601,16 +605,16 @@ SPI数据传输
 
                 void spi_transfer_example(void)
                 {
-                    spi_control_config_t control_config;
+                    spi_control_config_t control_config = {0};
                     uint8_t wbuff[5] = {0x01, 0x02, 0x03, 0x04, 0x05};
                     uint8_t rbuff[10] = {0};
                     /* 初始化SPI控制器引脚，不做举例.. */
                     /* 使能SPI时钟源，不做举例.. */
                     /* 设置SPI主机模式的SCLK时钟频率，不做举例..*/
                     /* 设置SPI主机模式的SPI格式配置，不做举例..*/
-                    spi_master_get_default_format_config(&control_config);
-                    control_config.common_config.trans_mode = spi_trans_write_dummy_read; /* 设置传输模式为先发送dummy再接收数据 */
-                    control_config.common_config.data_phase_fmt = spi_quad_io_mode; /* 设置数据阶段的格式为四线传输顺序 */
+                    spi_master_get_default_control_config(&control_config);
+                    control_config.common_config.trans_mode = spi_trans_write_dummy_read; /* 先发送数据，再发送 dummy，最后接收数据 */
+                    control_config.common_config.data_phase_fmt = spi_quad_io_mode; /* 设置数据阶段为四线 QSPI */
                     control_config.master_config.cmd_enable = false; /* 禁能命令阶段 */
                     control_config.master_config.addr_enable = false; /* 禁能地址阶段 */
                     control_config.common_config.dummy_cnt = spi_dummy_count_2; /* 设置dummy数为2 */
@@ -620,21 +624,21 @@ SPI数据传输
                     }
                 }
 
-        - 从机模式下，四线QSPI，从机纯数据模式，传输模式为 `spi_trans_write_read_together`，数据收发长度为5字节。
+        - 从机模式下，单线SPI，从机纯数据模式，传输模式为 `spi_trans_write_read_together`，数据收发长度为5字节。
 
         .. code-block:: c
 
                 void spi_transfer_example(void)
                 {
-                    spi_control_config_t control_config;
+                    spi_control_config_t control_config = {0};
                     uint8_t wbuff[5] = {0x01, 0x02, 0x03, 0x04, 0x05};
                     uint8_t rbuff[5] = {0};
                     /* 初始化SPI控制器引脚，不做举例.. */
                     /* 使能SPI时钟源，不做举例.. */
                     /* 设置SPI从机模式的SPI格式配置，不做举例..*/
-                    spi_slave_get_default_format_config(&control_config);
+                    spi_slave_get_default_control_config(&control_config);
                     control_config.common_config.trans_mode = spi_trans_write_read_together; /* 设置传输模式为同时读写传输顺序 */
-                    control_config.common_config.data_phase_fmt = spi_quad_io_mode; /* 设置数据阶段的格式为同时读写传输顺序 */
+                    control_config.common_config.data_phase_fmt = spi_single_io_mode; /* 从机纯数据模式使用单线 SPI */
                     control_config.slave_config.slave_data_only = true; /* 设置从机纯数据模式 */
                     if (spi_transfer(HPM_SPI1, &control_config, NULL, NULL, wbuff, 5, rbuff, 5)!= status_success) {
                         /* 传输失败 */
@@ -645,10 +649,12 @@ SPI数据传输
     - DMA传输初始化设置API
 
       - 用于设置SPI使用DMA传输的初始化设置，包括使能发送或者接收DMA，设置SPI控制器的传输长度等。
-      - 如果每次传输的长度不变，则只需要初始化一次即可。主机模式下，下次传输可使用 `spi_write_command` API接口设置。
+      - 传输格式和长度不变时可复用 SPI 控制配置，但每笔事务仍需重新准备 DMA 通道、缓冲区及必要的缓存维护，并确认前一笔事务完成后再通过 `spi_write_command` 启动主机传输。
       - TXFIFO 有效数据小于等于设置阈值时，会触发DMA传输。阈值设置可以通过 `spi_set_tx_fifo_threshold` API接口设置。
       - RXFIFO 有效数据大于等于设置阈值时，会触发DMA传输。阈值设置可以通过 `spi_set_rx_fifo_threshold` API接口设置。
-      - 使用DMA收发API参考 SPI组件 :ref:`spi_component <spi_component>`
+      - `wcount`、`rcount` 是 SPI 数据单元数，不是 DMA 字节数或 DMA 访问次数。DMA 长度和访问宽度应与数据位宽及数据合并设置匹配。
+      - 先关闭 SPI TX DMA 请求，再配置并使能 DMA 通道，最后调用 `spi_setup_dma_transfer()`。该接口会配置 SPI DMA 请求，主机模式下还会触发传输，不负责配置 DMA 控制器或等待传输完成。
+      - 以下 DMA 示例省略 DMA 通道、地址转换、缓存维护及完成等待；使用静态缓冲区保持生命周期，要求已设置 8 bit 数据宽度、关闭数据合并，并选择对应主从角色。完整流程参考 SPI组件 :ref:`spi_component <spi_component>`。
 
       .. code-block:: c
 
@@ -671,22 +677,23 @@ SPI数据传输
               - 指向SPI控制配置结构体的指针，包含SPI控制配置信息
             * - cmd
               - uint8_t*
-              - 指向命令值的指针，用于指定命令值。
+              - 主机命令阶段的输入字节指针；主机禁用命令阶段或从机模式下可为 `NULL`。该接口不读取从机接收的命令。
             * - addr
               - uint32_t*
               - 指向地址值的指针，用于指定地址值。
             * - wcount
               - uint32_t
-              - 发送数据的字节数。
+              - 发送数据单元数，每个单元的位宽由 `spi_format_init()` 的 `data_len_in_bits` 配置，最大为 `SPI_SOC_TRANSFER_COUNT_MAX`。
             * - rcount
               - uint32_t
-              - 接收数据的字节数。
+              - 接收数据单元数，每个单元的位宽由 `spi_format_init()` 的 `data_len_in_bits` 配置，最大为 `SPI_SOC_TRANSFER_COUNT_MAX`。
 
       - 返回值：
 
           - `status_success`：DMA传输初始化设置成功。
           - `status_invalid_argument`：参数无效。
-          - `status_fail`：DMA传输初始化设置失败。
+          - `status_timeout`：等待控制器复位完成超时。
+          - `status_spi_master_busy`：主机控制器正在传输。
 
       举例：
 
@@ -698,27 +705,31 @@ SPI数据传输
                 #include "hpm_spi_drv.h"
                 void spi_setup_dma_transfer_example(void)
                 {
-                    spi_control_config_t control_config;
+                    spi_control_config_t control_config = {0};
                     uint8_t cmd = 0x01;
                     uint32_t addr = 0x02;
-                    uint8_t wbuff[100] = {0};
-                    uint8_t rbuff[100] = {0};
+                    static uint8_t wbuff[100] = {0};
+                    static uint8_t rbuff[100] = {0};
                     /* 初始化SPI控制器引脚，不做举例.. */
                     /* 使能SPI时钟源，不做举例.. */
                     /* 设置SPI主机模式的SCLK时钟频率，不做举例..*/
                     /* 设置SPI主机模式的SPI格式配置，不做举例..*/
-                    spi_master_get_default_format_config(&control_config);
+                    spi_master_get_default_control_config(&control_config);
                     control_config.common_config.trans_mode = spi_trans_write_read; /* 设置传输模式为先发送数据再接收数据 */
-                    control_config.common_config.data_phase_fmt = spi_dual_io_mode; /* 设置数据阶段的格式为双线传输顺序 */
+                    control_config.common_config.data_phase_fmt = spi_dual_io_mode; /* 设置数据阶段为双线 DSPI */
                     control_config.master_config.cmd_enable = true; /* 开启命令阶段 */
                     control_config.master_config.addr_enable = true; /* 开启地址阶段 */
                     control_config.master_config.addr_phase_fmt = spi_address_phase_format_dualquad_io_mode; /* 设置地址阶段的格式为DSPI格式 */
+                    control_config.common_config.tx_dma_enable = true;
+                    control_config.common_config.rx_dma_enable = true;
+                    spi_disable_tx_dma(HPM_SPI1);
+                    /* 在此配置并使能 wbuff/rbuff 对应的 TX/RX DMA 通道。 */
                     if (spi_setup_dma_transfer(HPM_SPI1, &control_config, &cmd, &addr, 100, 100)!= status_success) {
                         /* DMA传输初始化设置失败 */
                         printf("spi_setup_dma_transfer failed\n");
                         return;
                     }
-                    /* 配置DMA的通道，DMA源地址和设备地址等等，启动DMA传输，不做举例，参考 `spi示例`的dma相关 */
+                    /* 等待 SPI/DMA 完成后再复用缓冲区；完整流程参考 DMA 示例。 */
                 }
 
         - 主机模式下，四线QSPI，禁能命令阶段和地址阶段，传输模式为 `spi_trans_write_only`，数据发送长度为100字节。
@@ -727,47 +738,55 @@ SPI数据传输
 
                 void spi_setup_dma_transfer_example(void)
                 {
-                    spi_control_config_t control_config;
-                    uint8_t wbuff[100] = {0};
+                    spi_control_config_t control_config = {0};
+                    static uint8_t wbuff[100] = {0};
                     /* 初始化SPI控制器引脚，不做举例.. */
                     /* 使能SPI时钟源，不做举例.. */
                     /* 设置SPI主机模式的SCLK时钟频率，不做举例..*/
                     /* 设置SPI主机模式的SPI格式配置，不做举例..*/
-                    spi_master_get_default_format_config(&control_config);
+                    spi_master_get_default_control_config(&control_config);
                     control_config.common_config.trans_mode = spi_trans_write_only; /* 设置传输模式为先发送数据 */
-                    control_config.common_config.data_phase_fmt = spi_quad_io_mode; /* 设置数据阶段的格式为四线传输顺序 */
+                    control_config.common_config.data_phase_fmt = spi_quad_io_mode; /* 设置数据阶段为四线 QSPI */
                     control_config.master_config.cmd_enable = false; /* 禁能命令阶段 */
                     control_config.master_config.addr_enable = false; /* 禁能地址阶段 */
+                    control_config.common_config.tx_dma_enable = true;
+                    control_config.common_config.rx_dma_enable = false;
+                    spi_disable_tx_dma(HPM_SPI1);
+                    /* 在此配置并使能 wbuff 对应的 TX DMA 通道。 */
                     if (spi_setup_dma_transfer(HPM_SPI1, &control_config, NULL, NULL, 100, 0)!= status_success) {
                         /* DMA传输初始化设置失败 */
                         printf("spi_setup_dma_transfer failed\n");
                         return;
                     }
-                    /* 配置DMA的通道，DMA源地址和设备地址等等，启动DMA传输，不做举例，参考 `spi示例`的dma相关 */
+                    /* 等待 SPI/DMA 完成后再复用缓冲区；完整流程参考 DMA 示例。 */
                 }
 
-        - 从机模式下，四线QSPI，从机纯数据模式，传输模式为 `spi_trans_write_read_together`，数据收发长度为100字节。
+        - 从机模式下，单线SPI，从机纯数据模式，传输模式为 `spi_trans_write_read_together`，数据收发长度为100字节。
 
          .. code-block:: c
 
                 void spi_setup_dma_transfer_example(void)
                 {
-                    spi_control_config_t control_config;
-                    uint8_t wbuff[100] = {0};
-                    uint8_t rbuff[100] = {0};
+                    spi_control_config_t control_config = {0};
+                    static uint8_t wbuff[100] = {0};
+                    static uint8_t rbuff[100] = {0};
                     /* 初始化SPI控制器引脚，不做举例.. */
                     /* 使能SPI时钟源，不做举例.. */
                     /* 设置SPI从机模式的SPI格式配置，不做举例..*/
-                    spi_slave_get_default_format_config(&control_config);
+                    spi_slave_get_default_control_config(&control_config);
                     control_config.common_config.trans_mode = spi_trans_write_read_together; /* 设置传输模式为同时读写传输顺序 */
-                    control_config.common_config.data_phase_fmt = spi_quad_io_mode; /* 设置数据阶段的格式为四线传输顺序 */
+                    control_config.common_config.data_phase_fmt = spi_single_io_mode; /* 从机纯数据模式使用单线 SPI */
                     control_config.slave_config.slave_data_only = true; /* 设置从机纯数据模式 */
+                    control_config.common_config.tx_dma_enable = true;
+                    control_config.common_config.rx_dma_enable = true;
+                    spi_disable_tx_dma(HPM_SPI1);
+                    /* 在此配置并使能 wbuff/rbuff 对应的 TX/RX DMA 通道。 */
                     if (spi_setup_dma_transfer(HPM_SPI1, &control_config, NULL, NULL, 100, 100)!= status_success) {
                         /* DMA传输初始化设置失败 */
                         printf("spi_setup_dma_transfer failed\n");
                         return;
                     }
-                    /* 配置DMA的通道，DMA源地址和设备地址等等，启动DMA传输，不做举例，参考 `spi示例`的dma相关 */
+                    /* 等待 SPI/DMA 完成后再复用缓冲区；完整流程参考 DMA 示例。 */
                 }
 
 中断

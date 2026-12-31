@@ -10,72 +10,72 @@
 #define HPM_PWMV2_H
 
 typedef struct {
-    __RW uint32_t WORK_CTRL0;                  /* 0x0:  */
-    __RW uint32_t UNLOCK;                      /* 0x4:  */
-    __RW uint32_t SHADOW_VAL[28];              /* 0x8 - 0x74:  */
-    __RW uint32_t FORCE_MODE;                  /* 0x78:  */
-    __RW uint32_t WORK_CTRL1;                  /* 0x7C:  */
-    __R  uint8_t  RESERVED0[128];              /* 0x80 - 0xFF: Reserved */
+    HPM_REG_RW uint32_t WORK_CTRL0;                  /* 0x0:  */
+    HPM_REG_RW uint32_t UNLOCK;                      /* 0x4:  */
+    HPM_REG_RW uint32_t SHADOW_VAL[28];              /* 0x8 - 0x74:  */
+    HPM_REG_RW uint32_t FORCE_MODE;                  /* 0x78:  */
+    HPM_REG_RW uint32_t WORK_CTRL1;                  /* 0x7C:  */
+    HPM_REG_RO uint8_t  RESERVED0[128];              /* 0x80 - 0xFF: Reserved */
     struct {
-        __RW uint32_t CFG0;                    /* 0x100:  */
-        __RW uint32_t CFG1;                    /* 0x104:  */
-        __RW uint32_t DEAD_AREA;               /* 0x108:  */
-        __RW uint32_t CFG3;                    /* 0x10C:  */
+        HPM_REG_RW uint32_t CFG0;                    /* 0x100:  */
+        HPM_REG_RW uint32_t CFG1;                    /* 0x104:  */
+        HPM_REG_RW uint32_t DEAD_AREA;               /* 0x108:  */
+        HPM_REG_RW uint32_t CFG3;                    /* 0x10C:  */
     } PWM[8];
-    __RW uint32_t TRIGGER_CFG[8];              /* 0x180 - 0x19C:  */
-    __R  uint8_t  RESERVED1[80];               /* 0x1A0 - 0x1EF: Reserved */
-    __RW uint32_t GLB_CTRL;                    /* 0x1F0:  */
-    __RW uint32_t GLB_CTRL2;                   /* 0x1F4:  */
-    __RW uint32_t GLB_CTRL3;                   /* 0x1F8:  */
-    __R  uint8_t  RESERVED2[4];                /* 0x1FC - 0x1FF: Reserved */
-    __R  uint32_t CNT_RELOAD_WORK[4];          /* 0x200 - 0x20C:  */
-    __R  uint32_t CMP_VAL_WORK[24];            /* 0x210 - 0x26C:  */
-    __R  uint8_t  RESERVED3[12];               /* 0x270 - 0x27B: Reserved */
-    __R  uint32_t FORCE_WORK;                  /* 0x27C:  */
-    __R  uint8_t  RESERVED4[32];               /* 0x280 - 0x29F: Reserved */
-    __R  uint32_t CNT_VAL[4];                  /* 0x2A0 - 0x2AC:  */
-    __RW uint32_t DAC_VALUE_SV[4];             /* 0x2B0 - 0x2BC:  */
-    __R  uint8_t  RESERVED5[64];               /* 0x2C0 - 0x2FF: Reserved */
-    __RW uint32_t CAPTURE_POS[8];              /* 0x300 - 0x31C:  */
-    __R  uint8_t  RESERVED6[96];               /* 0x320 - 0x37F: Reserved */
-    __R  uint32_t CAPTURE_NEG[8];              /* 0x380 - 0x39C:  */
-    __R  uint8_t  RESERVED7[96];               /* 0x3A0 - 0x3FF: Reserved */
-    __RW uint32_t IRQ_STS;                     /* 0x400:  */
-    __RW uint32_t IRQ_EN;                      /* 0x404:  */
-    __R  uint8_t  RESERVED8[8];                /* 0x408 - 0x40F: Reserved */
-    __W  uint32_t IRQ_STS_CMP;                 /* 0x410:  */
-    __W  uint32_t IRQ_STS_RELOAD;              /* 0x414:  */
-    __W  uint32_t IRQ_STS_CAP_POS;             /* 0x418:  */
-    __W  uint32_t IRQ_STS_CAP_NEG;             /* 0x41C:  */
-    __W  uint32_t IRQ_STS_FAULT;               /* 0x420:  */
-    __W  uint32_t IRQ_STS_BURSTEND;            /* 0x424:  */
-    __R  uint8_t  RESERVED9[8];                /* 0x428 - 0x42F: Reserved */
-    __RW uint32_t IRQ_EN_CMP;                  /* 0x430:  */
-    __RW uint32_t IRQ_EN_RELOAD;               /* 0x434:  */
-    __RW uint32_t IRQ_EN_CAP_POS;              /* 0x438:  */
-    __RW uint32_t IRQ_EN_CAP_NEG;              /* 0x43C:  */
-    __RW uint32_t IRQ_EN_FAULT;                /* 0x440:  */
-    __RW uint32_t IRQ_EN_BURSTEND;             /* 0x444:  */
-    __R  uint8_t  RESERVED10[56];              /* 0x448 - 0x47F: Reserved */
-    __RW uint32_t DMA_EN;                      /* 0x480:  */
-    __R  uint8_t  RESERVED11[124];             /* 0x484 - 0x4FF: Reserved */
+    HPM_REG_RW uint32_t TRIGGER_CFG[8];              /* 0x180 - 0x19C:  */
+    HPM_REG_RO uint8_t  RESERVED1[80];               /* 0x1A0 - 0x1EF: Reserved */
+    HPM_REG_RW uint32_t GLB_CTRL;                    /* 0x1F0:  */
+    HPM_REG_RW uint32_t GLB_CTRL2;                   /* 0x1F4:  */
+    HPM_REG_RW uint32_t GLB_CTRL3;                   /* 0x1F8:  */
+    HPM_REG_RO uint8_t  RESERVED2[4];                /* 0x1FC - 0x1FF: Reserved */
+    HPM_REG_RO uint32_t CNT_RELOAD_WORK[4];          /* 0x200 - 0x20C:  */
+    HPM_REG_RO uint32_t CMP_VAL_WORK[24];            /* 0x210 - 0x26C:  */
+    HPM_REG_RO uint8_t  RESERVED3[12];               /* 0x270 - 0x27B: Reserved */
+    HPM_REG_RO uint32_t FORCE_WORK;                  /* 0x27C:  */
+    HPM_REG_RO uint8_t  RESERVED4[32];               /* 0x280 - 0x29F: Reserved */
+    HPM_REG_RO uint32_t CNT_VAL[4];                  /* 0x2A0 - 0x2AC:  */
+    HPM_REG_RW uint32_t DAC_VALUE_SV[4];             /* 0x2B0 - 0x2BC:  */
+    HPM_REG_RO uint8_t  RESERVED5[64];               /* 0x2C0 - 0x2FF: Reserved */
+    HPM_REG_RW uint32_t CAPTURE_POS[8];              /* 0x300 - 0x31C:  */
+    HPM_REG_RO uint8_t  RESERVED6[96];               /* 0x320 - 0x37F: Reserved */
+    HPM_REG_RO uint32_t CAPTURE_NEG[8];              /* 0x380 - 0x39C:  */
+    HPM_REG_RO uint8_t  RESERVED7[96];               /* 0x3A0 - 0x3FF: Reserved */
+    HPM_REG_RW uint32_t IRQ_STS;                     /* 0x400:  */
+    HPM_REG_RW uint32_t IRQ_EN;                      /* 0x404:  */
+    HPM_REG_RO uint8_t  RESERVED8[8];                /* 0x408 - 0x40F: Reserved */
+    HPM_REG_WO uint32_t IRQ_STS_CMP;                 /* 0x410:  */
+    HPM_REG_WO uint32_t IRQ_STS_RELOAD;              /* 0x414:  */
+    HPM_REG_WO uint32_t IRQ_STS_CAP_POS;             /* 0x418:  */
+    HPM_REG_WO uint32_t IRQ_STS_CAP_NEG;             /* 0x41C:  */
+    HPM_REG_WO uint32_t IRQ_STS_FAULT;               /* 0x420:  */
+    HPM_REG_WO uint32_t IRQ_STS_BURSTEND;            /* 0x424:  */
+    HPM_REG_RO uint8_t  RESERVED9[8];                /* 0x428 - 0x42F: Reserved */
+    HPM_REG_RW uint32_t IRQ_EN_CMP;                  /* 0x430:  */
+    HPM_REG_RW uint32_t IRQ_EN_RELOAD;               /* 0x434:  */
+    HPM_REG_RW uint32_t IRQ_EN_CAP_POS;              /* 0x438:  */
+    HPM_REG_RW uint32_t IRQ_EN_CAP_NEG;              /* 0x43C:  */
+    HPM_REG_RW uint32_t IRQ_EN_FAULT;                /* 0x440:  */
+    HPM_REG_RW uint32_t IRQ_EN_BURSTEND;             /* 0x444:  */
+    HPM_REG_RO uint8_t  RESERVED10[56];              /* 0x448 - 0x47F: Reserved */
+    HPM_REG_RW uint32_t DMA_EN;                      /* 0x480:  */
+    HPM_REG_RO uint8_t  RESERVED11[124];             /* 0x484 - 0x4FF: Reserved */
     struct {
-        __RW uint32_t CFG0;                    /* 0x500:  */
-        __RW uint32_t CFG1;                    /* 0x504:  */
-        __RW uint32_t CFG2;                    /* 0x508:  */
-        __RW uint32_t CFG3;                    /* 0x50C:  */
+        HPM_REG_RW uint32_t CFG0;                    /* 0x500:  */
+        HPM_REG_RW uint32_t CFG1;                    /* 0x504:  */
+        HPM_REG_RW uint32_t CFG2;                    /* 0x508:  */
+        HPM_REG_RW uint32_t CFG3;                    /* 0x50C:  */
     } CNT[4];
-    __RW uint32_t CNT_GLBCFG;                  /* 0x540:  */
-    __R  uint8_t  RESERVED12[188];             /* 0x544 - 0x5FF: Reserved */
+    HPM_REG_RW uint32_t CNT_GLBCFG;                  /* 0x540:  */
+    HPM_REG_RO uint8_t  RESERVED12[188];             /* 0x544 - 0x5FF: Reserved */
     struct {
-        __RW uint32_t CFG0;                    /* 0x600:  */
-        __RW uint32_t CFG1;                    /* 0x604:  */
-        __R  uint8_t  RESERVED0[8];            /* 0x608 - 0x60F: Reserved */
+        HPM_REG_RW uint32_t CFG0;                    /* 0x600:  */
+        HPM_REG_RW uint32_t CFG1;                    /* 0x604:  */
+        HPM_REG_RO uint8_t  RESERVED0[8];            /* 0x608 - 0x60F: Reserved */
     } CAL[16];
-    __R  uint8_t  RESERVED13[256];             /* 0x700 - 0x7FF: Reserved */
+    HPM_REG_RO uint8_t  RESERVED13[256];             /* 0x700 - 0x7FF: Reserved */
     struct {
-        __RW uint32_t CFG;                     /* 0x800:  */
-        __R  uint8_t  RESERVED0[12];           /* 0x804 - 0x80F: Reserved */
+        HPM_REG_RW uint32_t CFG;                     /* 0x800:  */
+        HPM_REG_RO uint8_t  RESERVED0[12];           /* 0x804 - 0x80F: Reserved */
     } CMP[24];
 } PWMV2_Type;
 
@@ -611,8 +611,16 @@ typedef struct {
 /*
  * CAPTURE_SELGPIO (RW)
  *
- * 0: result from CAP[  7:0],  from trgm
- * 1: result from CAP[15:8],  from gpio
+ * When PWM.P[n] pins are present:
+ * - 0: CAP[7:0] is sourced from the PWM.P[n] pin
+ * - 1: CAP[7:0] is sourced from the TRGM.P[n] pin, as detailed below:
+ *   - PWM0 input capture CAP[7:0] is sourced from TRGM.P[7:0]
+ *   - PWM1 input capture CAP[7:0] is sourced from TRGM.P[15:8]
+ *   - PWM2 input capture CAP[7:0] is sourced from TRGM.P[23:16]
+ *   - PWM3 input capture CAP[7:0] is sourced from TRGM.P[31:24]
+ * When PWM.P[n] pins are absent:
+ * - 0: CAP[7:0] is sourced from the PWMx_CAP[7:0] signal of TRGM_OUT
+ * - 1: CAP[7:0] is sourced from the PWMx_CAP[15:8] signal of TRGM_OUT
  */
 #define PWMV2_CAPTURE_POS_CAPTURE_SELGPIO_MASK (0x10U)
 #define PWMV2_CAPTURE_POS_CAPTURE_SELGPIO_SHIFT (4U)

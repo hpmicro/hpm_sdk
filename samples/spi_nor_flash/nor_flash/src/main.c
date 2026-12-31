@@ -35,6 +35,14 @@ int main(void)
     board_init();
 #if SERIAL_NOR_USE_DMA_MGR
     dma_mgr_init();
+#if defined(SPI_SOC_SPI0_RX_DMA_REQUIRE_HDMA_CH0_WORKAROUND) && \
+    (SPI_SOC_SPI0_RX_DMA_REQUIRE_HDMA_CH0_WORKAROUND == 1)
+    if (dma_mgr_reserve_specified_resource(HPM_HDMA, 0) != status_success) {
+        printf("Failed to reserve HDMA channel 0 for SPI0 RX\n");
+        while (1) {
+        }
+    }
+#endif
 #endif
     serial_nor_get_board_host(&nor_flash_dev.host);
     board_init_spi_clock(nor_flash_dev.host.host_param.param.host_base);

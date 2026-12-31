@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 HPMicro
+ * Copyright (c) 2025, 2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -10,19 +10,37 @@
 #include "eeprom_hal.h"
 #include "e2p_emulation.h"
 
-#define BOARD_APP_EEPROM_EMU_START_ADDR   BOARD_FLASH_SIZE - BOARD_APP_EEPROM_EMU_ERASE_SIZE * BOARD_APP_EEPROM_EMU_SECTOR_COUNT * 2
-#define BOARD_APP_EEPROM_EMU_ERASE_SIZE   4096
-#define BOARD_APP_EEPROM_EMU_SECTOR_COUNT 32
+#define BOARD_APP_EEPROM_SIZE         2048 /* emulated eeprom capacity in bytes */
 
-#define TEST_BUFFER_SIZE 256
+/*
+ * eeprom emulation area placement in flash.
+ *   total sectors  = 1 MB / 4 KB = 256
+ *   half of flash  = 256 / 2     = 128
+ *   reserved area  = 32 sectors  * 4 KB = 128 KB
+ *
+ * IMPORTANT: The default start (sector 128, halfway) assumes the application
+ * code lives in the lower half of flash. If your code is XIP from the SAME
+ * flash that backs this emulation area, you MUST recompute
+ * BOARD_APP_START_SECTOR yourself:
+ *   1. Inspect the linker map (.map file) for the highest address used by
+ *      .text / .rodata / .data (and the .nor_cfg_option / .isr_vector if
+ *      applicable).
+ *   2. Add at least 1 sector of padding.
+ * The eeprom emulation will erase sectors on flush — overlapping with the
+ * running image will brick the firmware.
+ */
+#define BOARD_APP_START_SECTOR    (128)  /* halfway through 1 MB flash */
+#define BOARD_APP_SECTOR_CNT      (32)   /* 32 * 4 KB = 128 KB reserved */
 
-#define RUN_TEST(test_func, test_name) \
+#define BUFFER_SIZE 256
+
+#define RUN_EXAMPLE(example_func, example_name) \
     do { \
-        printf("\n--- Running Test: %s ---\n", test_name); \
-        if (test_func(device)) { \
-            printf("--- [PASS] %s ---\n", test_name); \
+        printf("\n--- Running Example: %s ---\n", example_name); \
+        if (example_func(device)) { \
+            printf("--- [PASS] %s ---\n", example_name); \
         } else { \
-            printf("--- [FAIL] %s ---\n", test_name); \
+            printf("--- [FAIL] %s ---\n", example_name); \
             all_tests_passed = false; \
         } \
     } while (0)
@@ -34,31 +52,31 @@ static void fill_random_data(uint8_t *buffer, uint32_t len)
     }
 }
 
-static bool verify_data(hpm_eeprom_device_t *device, uint32_t addr, const uint8_t *expected_data, uint32_t len, const char *sub_test_name)
+static bool verify_data(hpm_eeprom_device_t *device, uint32_t addr, const uint8_t *expected_data, uint32_t len, const char *sub_example_name)
 {
-    uint8_t read_buf[TEST_BUFFER_SIZE];
-    if (len > TEST_BUFFER_SIZE) {
-        printf("ERROR: Verification length %u exceeds buffer size %d\n", len, TEST_BUFFER_SIZE);
+    uint8_t read_buf[BUFFER_SIZE];
+    if (len > BUFFER_SIZE) {
+        printf("ERROR: Verification length %u exceeds buffer size %d\n", len, BUFFER_SIZE);
         return false;
     }
 
     memset(read_buf, 0, len);
     hpm_stat_t status = hpm_eeprom_read_block(device, addr, len, read_buf);
     if (status != status_success) {
-        printf("[FAIL] %s: Read operation failed.\n", sub_test_name);
+        printf("[FAIL] %s: Read operation failed.\n", sub_example_name);
         return false;
     }
 
     if (memcmp(expected_data, read_buf, len) != 0) {
-        printf("[FAIL] %s: Data mismatch!\n", sub_test_name);
+        printf("[FAIL] %s: Data mismatch!\n", sub_example_name);
         return false;
     }
 
-    printf("[PASS] %s: Data verified successfully.\n", sub_test_name);
+    printf("[PASS] %s: Data verified successfully.\n", sub_example_name);
     return true;
 }
 
-bool test_basic_io(hpm_eeprom_device_t *device)
+bool basic_io_example(hpm_eeprom_device_t *device)
 {
     uint8_t write_buf[32];
 
@@ -79,9 +97,9 @@ bool test_basic_io(hpm_eeprom_device_t *device)
     return true;
 }
 
-bool test_large_block_io(hpm_eeprom_device_t *device)
+bool large_block_io_example(hpm_eeprom_device_t *device)
 {
-    uint8_t write_buf[TEST_BUFFER_SIZE];
+    uint8_t write_buf[BUFFER_SIZE];
     uint32_t write_len = 150;
     uint32_t test_addr = 10;
 
@@ -95,6 +113,45 @@ bool test_large_block_io(hpm_eeprom_device_t *device)
     }
 
     return verify_data(device, test_addr, write_buf, write_len, "Large Block Verification");
+}
+
+bool single_byte_write_batch_read_example(hpm_eeprom_device_t *device)
+{
+    uint8_t write_buf[16];
+    uint8_t read_buf[16];
+    uint32_t test_addr = 0;
+    uint32_t write_cnt = 8;
+
+    fill_random_data(write_buf, write_cnt);
+    printf("Writing %u bytes one byte at a time to 0x%02X..0x%02X...\n",
+           write_cnt, test_addr, test_addr + write_cnt - 1);
+
+    for (uint32_t i = 0; i < write_cnt; i++) {
+        hpm_stat_t status = hpm_eeprom_write_block(device, test_addr + i, 1, &write_buf[i]);
+        if (status != status_success) {
+            printf("[FAIL] Single-byte write at address 0x%02X failed.\n", test_addr + i);
+            return false;
+        }
+    }
+
+    printf("Reading back all %u bytes in one batch read...\n", write_cnt);
+    memset(read_buf, 0, sizeof(read_buf));
+    hpm_stat_t status = hpm_eeprom_read_block(device, test_addr, write_cnt, read_buf);
+    if (status != status_success) {
+        printf("[FAIL] Batch read operation failed.\n");
+        return false;
+    }
+
+    for (uint32_t i = 0; i < write_cnt; i++) {
+        if (read_buf[i] != write_buf[i]) {
+            printf("[FAIL] Byte at 0x%02X: expected 0x%02X, got 0x%02X\n",
+                   test_addr + i, write_buf[i], read_buf[i]);
+            return false;
+        }
+    }
+
+    printf("[PASS] Single-byte sequential write + batch read verified successfully.\n");
+    return true;
 }
 
 int main(void)
@@ -113,9 +170,10 @@ int main(void)
         .opt_header = BOARD_APP_XPI_NOR_CFG_OPT_HDR,
         .opt0 = BOARD_APP_XPI_NOR_CFG_OPT_OPT0,
         .opt1 = BOARD_APP_XPI_NOR_CFG_OPT_OPT1,
-        .start_addr = BOARD_APP_EEPROM_EMU_START_ADDR,
-        .erase_size = BOARD_APP_EEPROM_EMU_ERASE_SIZE,
-        .sector_cnt = BOARD_APP_EEPROM_EMU_SECTOR_COUNT,
+        .start_sector = BOARD_APP_START_SECTOR,
+        .sector_cnt = BOARD_APP_SECTOR_CNT,
+        .block_size = E2P_BLOCK_SIZE_32,
+        .eeprom_size = BOARD_APP_EEPROM_SIZE,
     };
 
     hpm_eeprom_device_t e2p_temp = {
@@ -144,8 +202,9 @@ int main(void)
     hpm_eeprom_device_t *device = hpm_eeprom_find(device_name);
     hpm_eeprom_init(device);
 
-    RUN_TEST(test_basic_io, "Basic I/O (Small Writes)");
-    RUN_TEST(test_large_block_io, "Large Block, Multi-Page, Non-Aligned I/O");
+    RUN_EXAMPLE(basic_io_example, "Basic I/O (Small Writes)");
+    RUN_EXAMPLE(large_block_io_example, "Large Block, Multi-Page, Non-Aligned I/O");
+    RUN_EXAMPLE(single_byte_write_batch_read_example, "Single-Byte Write + Batch Read");
 
     if (all_tests_passed) {
         printf("Result: ALL TESTS PASSED!\n");

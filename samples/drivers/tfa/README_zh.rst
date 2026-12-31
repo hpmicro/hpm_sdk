@@ -67,7 +67,8 @@ TFA 是一种硬件三角函数加速器，用于提升数学运算的性能。
    * 7 - INVSQRT TEST                                                              *
    * 8 - ANANPU2 TEST                                                              *
    * 9 - CORDIC32 OPERATION                                                        *
-   * A - MIXED OPERATION                                                           *
+   * A - CORDIC16 OPERATION                                                        *
+   * B - MIXED OPERATION                                                           *
    *                                                                               *
    *********************************************************************************
 
@@ -95,16 +96,16 @@ TFA 是一种硬件三角函数加速器，用于提升数学运算的性能。
    tfa and math diff value:0.000000, math calculation time:513 ticks, tfa calculation time:121 ticks.
    9
    math angle value:6.981057, tfa angle value:6.980525, tfa and math angle diff value:-0.000533,math mode value:98.731964, tfa mode value:98.000000, tfa and math mode diff value:-0.731964,math calculation time:401 ticks, tfa calculation time:80 ticks.
+   a
+   math angle value:6.981057, tfa angle value:6.981040, tfa and math angle diff value:-0.000018,math mode value:98.731964, tfa mode value:98.000000, tfa and math mode diff value:-0.731964,math calculation time:446 ticks, tfa calculation time:92 ticks.
 
-菜单 A 测试基于前 7 种运算的复杂计算，对比库函数的结果误差与周期，结果如下：
+
+菜单 B 测试基于前 7 种运算的复杂计算，对比库函数的结果误差与周期，结果如下：
 
 .. code-block:: console
 
-   A
+   B
    tfa and math diff value:-0.000000, math calculation time:1269 ticks, tfa calculation time:288 ticks.
 
 Note: 菜单 4 POW2 TEST 中用到的数学函数库计算函数 powf 在 zcc 4.1.5 工具链下，无法计算出正确值; 该问题已经在 zcc 4.1.8 fix，用户可以升级到 4.1.8 进行计算。
-
-
-
 

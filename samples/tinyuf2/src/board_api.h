@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  *
- * Copyright (c) 2022 HPMicro
+ * Copyright (c) 2022-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -49,7 +49,7 @@
 #define UF2_AVAILABLE_BOARD_FLASH_SIZE (BOARD_FLASH_SIZE - (BOARD_FLASH_APP_START - BOARD_FLASH_BASE_ADDRESS))
 
 #define USB_VID 0x34b7
-#define USB_PID 0x1001
+#define USB_PID 0x2001 /* HPM_SDK example PID range: 0x2000-0x2FFF */
 #define USB_MANUFACTURER  "HPMicro"
 #define USB_PRODUCT       BOARD_NAME
 

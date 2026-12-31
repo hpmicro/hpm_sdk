@@ -10,28 +10,28 @@
 #define HPM_TRGM_H
 
 typedef struct {
-    __RW uint32_t FILTCFG[32];                 /* 0x0 - 0x7C: Filter configure register */
-    __R  uint8_t  RESERVED0[896];              /* 0x80 - 0x3FF: Reserved */
-    __RW uint32_t DMACFG[8];                   /* 0x400 - 0x41C: DMA request configure register */
-    __R  uint8_t  RESERVED1[224];              /* 0x420 - 0x4FF: Reserved */
-    __RW uint32_t GCR;                         /* 0x500:  */
-    __R  uint8_t  RESERVED2[60];               /* 0x504 - 0x53F: Reserved */
-    __RW uint32_t ADC_MATRIX_SEL0;             /* 0x540: adc matrix select register0 */
-    __R  uint8_t  RESERVED3[60];               /* 0x544 - 0x57F: Reserved */
-    __RW uint32_t DAC_MATRIX_SEL0;             /* 0x580: dac matrix select register0 */
-    __RW uint32_t DAC_MATRIX_SEL1;             /* 0x584: dac matrix select register1 */
-    __RW uint32_t DAC_MATRIX_SEL2;             /* 0x588: dac matrix select register2 */
-    __R  uint8_t  RESERVED4[52];               /* 0x58C - 0x5BF: Reserved */
-    __RW uint32_t POS_MATRIX_SEL0;             /* 0x5C0: position matrix select register0 */
-    __R  uint8_t  RESERVED5[60];               /* 0x5C4 - 0x5FF: Reserved */
-    __R  uint32_t TRGM_IN[5];                  /* 0x600 - 0x610: trigmux input read register0 */
-    __R  uint8_t  RESERVED6[108];              /* 0x614 - 0x67F: Reserved */
-    __R  uint32_t TRGM_OUT[5];                 /* 0x680 - 0x690: trigmux output read register0 */
-    __R  uint8_t  RESERVED7[364];              /* 0x694 - 0x7FF: Reserved */
-    __RW uint32_t PWM_DELAY_CFG;               /* 0x800: pwm delay chain config register */
-    __RW uint32_t PWM_CALIB_CFG;               /* 0x804: pwm delay chain calibration control register */
-    __R  uint8_t  RESERVED8[2040];             /* 0x808 - 0xFFF: Reserved */
-    __RW uint32_t TRGOCFG[159];                /* 0x1000 - 0x1278: Trigger manager output configure register */
+    HPM_REG_RW uint32_t FILTCFG[32];                 /* 0x0 - 0x7C: Filter configure register */
+    HPM_REG_RO uint8_t  RESERVED0[896];              /* 0x80 - 0x3FF: Reserved */
+    HPM_REG_RW uint32_t DMACFG[8];                   /* 0x400 - 0x41C: DMA request configure register */
+    HPM_REG_RO uint8_t  RESERVED1[224];              /* 0x420 - 0x4FF: Reserved */
+    HPM_REG_RW uint32_t GCR;                         /* 0x500:  */
+    HPM_REG_RO uint8_t  RESERVED2[60];               /* 0x504 - 0x53F: Reserved */
+    HPM_REG_RW uint32_t ADC_MATRIX_SEL0;             /* 0x540: adc matrix select register0 */
+    HPM_REG_RO uint8_t  RESERVED3[60];               /* 0x544 - 0x57F: Reserved */
+    HPM_REG_RW uint32_t DAC_MATRIX_SEL0;             /* 0x580: dac matrix select register0 */
+    HPM_REG_RW uint32_t DAC_MATRIX_SEL1;             /* 0x584: dac matrix select register1 */
+    HPM_REG_RW uint32_t DAC_MATRIX_SEL2;             /* 0x588: dac matrix select register2 */
+    HPM_REG_RO uint8_t  RESERVED4[52];               /* 0x58C - 0x5BF: Reserved */
+    HPM_REG_RW uint32_t POS_MATRIX_SEL0;             /* 0x5C0: position matrix select register0 */
+    HPM_REG_RO uint8_t  RESERVED5[60];               /* 0x5C4 - 0x5FF: Reserved */
+    HPM_REG_RO uint32_t TRGM_IN[5];                  /* 0x600 - 0x610: trigmux input read register0 */
+    HPM_REG_RO uint8_t  RESERVED6[108];              /* 0x614 - 0x67F: Reserved */
+    HPM_REG_RO uint32_t TRGM_OUT[5];                 /* 0x680 - 0x690: trigmux output read register0 */
+    HPM_REG_RO uint8_t  RESERVED7[364];              /* 0x694 - 0x7FF: Reserved */
+    HPM_REG_RW uint32_t PWM_DELAY_CFG;               /* 0x800: pwm delay chain config register */
+    HPM_REG_RW uint32_t PWM_CALIB_CFG;               /* 0x804: pwm delay chain calibration control register */
+    HPM_REG_RO uint8_t  RESERVED8[2040];             /* 0x808 - 0xFFF: Reserved */
+    HPM_REG_RW uint32_t TRGOCFG[159];                /* 0x1000 - 0x1278: Trigger manager output configure register */
 } TRGM_Type;
 
 

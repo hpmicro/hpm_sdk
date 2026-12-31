@@ -6,7 +6,7 @@ UART hardware rx idle detection
 Overview
 --------
 
-In this example project, UART using hardware rx idle detection function to receive variable length data via DMA(data size less than defined BUFFER_SIZE in program).
+In this example project, UART using hardware rx idle detection function to receive variable length data via DMA(data size less than defined BUFF_SIZE in program).
 
 Port Settings
 -------------

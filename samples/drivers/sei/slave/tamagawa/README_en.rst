@@ -8,7 +8,7 @@ Overview
 
 - This demo shows SEI interface simulate TAMAGAWA encoder and generate position data, then print related information by uart console.
 
-- The simulated TAMAGAWA encoder is TS5700N8401。
+- The simulated TAMAGAWA encoder is TS5700N8401.
 
 Configuration
 ----------------
@@ -55,7 +55,7 @@ Running the example
    CMD:0x1a, SF:0, ST:0xa5ae, ENID:0x17, MT:0x8888, ALMC:0, sample_interval:19999 us
 
 
-- Use PC serial debugging assistant send Hex data：`32 7F 01 4C`，which will set EEPROM page number to 1，the development board will response. Meanwhile, the console shows the following log.
+- Use a serial terminal on the PC to send the hex bytes ``32 7F 01 4C`` to set EEPROM page number to 1. The board responds and the console displays the following log.
 
 
 .. code-block:: text
@@ -63,7 +63,7 @@ Running the example
    Change EEPORM page to 1
 
 
-- Use PC serial debugging assistant send Hex data：`32 01 5A 69`，which will write data 0x5A to address 01 of EEPROM，the development board will response. Meanwhile, the console shows the following log.
+- Use a serial terminal on the PC to send the hex bytes ``32 01 5A 69`` to write data 0x5A to address 01 of EEPROM. The board responds and the console displays the following log.
 
 
 .. code-block:: text
@@ -71,7 +71,7 @@ Running the example
    Write EEPORM - Page: 1, Addr: 1, Data: 90
 
 
-- Use PC serial debugging assistant send Hex data：`EA 01 EB`，which will read data from address 01 of EEPROM，the development board will response. Meanwhile, the console shows the following log.
+- Use a serial terminal on the PC to send the hex bytes ``EA 01 EB`` to read data from address 01 of EEPROM. The board responds and the console displays the following log.
 
 
 .. code-block:: text

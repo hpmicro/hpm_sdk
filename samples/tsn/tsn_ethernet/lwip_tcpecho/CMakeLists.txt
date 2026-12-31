@@ -4,7 +4,7 @@
 cmake_minimum_required(VERSION 3.13)
 
 set(CONFIG_LWIP 1)
-set(CONFIG_TSW_PHY 1)
+set(CONFIG_HPM_ENET_PHY 1)
 set(APP_USE_TSW_PORT_COUNT 1)
 #set(APP_USE_TSW_ITF_RGMII 1)
 
@@ -34,16 +34,16 @@ sdk_compile_definitions(-DTSW_LWIP_EXTENDED_MTU_ENABLE=1 -DTSW_NETIF_MTU=9000 -D
 project(tsn_lwip_tcpecho_example)
 sdk_inc(../ports/baremetal/single)
 sdk_inc(../ports/baremetal/single/arch)
-sdk_inc(../../../lwip/common)
+sdk_inc(../common/utils)
 sdk_inc(../common/single)
 sdk_inc(../../common)
+sdk_app_src(../../common/tsw_phy_common.c)
 sdk_inc(inc)
 sdk_inc(inc/app)
 
 sdk_app_src(../ports/baremetal/single/arch/sys_arch.c)
 sdk_app_src(../ports/baremetal/single/ethernetif.c)
 sdk_app_src(../common/single/common.c)
-sdk_app_src(../../common/tsw_phy_adaptive_lwip.c)
 sdk_app_src(../common/single/netconf.c)
 sdk_app_src(src/app/tcp_echo.c)
 sdk_app_src(src/lwip.c)

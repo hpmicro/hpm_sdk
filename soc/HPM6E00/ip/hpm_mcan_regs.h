@@ -10,70 +10,70 @@
 #define HPM_MCAN_H
 
 typedef struct {
-    __R  uint8_t  RESERVED0[4];                /* 0x0 - 0x3: Reserved */
-    __R  uint32_t ENDN;                        /* 0x4: endian register */
-    __R  uint8_t  RESERVED1[4];                /* 0x8 - 0xB: Reserved */
-    __RW uint32_t DBTP;                        /* 0xC: data bit timing and prescaler, writeable when CCCR.CCE and CCCR.INT are set */
-    __RW uint32_t TEST;                        /* 0x10: test register */
-    __RW uint32_t RWD;                         /* 0x14: ram watchdog */
-    __RW uint32_t CCCR;                        /* 0x18: CC control register */
-    __RW uint32_t NBTP;                        /* 0x1C: nominal bit timing and prescaler register */
-    __RW uint32_t TSCC;                        /* 0x20: timestamp counter configuration */
-    __R  uint32_t TSCV;                        /* 0x24: timestamp counter value */
-    __RW uint32_t TOCC;                        /* 0x28: timeout counter configuration */
-    __R  uint32_t TOCV;                        /* 0x2C: timeout counter value */
-    __R  uint8_t  RESERVED2[16];               /* 0x30 - 0x3F: Reserved */
-    __R  uint32_t ECR;                         /* 0x40: error counter register */
-    __R  uint32_t PSR;                         /* 0x44: protocol status register */
-    __RW uint32_t TDCR;                        /* 0x48: transmitter delay compensation */
-    __R  uint8_t  RESERVED3[4];                /* 0x4C - 0x4F: Reserved */
-    __RW uint32_t IR;                          /* 0x50: interrupt register */
-    __RW uint32_t IE;                          /* 0x54: interrupt enable */
-    __RW uint32_t ILS;                         /* 0x58: interrupt line select */
-    __RW uint32_t ILE;                         /* 0x5C: interrupt line enable */
-    __R  uint8_t  RESERVED4[32];               /* 0x60 - 0x7F: Reserved */
-    __RW uint32_t GFC;                         /* 0x80: global filter configuration */
-    __RW uint32_t SIDFC;                       /* 0x84: standard ID filter configuration */
-    __RW uint32_t XIDFC;                       /* 0x88: extended ID filter configuration */
-    __R  uint8_t  RESERVED5[4];                /* 0x8C - 0x8F: Reserved */
-    __RW uint32_t XIDAM;                       /* 0x90: extended id and mask */
-    __R  uint32_t HPMS;                        /* 0x94: high priority message status */
-    __RW uint32_t NDAT1;                       /* 0x98: new data1 */
-    __RW uint32_t NDAT2;                       /* 0x9C: new data2 */
-    __RW uint32_t RXF0C;                       /* 0xA0: rx fifo 0 configuration */
-    __R  uint32_t RXF0S;                       /* 0xA4: rx fifo 0 status */
-    __RW uint32_t RXF0A;                       /* 0xA8: rx fifo0 acknowledge */
-    __RW uint32_t RXBC;                        /* 0xAC: rx buffer configuration */
-    __RW uint32_t RXF1C;                       /* 0xB0: rx fifo1 configuration */
-    __R  uint32_t RXF1S;                       /* 0xB4: rx fifo1 status */
-    __RW uint32_t RXF1A;                       /* 0xB8: rx fifo 1 acknowledge */
-    __RW uint32_t RXESC;                       /* 0xBC: rx buffer/fifo element size configuration */
-    __RW uint32_t TXBC;                        /* 0xC0: tx buffer configuration */
-    __R  uint32_t TXFQS;                       /* 0xC4: tx fifo/queue status */
-    __RW uint32_t TXESC;                       /* 0xC8: tx buffer element size configuration */
-    __R  uint32_t TXBRP;                       /* 0xCC: tx buffer request pending */
-    __RW uint32_t TXBAR;                       /* 0xD0: tx buffer add request */
-    __RW uint32_t TXBCR;                       /* 0xD4: tx buffer cancellation request */
-    __R  uint32_t TXBTO;                       /* 0xD8: tx buffer transmission occurred */
-    __R  uint32_t TXBCF;                       /* 0xDC: tx buffer cancellation finished */
-    __RW uint32_t TXBTIE;                      /* 0xE0: tx buffer transmission interrupt enable */
-    __RW uint32_t TXBCIE;                      /* 0xE4: tx buffer cancellation finished interrupt enable */
-    __R  uint8_t  RESERVED6[8];                /* 0xE8 - 0xEF: Reserved */
-    __RW uint32_t TXEFC;                       /* 0xF0: tx event fifo configuration */
-    __R  uint32_t TXEFS;                       /* 0xF4: tx event fifo status */
-    __RW uint32_t TXEFA;                       /* 0xF8: tx event fifo acknowledge */
-    __R  uint8_t  RESERVED7[260];              /* 0xFC - 0x1FF: Reserved */
-    __R  uint32_t TS_SEL[16];                  /* 0x200 - 0x23C: timestamp 0 */
-    __R  uint32_t CREL;                        /* 0x240: core release register */
-    __RW uint32_t TSCFG;                       /* 0x244: timestamp configuration */
-    __R  uint32_t TSS1;                        /* 0x248: timestamp status1 */
-    __R  uint32_t TSS2;                        /* 0x24C: timestamp status2 */
-    __R  uint32_t ATB;                         /* 0x250: actual timebase */
-    __R  uint32_t ATBH;                        /* 0x254: actual timebase high */
-    __R  uint8_t  RESERVED8[424];              /* 0x258 - 0x3FF: Reserved */
-    __RW uint32_t GLB_CTL;                     /* 0x400: global control */
-    __R  uint32_t GLB_STATUS;                  /* 0x404: global status */
-    __R  uint8_t  RESERVED9[4];                /* 0x408 - 0x40B: Reserved */
+    HPM_REG_RO uint8_t  RESERVED0[4];                /* 0x0 - 0x3: Reserved */
+    HPM_REG_RO uint32_t ENDN;                        /* 0x4: endian register */
+    HPM_REG_RO uint8_t  RESERVED1[4];                /* 0x8 - 0xB: Reserved */
+    HPM_REG_RW uint32_t DBTP;                        /* 0xC: data bit timing and prescaler, writeable when CCCR.CCE and CCCR.INT are set */
+    HPM_REG_RW uint32_t TEST;                        /* 0x10: test register */
+    HPM_REG_RW uint32_t RWD;                         /* 0x14: ram watchdog */
+    HPM_REG_RW uint32_t CCCR;                        /* 0x18: CC control register */
+    HPM_REG_RW uint32_t NBTP;                        /* 0x1C: nominal bit timing and prescaler register */
+    HPM_REG_RW uint32_t TSCC;                        /* 0x20: timestamp counter configuration */
+    HPM_REG_RO uint32_t TSCV;                        /* 0x24: timestamp counter value */
+    HPM_REG_RW uint32_t TOCC;                        /* 0x28: timeout counter configuration */
+    HPM_REG_RO uint32_t TOCV;                        /* 0x2C: timeout counter value */
+    HPM_REG_RO uint8_t  RESERVED2[16];               /* 0x30 - 0x3F: Reserved */
+    HPM_REG_RO uint32_t ECR;                         /* 0x40: error counter register */
+    HPM_REG_RO uint32_t PSR;                         /* 0x44: protocol status register */
+    HPM_REG_RW uint32_t TDCR;                        /* 0x48: transmitter delay compensation */
+    HPM_REG_RO uint8_t  RESERVED3[4];                /* 0x4C - 0x4F: Reserved */
+    HPM_REG_RW uint32_t IR;                          /* 0x50: interrupt register */
+    HPM_REG_RW uint32_t IE;                          /* 0x54: interrupt enable */
+    HPM_REG_RW uint32_t ILS;                         /* 0x58: interrupt line select */
+    HPM_REG_RW uint32_t ILE;                         /* 0x5C: interrupt line enable */
+    HPM_REG_RO uint8_t  RESERVED4[32];               /* 0x60 - 0x7F: Reserved */
+    HPM_REG_RW uint32_t GFC;                         /* 0x80: global filter configuration */
+    HPM_REG_RW uint32_t SIDFC;                       /* 0x84: standard ID filter configuration */
+    HPM_REG_RW uint32_t XIDFC;                       /* 0x88: extended ID filter configuration */
+    HPM_REG_RO uint8_t  RESERVED5[4];                /* 0x8C - 0x8F: Reserved */
+    HPM_REG_RW uint32_t XIDAM;                       /* 0x90: extended id and mask */
+    HPM_REG_RO uint32_t HPMS;                        /* 0x94: high priority message status */
+    HPM_REG_RW uint32_t NDAT1;                       /* 0x98: new data1 */
+    HPM_REG_RW uint32_t NDAT2;                       /* 0x9C: new data2 */
+    HPM_REG_RW uint32_t RXF0C;                       /* 0xA0: rx fifo 0 configuration */
+    HPM_REG_RO uint32_t RXF0S;                       /* 0xA4: rx fifo 0 status */
+    HPM_REG_RW uint32_t RXF0A;                       /* 0xA8: rx fifo0 acknowledge */
+    HPM_REG_RW uint32_t RXBC;                        /* 0xAC: rx buffer configuration */
+    HPM_REG_RW uint32_t RXF1C;                       /* 0xB0: rx fifo1 configuration */
+    HPM_REG_RO uint32_t RXF1S;                       /* 0xB4: rx fifo1 status */
+    HPM_REG_RW uint32_t RXF1A;                       /* 0xB8: rx fifo 1 acknowledge */
+    HPM_REG_RW uint32_t RXESC;                       /* 0xBC: rx buffer/fifo element size configuration */
+    HPM_REG_RW uint32_t TXBC;                        /* 0xC0: tx buffer configuration */
+    HPM_REG_RO uint32_t TXFQS;                       /* 0xC4: tx fifo/queue status */
+    HPM_REG_RW uint32_t TXESC;                       /* 0xC8: tx buffer element size configuration */
+    HPM_REG_RO uint32_t TXBRP;                       /* 0xCC: tx buffer request pending */
+    HPM_REG_RW uint32_t TXBAR;                       /* 0xD0: tx buffer add request */
+    HPM_REG_RW uint32_t TXBCR;                       /* 0xD4: tx buffer cancellation request */
+    HPM_REG_RO uint32_t TXBTO;                       /* 0xD8: tx buffer transmission occurred */
+    HPM_REG_RO uint32_t TXBCF;                       /* 0xDC: tx buffer cancellation finished */
+    HPM_REG_RW uint32_t TXBTIE;                      /* 0xE0: tx buffer transmission interrupt enable */
+    HPM_REG_RW uint32_t TXBCIE;                      /* 0xE4: tx buffer cancellation finished interrupt enable */
+    HPM_REG_RO uint8_t  RESERVED6[8];                /* 0xE8 - 0xEF: Reserved */
+    HPM_REG_RW uint32_t TXEFC;                       /* 0xF0: tx event fifo configuration */
+    HPM_REG_RO uint32_t TXEFS;                       /* 0xF4: tx event fifo status */
+    HPM_REG_RW uint32_t TXEFA;                       /* 0xF8: tx event fifo acknowledge */
+    HPM_REG_RO uint8_t  RESERVED7[260];              /* 0xFC - 0x1FF: Reserved */
+    HPM_REG_RO uint32_t TS_SEL[16];                  /* 0x200 - 0x23C: timestamp 0 */
+    HPM_REG_RO uint32_t CREL;                        /* 0x240: core release register */
+    HPM_REG_RW uint32_t TSCFG;                       /* 0x244: timestamp configuration */
+    HPM_REG_RO uint32_t TSS1;                        /* 0x248: timestamp status1 */
+    HPM_REG_RO uint32_t TSS2;                        /* 0x24C: timestamp status2 */
+    HPM_REG_RO uint32_t ATB;                         /* 0x250: actual timebase */
+    HPM_REG_RO uint32_t ATBH;                        /* 0x254: actual timebase high */
+    HPM_REG_RO uint8_t  RESERVED8[424];              /* 0x258 - 0x3FF: Reserved */
+    HPM_REG_RW uint32_t GLB_CTL;                     /* 0x400: global control */
+    HPM_REG_RO uint32_t GLB_STATUS;                  /* 0x404: global status */
+    HPM_REG_RO uint8_t  RESERVED9[4];                /* 0x408 - 0x40B: Reserved */
 } MCAN_Type;
 
 
@@ -599,7 +599,7 @@ typedef struct {
  * The counter is incremented each time when a CAN protocol error causes the 8-bit Transmit Error Counter TEC or the 7-bit Receive Error Counter REC to be incremented.
  * The counter is also incremented when the Bus_Off limit is reached. It is not incremented when only RP is set without changing REC. The increment of CEL follows after the increment of REC or TEC.
  * The counter is reset by read access to CEL. The counter stops at 0xFF; the next increment of TEC or REC sets interrupt flag IR.ELO.
- * Note: Byte access: Reading byte 2 will reset CEL to zero, reading bytes 3/1/0 has no impact.
+ * Note: Byte access: Reading byte 3/2/1/0 will reset CEL to zero.
  */
 #define MCAN_ECR_CEL_MASK (0xFF0000UL)
 #define MCAN_ECR_CEL_SHIFT (16U)
@@ -655,7 +655,7 @@ typedef struct {
  * Protocol Exception Event
  * 0= No protocol exception event occurred since last read access
  * 1= Protocol exception event occurred
- * Note: Byte access: Reading byte 0 will reset PXE, reading bytes 3/2/1 has no impact.
+ * Note: Byte access: Reading byte 3/2/1/0 will reset PXE.
  */
 #define MCAN_PSR_PXE_MASK (0x4000U)
 #define MCAN_PSR_PXE_SHIFT (14U)
@@ -668,7 +668,7 @@ typedef struct {
  * This bit is set independent of acceptance filtering.
  * 0= Since this bit was reset by the CPU, no CAN FD message has been received
  * 1= Message in CAN FD format with FDF flag set has been received
- * Note: Byte access: Reading byte 0 will reset RFDF, reading bytes 3/2/1 has no impact.
+ * Note: Byte access: Reading byte 3/2/1/0 will reset RFDF.
  */
 #define MCAN_PSR_RFDF_MASK (0x2000U)
 #define MCAN_PSR_RFDF_SHIFT (13U)
@@ -681,7 +681,7 @@ typedef struct {
  * This bit is set together with RFDF, independent of acceptance filtering.
  * 0= Last received CAN FD message did not have its BRS flag set
  * 1= Last received CAN FD message had its BRS flag set
- * Note: Byte access: Reading byte 0 will reset RBRS, reading bytes 3/2/1 has no impact.
+ * Note: Byte access: Reading byte 3/2/1/0 will reset RBRS.
  */
 #define MCAN_PSR_RBRS_MASK (0x1000U)
 #define MCAN_PSR_RBRS_SHIFT (12U)
@@ -694,7 +694,7 @@ typedef struct {
  * This bit is set together with RFDF, independent of acceptance filtering.
  * 0= Last received CAN FD message did not have its ESI flag set
  * 1= Last received CAN FD message had its ESI flag set
- * Note: Byte access: Reading byte 0 will reset RESI, reading bytes 3/2/1 has no impact.
+ * Note: Byte access: Reading byte 3/2/1/0 will reset RESI.
  */
 #define MCAN_PSR_RESI_MASK (0x800U)
 #define MCAN_PSR_RESI_SHIFT (11U)
@@ -706,7 +706,7 @@ typedef struct {
  * Data Phase Last Error Code
  * Type of last error that occurred in the data phase of a CAN FD format frame with its BRS flag set.Coding is the same as for LEC. This field will be cleared to zero when a CAN FD format frame with
  * its BRS flag set has been transferred (reception or transmission) without error.
- * Note: Byte access: Reading byte 0 will set DLEC to “111”, reading bytes 3/2/1 has no impact.
+ * Note: Byte access: Reading byte 3/2/1/0 will set DLEC to “111”.
  */
 #define MCAN_PSR_DLEC_MASK (0x700U)
 #define MCAN_PSR_DLEC_SHIFT (8U)
@@ -782,7 +782,7 @@ typedef struct {
  *  Once CCCR.INIT has been cleared by the CPU, the device will then wait for 129 occurrences of Bus Idle (129 * 11 consecutive recessive bits) before resuming normal operation.
  * At the end of the Bus_Off recovery sequence, the Error Management Counters will be reset. During the waiting time after the resetting of CCCR.INIT, each time a sequence of 11 recessive bits has been monitored, a Bit0Error code is written to PSR.LEC,
  * enabling the CPU to readily check up whether the CAN bus is stuck at dominant or continuously disturbed and to monitor the Bus_Off recovery sequence. ECR.REC is used to count these sequences.
- * Note: Byte access: Reading byte 0 will set LEC to “111”, reading bytes 3/2/1 has no impact.
+ * Note: Byte access: Reading byte 3/2/1/0 will set LEC to “111”.
  */
 #define MCAN_PSR_LEC_MASK (0x7U)
 #define MCAN_PSR_LEC_SHIFT (0U)

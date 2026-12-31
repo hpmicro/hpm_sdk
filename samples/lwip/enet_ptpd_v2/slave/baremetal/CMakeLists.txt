@@ -1,0 +1,31 @@
+# Copyright (c) 2026 HPMicro
+# SPDX-License-Identifier: BSD-3-Clause
+
+cmake_minimum_required(VERSION 3.13)
+
+if("${HPM_BUILD_TYPE}" STREQUAL "")
+    set(HPM_BUILD_TYPE flash_xip)
+endif()
+
+set(CONFIG_LWIP 1)
+set(CONFIG_LWIP_ENET_PORT 1)
+set(CONFIG_HPM_ENET_PHY 1)
+set(CONFIG_PTPD_V2 1)
+
+find_package(hpm-sdk REQUIRED HINTS $ENV{HPM_SDK_BASE})
+
+project(enet_ptpd_v2_slave_baremetal)
+
+sdk_compile_definitions(-DCONFIG_HPM_ENET_PHY=1)
+sdk_compile_definitions(-DCONFIG_HPM_ENET_LWIP_PTP_ENABLE=1)
+sdk_compile_definitions(-DCONFIG_ENET0_EN=1)
+sdk_compile_definitions(-DCONFIG_ENET1_EN=0)
+sdk_compile_definitions(-DCONFIG_ENET0_DHCP_EN=0)
+sdk_compile_definitions(-DCONFIG_ENET1_DHCP_EN=0)
+sdk_compile_definitions(-DDEFAULT_DELAY_MECHANISM=P2P)
+sdk_compile_definitions(-DSLAVE_ONLY=TRUE)
+sdk_inc(inc)
+sdk_inc(../../../apps)
+sdk_app_src(src/main.c)
+sdk_app_src(../../../apps/lwip_conf.c)
+generate_ide_projects()

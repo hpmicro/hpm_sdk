@@ -28,7 +28,7 @@ Overview
 
   - Hardware flow control support
 
-  - Built-in up to 32-byte hardware FIFO for RX/TX (actual depth varies by SOC). Check `UART_SOC_FIFO_SIZE` macro in `hpm_soc_feature.h` or use `uart_intr_tx_slot_avail` API in `hpm_uart_drv.h`
+  - Built-in up to 32-byte hardware FIFO for RX/TX (actual depth varies by SOC). Check `UART_SOC_FIFO_SIZE` macro in `hpm_soc_feature.h` or use the `uart_get_fifo_size` API in `hpm_uart_drv.h`
 
 UART Initialization
 -------------------
@@ -326,7 +326,7 @@ UART Initialization
       - No parity
       - FIFO enabled
       - DMA disabled
-      - RX idle detection enabled (if supported)
+      - RX idle detection disabled (if supported)
 
   - Core initialization function:
 
@@ -377,7 +377,7 @@ UART Initialization
           {
               uart_config_t config;
               uart_default_config(HPM_UART0, &config);
-              config.src_freq_in_hz = BOARD_UART_CLK_FREQ;
+              config.src_freq_in_hz = clock_get_frequency(clock_uart0);
               config.baudrate = 115200;
               hpm_stat_t status = uart_init(HPM_UART0, &config);
               if (status != status_success) {
@@ -435,7 +435,7 @@ Polling Mode
         * - status_timeout
           - Transmission timeout
 
-  - **Note**: This API blocks until FIFO transmission completes
+  - **Note**: This API waits for TX FIFO space, then writes the byte. It does not wait for transmission on the UART line to complete.
 
   - Example:
 
@@ -485,10 +485,10 @@ Polling Mode
           - Description
         * - status_success
           - Transmission successful
-        * - status_timeout
-          - Transmission timeout
+        * - status_fail
+          - A byte could not be queued for transmission
 
-  - **Note**: This API blocks until FIFO transmission completes
+  - **Note**: This API waits for TX FIFO space while queuing each byte. It returns after the last byte is written, without waiting for transmission on the UART line to complete.
 
   - Example:
 
@@ -515,7 +515,7 @@ Interrupt Mode
 
   .. code-block:: c
 
-      void uart_write_byte(UART_Type *ptr, uint8_t c)
+      void uart_write_byte(UART_Type *ptr, uint8_t c);
 
   - Parameters:
 
@@ -545,7 +545,7 @@ Interrupt Mode
         void uart0_isr(void)
         {
             uint8_t irq_id = uart_get_irq_id(TEST_UART);
-            if (irq_id & uart_intr_id_tx_slot_avail) {
+            if (irq_id == uart_intr_id_tx_slot_avail) {
                 uart_disable_irq(HPM_UART0, uart_intr_tx_slot_avail);
 
                 uint8_t send_size = MIN(tx_fifo_size, UART_TX_SEND_SIZE - tx_buffer_index);
@@ -562,7 +562,7 @@ Interrupt Mode
         void send_data_sample(void)
         {
             uart_disable_irq(HPM_UART0, uart_intr_tx_slot_avail);
-            tx_fifo_size = uart_get_fifo_size(HPM_UART0, uart_intr_tx_slot_avail);
+            tx_fifo_size = uart_get_fifo_size(HPM_UART0);
 
             uint8_t send_size = MIN(tx_fifo_size, UART_TX_SEND_SIZE);
             while (tx_buffer_index < send_size) {
@@ -575,7 +575,7 @@ Interrupt Mode
   - **Note**:
 
     - `uart_intr_tx_slot_avail` indicates TX FIFO empty interrupt
-    - Use `uart_enable_rxline_idle_detection` for actual transmission completion detection
+    - Call `uart_flush` to wait until both the TX FIFO and shift register are empty; check its return status. On devices supporting `HPM_IP_FEATURE_UART_TX_IDLE_DETECT`, use `uart_init_txline_idle_detection` to configure TX idle detection.
 
 DMA Mode
 """"""""
@@ -1000,7 +1000,7 @@ Interrupt
 
     .. code-block:: c
 
-            void uart_disable_irq(UART_Type *ptr, uint32_t irq_mask)
+            void uart_disable_irq(UART_Type *ptr, uint32_t irq_mask);
 
     - Parameter description:
 

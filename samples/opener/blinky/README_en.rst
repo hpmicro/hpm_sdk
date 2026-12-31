@@ -16,7 +16,7 @@ Hardware
 
   - A development board with Ethernet. Refer to the {ref}pin description <board_resource> of the specific development board to view the Ethernet hardware.
 
-    - **According to your development board, select RMII/RGMII and ethernet phy in the CMakeLists.txt**
+    - **The ENET interface (RMII/RGMII) and PHY are selected by the board configuration; no CMakeLists.txt change is needed.**
 
   - A PC with a network port.
 
@@ -151,16 +151,7 @@ After the project runs correctly, the serial terminal will output the following 
 
    This is Ethernet/IP blinky demo.
    LwIP Version: 2.1.2
-   Enet phy init passed !
-
-   Link Status: Down
-   Link Status: Down
-
-   Link Status: Up
-   Link Speed:  100Mbps
-   Link Duplex: Full duplex
    IPv4 Address: 192.168.100.10
-   IPv4 Netmask: 255.255.255.0
-   IPv4 Gateway: 192.168.100.1
+   [lwip_enet] [I: hpm_lwip_enet_phy_adjust_link:1739]: en0(RTL8211F@2): link up speed=1000M duplex=full
 
    Message received from host!

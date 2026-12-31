@@ -10,29 +10,29 @@
 #define HPM_PPI_H
 
 typedef struct {
-    __RW uint32_t GLB_CFG;                     /* 0x0: glb_cfg */
-    __RW uint32_t PAD_CFG;                     /* 0x4: pad_cfg */
-    __R  uint8_t  RESERVED0[12];               /* 0x8 - 0x13: Reserved */
-    __RW uint32_t CLKPIN_CFG;                  /* 0x14: clkpin_cfg */
-    __RW uint32_t TM_CFG;                      /* 0x18: tm_cfg */
-    __R  uint8_t  RESERVED1[4];                /* 0x1C - 0x1F: Reserved */
-    __RW uint32_t IRQ_STS;                     /* 0x20: irq_sts */
-    __RW uint32_t IRQ_EN;                      /* 0x24: irq_en */
-    __R  uint8_t  RESERVED2[24];               /* 0x28 - 0x3F: Reserved */
+    HPM_REG_RW uint32_t GLB_CFG;                     /* 0x0: glb_cfg */
+    HPM_REG_RW uint32_t PAD_CFG;                     /* 0x4: pad_cfg */
+    HPM_REG_RO uint8_t  RESERVED0[12];               /* 0x8 - 0x13: Reserved */
+    HPM_REG_RW uint32_t CLKPIN_CFG;                  /* 0x14: clkpin_cfg */
+    HPM_REG_RW uint32_t TM_CFG;                      /* 0x18: tm_cfg */
+    HPM_REG_RO uint8_t  RESERVED1[4];                /* 0x1C - 0x1F: Reserved */
+    HPM_REG_RW uint32_t IRQ_STS;                     /* 0x20: irq_sts */
+    HPM_REG_RW uint32_t IRQ_EN;                      /* 0x24: irq_en */
+    HPM_REG_RO uint8_t  RESERVED2[24];               /* 0x28 - 0x3F: Reserved */
     struct {
-        __RW uint32_t CFG0;                    /* 0x40: cfg0 */
-        __RW uint32_t CFG1;                    /* 0x44: cfg1 */
-        __RW uint32_t CFG2;                    /* 0x48: cfg2 */
-        __RW uint32_t CFG3;                    /* 0x4C: cfg3 */
-        __RW uint32_t CFG4;                    /* 0x50: cfg4 */
-        __R  uint8_t  RESERVED0[12];           /* 0x54 - 0x5F: Reserved */
+        HPM_REG_RW uint32_t CFG0;                    /* 0x40: cfg0 */
+        HPM_REG_RW uint32_t CFG1;                    /* 0x44: cfg1 */
+        HPM_REG_RW uint32_t CFG2;                    /* 0x48: cfg2 */
+        HPM_REG_RW uint32_t CFG3;                    /* 0x4C: cfg3 */
+        HPM_REG_RW uint32_t CFG4;                    /* 0x50: cfg4 */
+        HPM_REG_RO uint8_t  RESERVED0[12];           /* 0x54 - 0x5F: Reserved */
     } CS[4];
-    __R  uint8_t  RESERVED3[832];              /* 0xC0 - 0x3FF: Reserved */
+    HPM_REG_RO uint8_t  RESERVED3[832];              /* 0xC0 - 0x3FF: Reserved */
     struct {
-        __RW uint32_t CMD_CFG;                 /* 0x400: cmd_cfg */
-        __RW uint32_t AD_CFG;                  /* 0x404: ad_cfg */
-        __RW uint32_t CTRL_CFG;                /* 0x408: ctrl_cfg */
-        __R  uint8_t  RESERVED0[4];            /* 0x40C - 0x40F: Reserved */
+        HPM_REG_RW uint32_t CMD_CFG;                 /* 0x400: cmd_cfg */
+        HPM_REG_RW uint32_t AD_CFG;                  /* 0x404: ad_cfg */
+        HPM_REG_RW uint32_t CTRL_CFG;                /* 0x408: ctrl_cfg */
+        HPM_REG_RO uint8_t  RESERVED0[4];            /* 0x40C - 0x40F: Reserved */
     } CMD[64];
 } PPI_Type;
 

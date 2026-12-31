@@ -106,7 +106,7 @@ float hpm_tfa_atan_f32(float src);
  */
 float hpm_tfa_invsqrt_f32(float src);
 
-#if defined(TFA_SOC_ATANPU2_CORDIC_SUPPORT) && (TFA_SOC_ATANPU2_CORDIC_SUPPORT == 1)
+#if defined(TFA_SOC_ATANPU2_CORDIC32_SUPPORT) && (TFA_SOC_ATANPU2_CORDIC32_SUPPORT == 1)
 /**
  * @brief ATANPU2 value calculation.
  * @param[in]       x_input   input value
@@ -127,6 +127,19 @@ float hpm_tfa_atanpu2_f32(float x_input, float y_input);
  *
  */
 cordic_res_t hpm_tfa_cordic_f32(int32_t x_input, int32_t y_input);
+#endif
+
+#if defined(TFA_SOC_CORDIC16_SUPPORT) && (TFA_SOC_CORDIC16_SUPPORT == 1)
+/**
+ * @brief CORDIC f16 value calculation.
+ * @param[in]       x_input   input value
+ * @param[in]       y_input   input value
+ *
+ * @return[out] CORDIC angle_offset value
+ * @return[out] CORDIC mod value
+ *
+ */
+cordic_res_t hpm_tfa_cordic_f16(int16_t x_input, int16_t y_input);
 #endif
 
 #ifdef __cplusplus

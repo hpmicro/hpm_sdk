@@ -52,5 +52,3 @@ EEPROM HAL DEVICE 示例演示如何使用 EEPROM HAL 驱动程序接口来访�
 
 - 以上，启用 spi eeprom 的驱动宏后，就会自行将组件加入工程，而如何使用 spi eeprom 驱动，用户可以参考 eeprom_hal 组件下的 README。
 
-
-

@@ -221,8 +221,8 @@ void init_hrpwm1_pins(void)
 
 void init_adc_pins(void)
 {
-    /* ADC0.INA8 */
-    HPM_IOC->PAD[IOC_PAD_PC12].FUNC_CTL = IOC_PAD_FUNC_CTL_ANALOG_MASK;
+    /* ADC0.INA12 */
+    HPM_IOC->PAD[IOC_PAD_PC16].FUNC_CTL = IOC_PAD_FUNC_CTL_ANALOG_MASK;
 }
 
 void init_adc_bldc_pins(void)

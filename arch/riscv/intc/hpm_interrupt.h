@@ -1013,9 +1013,9 @@ ATTR_ALWAYS_INLINE static inline void uninstall_s_isr(uint32_t irq)
 #define RESTORE_DSP_CONTEXT()
 #endif
 
-#if !defined(DISABLE_IRQ_PREEMPTIVE) || (DISABLE_IRQ_PREEMPTIVE == 0)
 /*
  * @brief Save MCCTL context
+ * @note Even a non-nested IRQ can interrupt a foreground cache operation.
  */
 #define SAVE_MCCTL_CONTEXT() { \
         __asm volatile("csrrs s5, %0, x0\n" ::"i"(CSR_MCCTLBEGINADDR):);  \
@@ -1029,6 +1029,7 @@ ATTR_ALWAYS_INLINE static inline void uninstall_s_isr(uint32_t irq)
         __asm volatile("csrw %0, s5\n" ::"i"(CSR_MCCTLBEGINADDR):); \
 }
 
+#if !defined(DISABLE_IRQ_PREEMPTIVE) || (DISABLE_IRQ_PREEMPTIVE == 0)
 /*
  * @brief Enter Nested IRQ Handling
  * @note To simplify the logic, Nested IRQ related registers are stored in the stack as below:
@@ -1057,15 +1058,6 @@ ATTR_ALWAYS_INLINE static inline void uninstall_s_isr(uint32_t irq)
     __asm volatile("sw a3, 4(a4)"); \
 }
 #else
-/*
- * @brief Save MCCTL context
- */
- #define SAVE_MCCTL_CONTEXT()
-/*
-* @brief Restore MCCTL context
-*/
-#define RESTORE_MCCTL_CONTEXT()
-
 /*
 * @brief Enter Nested IRQ Handling
 * @note To simplify the logic, Nested IRQ related registers are stored in the stack as below:

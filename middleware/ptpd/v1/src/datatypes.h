@@ -351,6 +351,12 @@ typedef struct
     UInteger16  sentDelayReqSequenceId;
     Boolean  waitingForFollow;
 
+    /* Pending transmit timestamps: the ENET port writes a frame's timestamp
+     * back at descriptor reclaim, so a frame that needs it is kept here until
+     * processTxTimestamps() picks it up. */
+    PtpTxPending pendSync;
+    PtpTxPending pendDelayReq;
+
     Boolean message_activity;
 
     IntervalTimer  itimer[TIMER_ARRAY_SIZE];

@@ -582,7 +582,20 @@ static inline void pcfg_irc24m_reload_trim(PCFG_Type *ptr)
 }
 
 /**
+ * @brief Set DCDC minimum duty in two steps to avoid transient overshoot.
+ * @note Software delays are estimated at 800 MHz: 10 us after clearing bits and 1 ms after setting bits.
+ * Actual delay depends on compiler optimization and memory access timing.
+ *
+ * @param[in] ptr base address
+ * @param[in] min_duty minimum duty register field value
+ */
+void pcfg_dcdc_set_min_duty(PCFG_Type *ptr, uint8_t min_duty);
+
+/**
  * @brief dcdc switch to dcm mode
+ *
+ * @note During initialization, call this function as early as possible, before pcfg_dcdc_set_voltage().
+ * @note It is recommended to use pcfg_dcdc_set_voltage_dcm_mode() instead.
  *
  * @param[in] ptr base address
  */
@@ -590,6 +603,9 @@ void pcfg_dcdc_switch_to_dcm_mode(PCFG_Type *ptr);
 
 /**
  * @brief dcdc switch to ccm mode
+ *
+ * @note During initialization, call this function as early as possible, before pcfg_dcdc_set_voltage().
+ * @note It is recommended to use pcfg_dcdc_set_voltage_ccm_mode() instead.
  *
  * @param[in] ptr base address
  */

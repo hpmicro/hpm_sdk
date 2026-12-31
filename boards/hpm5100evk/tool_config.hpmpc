@@ -1,15 +1,15 @@
 {
-  "clientKey": "4ff591e7d7dce7c24480eedea755f1e1",
-  "secretKey": "aa8835856a2009b79622eed21755f916",
+  "clientKey": "5d68971ce22fff898d753e0490b68cf9",
+  "secretKey": "1ec0bb082844c0c7ee53e0867cf03971",
   "content": {
-    "pid": "8941ed70-09aa-4c34-abba-1d466022c1d5",
+    "pid": "5db629e4-c2b4-46b2-a647-821e09899239",
     "info": {
       "projectName": "tool_config",
-      "sdkName": "1.13.0",
+      "sdkName": "1.14.0",
       "socName": "HPM5151",
       "packageName": "LQFP100",
       "createTime": 1789034221559,
-      "updateTime": 1789034224771,
+      "updateTime": 1795770248046,
       "vscodePid": "513f7628-efd5-4219-996a-86ad1f5c8931"
     },
     "pinmux": {
@@ -52,8 +52,8 @@
         },
         "init_adc_pins": {
           "selectPins": {
-            "PC05": {
-              "signal": "ADC0.A.IN02",
+            "PC00": {
+              "signal": "ADC0.A.IN07",
               "padCtls": {}
             }
           }
@@ -94,6 +94,78 @@
           "selectPins": {
             "PB01": {
               "signal": "SOC.A.REF1",
+              "padCtls": {}
+            }
+          }
+        },
+        "init_dhc_pins": {
+          "selectPins": {
+            "PC00": {
+              "signal": "DHC0.B.CLK",
+              "padCtls": {}
+            },
+            "PC01": {
+              "signal": "DHC0.AB.D[31]",
+              "padCtls": {
+                "LOOP_BACK": "1",
+                "PE": "1",
+                "PS": "1"
+              }
+            },
+            "PC02": {
+              "signal": "DHC0.AB.D[30]",
+              "padCtls": {
+                "LOOP_BACK": "1",
+                "PE": "1",
+                "PS": "1"
+              }
+            },
+            "PC03": {
+              "signal": "DHC0.AB.D[29]",
+              "padCtls": {}
+            },
+            "PC04": {
+              "signal": "DHC0.AB.D[28]",
+              "padCtls": {}
+            },
+            "PC05": {
+              "signal": "DHC0.AB.D[27]",
+              "padCtls": {}
+            },
+            "PC06": {
+              "signal": "DHC0.AB.D[26]",
+              "padCtls": {}
+            },
+            "PC07": {
+              "signal": "DHC0.AB.D[25]",
+              "padCtls": {}
+            },
+            "PC08": {
+              "signal": "DHC0.AB.D[24]",
+              "padCtls": {}
+            },
+            "PC09": {
+              "signal": "DHC0.AB.D[23]",
+              "padCtls": {}
+            },
+            "PC10": {
+              "signal": "DHC0.AB.D[22]",
+              "padCtls": {}
+            },
+            "PC11": {
+              "signal": "DHC0.AB.D[21]",
+              "padCtls": {}
+            },
+            "PC12": {
+              "signal": "DHC0.AB.D[20]",
+              "padCtls": {}
+            },
+            "PC13": {
+              "signal": "DHC0.AB.D[19]",
+              "padCtls": {}
+            },
+            "PC14": {
+              "signal": "DHC0.AB.D[18]",
               "padCtls": {}
             }
           }
@@ -565,11 +637,21 @@
         },
         "init_uart_break_signal_pin": {
           "selectPins": {
-            "PC14": {
-              "signal": "GPIO.A.C[14]",
+            "PC06": {
+              "signal": "GPIO.A.C[06]",
               "padCtls": {
                 "PE": "1",
                 "PS": "1"
+              }
+            }
+          },
+          "managers": {
+            "gpiom": {
+              "PC06": {
+                "direction": "1",
+                "gpioController": "1",
+                "gpioControllerHide": "[]",
+                "outputLevel": "0"
               }
             }
           }
@@ -627,7 +709,8 @@
         "init_clk_ref_pin",
         "init_brownout_indicate_pin",
         "init_trgm_gptmr0_cap2_invert_pins",
-        "init_spi_nor_flash_pins"
+        "init_spi_nor_flash_pins",
+        "init_dhc_pins"
       ]
     },
     "clock": {
@@ -677,7 +760,6 @@
             "funcClocks": [
               "clk_top_adc0"
             ],
-            "pllVcoClocks": [],
             "selfOnlyFuncClocks": [
               "clk_top_adc0"
             ]
@@ -718,7 +800,6 @@
             "funcClocks": [
               "clk_top_adc1"
             ],
-            "pllVcoClocks": [],
             "selfOnlyFuncClocks": [
               "clk_top_adc1"
             ]
@@ -759,7 +840,6 @@
             "funcClocks": [
               "clk_top_adc2"
             ],
-            "pllVcoClocks": [],
             "selfOnlyFuncClocks": [
               "clk_top_adc2"
             ]
@@ -800,7 +880,6 @@
             "funcClocks": [
               "clk_top_adc3"
             ],
-            "pllVcoClocks": [],
             "selfOnlyFuncClocks": [
               "clk_top_adc3"
             ]
@@ -836,12 +915,6 @@
             "clk_pwm2": 0,
             "clk_pwm3": 0
           },
-          "funcClkConfig": {
-            "clk_top_cpu0": {
-              "from": "clk0_pll1",
-              "divFactor": 1
-            }
-          },
           "pllClkConfig": {
             "pll0": {
               "params": {
@@ -855,6 +928,12 @@
           "srcClkConfig": {
             "clk0_pll0": {
               "divFactor": 0
+            }
+          },
+          "funcClkConfig": {
+            "clk_top_cpu0": {
+              "from": "clk0_pll1",
+              "divFactor": 1
             }
           }
         },
@@ -882,22 +961,9 @@
             ],
             "funcClocks": [
               "clk_top_cpu0"
-            ],
-            "pllVcoClocks": [
-              "pll0"
             ]
           },
           "enableClocks": {},
-          "funcClkConfig": {
-            "clk_top_mct0": {
-              "from": "osc24m",
-              "divFactor": 1
-            },
-            "clk_top_cpu0": {
-              "from": "clk0_pll0",
-              "divFactor": 2
-            }
-          },
           "pllClkConfig": {
             "pll0": {
               "params": {
@@ -911,6 +977,16 @@
           "srcClkConfig": {
             "clk0_pll0": {
               "divFactor": 0
+            }
+          },
+          "funcClkConfig": {
+            "clk_top_mct0": {
+              "from": "osc24m",
+              "divFactor": 1
+            },
+            "clk_top_cpu0": {
+              "from": "clk0_pll0",
+              "divFactor": 2
             }
           }
         },
@@ -1069,11 +1145,6 @@
             ],
             "funcClocks": [
               "clk_top_mct0"
-            ],
-            "pllVcoClocks": [
-              "pll0",
-              "pll1",
-              "pll2"
             ]
           },
           "enableClocks": {}
@@ -1105,7 +1176,7 @@
             "funcClocks": []
           },
           "enableClocks": {
-            "clk_top_spi0": "0"
+            "clk_top_spi0": 0
           }
         },
         "init_spi3_clock": {

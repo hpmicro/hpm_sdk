@@ -1,0 +1,17 @@
+/*
+ * Copyright (c) 2026 HPMicro
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+#ifndef HPM_KWS_MODEL_DIMENSIONS_H
+#define HPM_KWS_MODEL_DIMENSIONS_H
+
+#define HPM_KWS_MODEL_CANTONESE 1
+#define HPM_KWS_CNN_FILTERS  128
+#define HPM_KWS_LSTM_UNITS   256
+#define HPM_KWS_NUM_CLASSES  411
+#define HPM_KWS_FEATURE_DIM  80
+#define HPM_KWS_PROJ_OUT    256
+
+#define HPM_KWS_INIT_STRIDE  2
+
+#endif /* HPM_KWS_MODEL_DIMENSIONS_H */

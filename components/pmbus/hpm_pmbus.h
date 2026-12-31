@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 HPMicro
+ * Copyright (c) 2024-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -22,8 +22,8 @@
 typedef struct {
     uint8_t command; /**< The PMBUS command type */
     uint32_t len;    /**< The length of the transferred data */
-    bool read;       /**< Whether the operation is a read */
-    bool pec_check;  /**< Whether PEC check is enabled */
+    bool read;       /**< Slave perspective: true for receive, false for transmit */
+    bool pec_check;  /**< Receive PEC check result; true after slave transmission */
     uint8_t *data;   /**< Pointer to the data buffer */
 } hpm_pmbus_complete_cb_cfg_t;
 
@@ -77,8 +77,8 @@ typedef struct {
  */
 typedef struct {
     bool is_valid;        /**< A flag indicating whether the slave configuration is valid */
-    uint8_t *wdata;       /**< Pointer to write data, used for writing data to the slave */
-    uint8_t *rdata;       /**< Pointer to read data, used for reading data from the slave */
+    uint8_t *wdata;       /**< Slave transmit buffer, returned when the master reads */
+    uint8_t *rdata;       /**< Slave receive buffer, filled when the master writes */
     uint32_t data_length; /**< Data length, representing the number of bytes to be written or read */
     hpm_pmbus_complete_cb_t callback; /**< Callback function pointer, called when data transfer completes */
 } hpm_pmbus_slave_cfg_t;
@@ -108,7 +108,9 @@ void hpm_pmbus_isr_handler(I2C_Type *ptr);
 /**
  * @brief PMBus Slave Initialization
  *
- * This function initializes an I2C slave device to respond to a specific slave address and communicate according to the PMBus protocol.
+ * This function initializes the PMBus slave context and enables its I2C interrupts.
+ * Configure the underlying I2C clock, pins, address and timing separately, and
+ * forward its interrupts to hpm_pmbus_isr_handler() before communication.
  *
  * @param ptr Pointer to the base address of the I2C, pointing to the I2C slave device to be initialized
  * @param slave_addr Address of the slave device, used to identify the specific slave on the I2C bus
@@ -157,7 +159,7 @@ hpm_stat_t hpm_pmbus_master_read(I2C_Type *ptr, uint8_t slave_address, uint8_t c
  * @param data Pointer to the data to be written to the slave device; the data will be written in order
  * @param len The length of the data to be written, in bytes
  *
- * @return Returns the result of the write operation: HPM_STAT_SUCCESS indicates success, other values indicate different error states
+ * @return Returns the result of the write operation: status_success indicates success, other values indicate different error states
  *
  * Note: Before using this function, ensure that the I2C controller has been properly initialized, and the clock and interrupts (if needed) have also been configured.
  */
@@ -170,9 +172,9 @@ hpm_stat_t hpm_pmbus_master_write(I2C_Type *ptr, uint8_t slave_address, uint8_t 
  * The command is for the master, such as the read command, which is read for the master and write for the slave
  *
  * @param ptr Pointer to the base address of the I2C
- * @param command PMBus command byte specifying the PMBus command to be sen
- * @param wdata Pointer to the data to be written, containing the data to write to the slave
- * @param rdata Pointer to the buffer where the data read from the slave will be stored
+ * @param command PMBus command byte specifying the PMBus command to be installed
+ * @param wdata Slave transmit buffer used when the master reads
+ * @param rdata Slave receive buffer used when the master writes
  * @param len Length of the data to be transferred, in bytes
  * @param callback Pointer to the completion callback function that will be called when the transaction completes
  * @return hpm_stat_t Returns the installation status of the transaction, indicating success or the reason for failure

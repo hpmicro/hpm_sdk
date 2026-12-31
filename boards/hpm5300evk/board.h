@@ -197,7 +197,7 @@
 /* Flash section */
 #define BOARD_APP_XPI_NOR_XPI_BASE     (HPM_XPI0)
 #define BOARD_APP_XPI_NOR_CFG_OPT_HDR  (0xfcf90002U)
-#define BOARD_APP_XPI_NOR_CFG_OPT_OPT0 (0x00000006U)
+#define BOARD_APP_XPI_NOR_CFG_OPT_OPT0 (0x00000005U)
 #define BOARD_APP_XPI_NOR_CFG_OPT_OPT1 (0x00001000U)
 
 /* SDXC section */
@@ -249,6 +249,8 @@
 
 /*RDC*/
 #define BOARD_RDC_BASE            HPM_RDC
+#define BOARD_RDC_DAC_MATRIX_TO_DAC0        trgm_dac_matrix_output_to_dac0
+#define BOARD_RDC_DAC_MATRIX_FROM_RDC       trgm_dac_matrix_in_from_rdc_dac0
 #define BOARD_RDC_TRGM            HPM_TRGM0
 #define BOARD_RDC_TRG_IN          HPM_TRGM0_INPUT_SRC_RDC_TRGO_0
 #define BOARD_RDC_TRG_OUT         TRGM_TRGOCFG_MOT_GPIO0
@@ -367,6 +369,7 @@
 #define BOARD_SEI_CTRL SEI_CTRL_1
 #define BOARD_SEI_IRQn IRQn_SEI0_1
 #define BOARD_SEI_CLOCK_NAME clock_mot0
+#define BOARD_TRGM_POS_SOURCE_SEI trgm_pos_matrix_in_from_sei_ctrl1
 
 /* OPAMP */
 #define BOARD_APP_OPAMP         HPM_OPAMP0

@@ -1,0 +1,15 @@
+excluded_targets:
+  - debug
+  - release
+  - flash_xip_debug
+  - flash_xip_hybrid_debug
+  - flash_uf2_debug
+  - flash_dfu_debug
+  - flash_sdram_xip_debug
+  - flash_sdram_uf2_debug
+  - flash_sdram_dfu_debug
+  - sec_core_img_debug
+
+dependency:
+  - i2s
+  - board_audio_in || board_audio_codec

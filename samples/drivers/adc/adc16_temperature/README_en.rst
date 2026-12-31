@@ -11,7 +11,7 @@ This example shows the soc temperature measured by ADC16
 Board Setting
 -------------
 
-- If necessary, connect a jumper for VREF pin according to the HW design.（Please refer to   :ref:`Pin Description <board_resource>` ）
+- If necessary, connect a jumper for VREF pin according to the HW design.(Please refer to   :ref:`Pin Description <board_resource>` )
 
 Running the example
 -------------------

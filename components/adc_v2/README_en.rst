@@ -57,6 +57,12 @@ Features
    - ``hpm_adc_v2_parse_pmt_dma_word`` / ``hpm_adc_v2_parse_seq_dma_word`` decode packed
      DMA words (do not use fixed bit masks on ADC16; layout depends on SoC IP version)
 
+5. Clock / sample-rate / period helpers
+
+   - ``hpm_adc_v2_calc_clock_divider``
+   - ``hpm_adc_v2_get_convert_cycles`` / ``hpm_adc_v2_calc_sample_rate``
+   - ``hpm_adc_v2_calc_prd_config`` (ADC input clock; same semantics as the driver helpers)
+
 Data Structures
 ---------------
 

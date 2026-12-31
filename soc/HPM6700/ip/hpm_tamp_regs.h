@@ -11,14 +11,14 @@
 
 typedef struct {
     struct {
-        __RW uint32_t CONTROL;                 /* 0x0: Tamper n control */
-        __RW uint32_t POLY;                    /* 0x4: Tamper n Polynomial of LFSR */
-        __W  uint32_t LFSR;                    /* 0x8: Tamper n LFSR shift register */
-        __R  uint8_t  RESERVED0[4];            /* 0xC - 0xF: Reserved */
+        HPM_REG_RW uint32_t CONTROL;                 /* 0x0: Tamper n control */
+        HPM_REG_RW uint32_t POLY;                    /* 0x4: Tamper n Polynomial of LFSR */
+        HPM_REG_WO uint32_t LFSR;                    /* 0x8: Tamper n LFSR shift register */
+        HPM_REG_RO uint8_t  RESERVED0[4];            /* 0xC - 0xF: Reserved */
     } TAMP[6];
-    __R  uint8_t  RESERVED0[32];               /* 0x60 - 0x7F: Reserved */
-    __RW uint32_t TAMP_FLAG;                   /* 0x80: Tamper flag */
-    __RW uint32_t IRQ_EN;                      /* 0x84: Tamper interrupt enable */
+    HPM_REG_RO uint8_t  RESERVED0[32];               /* 0x60 - 0x7F: Reserved */
+    HPM_REG_RW uint32_t TAMP_FLAG;                   /* 0x80: Tamper flag */
+    HPM_REG_RW uint32_t IRQ_EN;                      /* 0x84: Tamper interrupt enable */
 } TAMP_Type;
 
 

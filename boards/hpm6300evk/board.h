@@ -17,10 +17,12 @@
 #if !defined(CONFIG_NDEBUG_CONSOLE) || !CONFIG_NDEBUG_CONSOLE
 #include "hpm_debug_console.h"
 #endif
-#if defined(CONFIG_ENET_PHY) && CONFIG_ENET_PHY
-#include "hpm_enet_phy_port.h"
+#if defined(CONFIG_HPM_ENET_PHY) && CONFIG_HPM_ENET_PHY
+#include "hpm_enet_phy.h"
 #endif
-
+#if defined(CONFIG_LWIP_ENET_PORT) && CONFIG_LWIP_ENET_PORT
+#include "hpm_ethernetif.h"
+#endif
 
 #define BOARD_NAME          "hpm6300evk"
 #define BOARD_UF2_SIGNATURE (0x0A4D5048UL)
@@ -209,7 +211,7 @@
 /* Flash section */
 #define BOARD_APP_XPI_NOR_XPI_BASE     (HPM_XPI0)
 #define BOARD_APP_XPI_NOR_CFG_OPT_HDR  (0xfcf90001U)
-#define BOARD_APP_XPI_NOR_CFG_OPT_OPT0 (0x00000005U)
+#define BOARD_APP_XPI_NOR_CFG_OPT_OPT0 (0x00000007U)
 #define BOARD_APP_XPI_NOR_CFG_OPT_OPT1 (0x00001000U)
 
 /* i2s section */
@@ -220,7 +222,23 @@
 #define BOARD_APP_AUDIO_CLK_SRC      clock_source_pll2_clk0
 #define BOARD_APP_AUDIO_CLK_SRC_NAME clk_pll2clk0
 
+#define BOARD_MASTER_I2S               HPM_I2S1
+#define BOARD_MASTER_I2S_CLK_NAME      clock_i2s1
+#define BOARD_MASTER_I2S_RX_DATA_LINE  I2S_DATA_LINE_0
+#define BOARD_MASTER_I2S_RX_DMAMUX_SRC HPM_DMA_SRC_I2S1_RX
+
+#define BOARD_SLAVE_I2S               HPM_I2S1
+#define BOARD_SLAVE_I2S_CLK_NAME      clock_i2s1
+#define BOARD_SLAVE_I2S_TX_DATA_LINE  I2S_DATA_LINE_0
+#define BOARD_SLAVE_I2S_TX_DMAMUX_SRC HPM_DMA_SRC_I2S1_TX
+
+/* DAO section */
+#define BOARD_DAO_I2S_DMA_REQ HPM_DMA_SRC_I2S1_TX
+
 /* enet section */
+#define BOARD_ENET_COUNT         (1U)
+#define BOARD_ENET_DEF_IDX       (0)
+
 #define BOARD_ENET_PPS           HPM_ENET0
 #define BOARD_ENET_PPS_IDX       enet_pps_0
 #define BOARD_ENET_PPS_PTP_CLOCK clock_ptp0
@@ -229,13 +247,6 @@
 #define BOARD_ENET_AUXI_SNAPSHOT_IDX       enet_ptp_auxi_snapshot_trigger_0
 #define BOARD_ENET_AUXI_SNAPSHOT_PTP_CLOCK clock_ptp0
 
-#define BOARD_ENET_RMII HPM_ENET0
-#define BOARD_ENET_RMII_RST_GPIO
-#define BOARD_ENET_RMII_RST_GPIO_INDEX
-#define BOARD_ENET_RMII_RST_GPIO_PIN
-#define BOARD_ENET_RMII_PHY_ITF     HPM_ENET_PHY_ITF_RMII
-#define BOARD_ENET_RMII             HPM_ENET0
-#define BOARD_ENET_RMII_INT_REF_CLK enet_phy_rmii_refclk_dir_in
 #define BOARD_ENET_RMII_PTP_CLOCK   (clock_ptp0)
 #define BOARD_ENET_RMII_PPS0_PINOUT (1)
 
@@ -379,7 +390,6 @@
 #define BOARD_BLDC_TRG_ADC                    TRGM_TRGOCFG_ADCX_PTRGI0A
 #define BOARD_BLDC_PWM_TRG_ADC                HPM_TRGM0_INPUT_SRC_PWM0_CH8REF
 
-
 /* APP PWM */
 #define BOARD_APP_PWM             HPM_PWM0
 #define BOARD_APP_PWM_CLOCK_NAME  clock_mot0
@@ -487,7 +497,6 @@
 #define BOARD_SENT_IDLE_HIGH_GPTMR_CLK_NAME          clock_gptmr2
 #define BOARD_SENT_IDLE_HIGH_GPTMR_DMA_SRC           HPM_DMA_SRC_GPTMR2_2
 
-
 #if defined(__cplusplus)
 extern "C" {
 #endif /* __cplusplus */
@@ -530,6 +539,11 @@ void board_init_adc16_pins(void);
 void board_init_acmp_pins(void);
 void board_init_dac_pins(DAC_Type *ptr);
 
+void board_init_i2s_pins(I2S_Type *ptr);
+uint32_t board_config_i2s_clock(I2S_Type *ptr, uint32_t sample_rate);
+uint32_t board_init_dao_clock(void);
+void board_init_dao_pins(void);
+
 uint32_t board_init_can_clock(CAN_Type *ptr);
 
 uint32_t board_sd_configure_clock(SDXC_Type *ptr, uint32_t freq, bool need_inverse);
@@ -540,12 +554,17 @@ void board_init_usb(USB_Type *ptr);
 
 void board_init_enet_pps_pins(ENET_Type *ptr);
 void board_init_enet_pps_capture_pins(ENET_Type *ptr);
-uint8_t board_get_enet_dma_pbl(ENET_Type *ptr);
-hpm_stat_t board_reset_enet_phy(ENET_Type *ptr);
-#if defined(CONFIG_ENET_PHY) && CONFIG_ENET_PHY
-hpm_stat_t board_init_enet_phy(ENET_Type *ptr);
-void board_get_enet_phy_status(uint8_t idx, void *status);
+#if defined(CONFIG_HPM_ENET_PHY) && CONFIG_HPM_ENET_PHY
+hpm_stat_t board_enet_phy_get_bd_info(hpm_enet_phy_bd_info_t *bd_info);
+hpm_stat_t board_enet_phy_get_bd_info_by_idx(uint8_t idx, hpm_enet_phy_bd_info_t *bd_info);
 #endif
+#if defined(CONFIG_LWIP_ENET_PORT) && CONFIG_LWIP_ENET_PORT
+hpm_stat_t board_enet_get_bd_info(hpm_lwip_bd_info_t *bd_info);
+hpm_stat_t board_enet_get_bd_info_by_idx(uint8_t idx, hpm_lwip_bd_info_t *bd_info);
+#endif
+void board_enet_get_mac(uint8_t mac[6]);
+void board_enet_get_mac_by_idx(uint8_t idx, uint8_t mac[6]);
+uint8_t board_get_enet_dma_pbl(ENET_Type *ptr);
 hpm_stat_t board_init_enet_pins(ENET_Type *ptr);
 hpm_stat_t board_init_enet_rmii_reference_clock(ENET_Type *ptr, bool internal);
 hpm_stat_t board_init_enet_ptp_clock(ENET_Type *ptr);

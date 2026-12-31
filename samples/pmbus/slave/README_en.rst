@@ -16,7 +16,7 @@ Tips
 Board Setting
 -------------
 
-connect  :ref:`I2C Pins <board_resource>`  on the two boards。
+connect  :ref:`I2C Pins <board_resource>`  on the two boards.
 
 Running the example
 -------------------

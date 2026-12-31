@@ -652,6 +652,70 @@ hpm_stat_t i2c_init_slave(I2C_Type *ptr, uint32_t src_clk_in_hz,
     return stat;
 }
 
+#if defined(HPM_IP_FEATURE_I2C_SUPPORT_SLAVE_MULTI_ADDR) && (HPM_IP_FEATURE_I2C_SUPPORT_SLAVE_MULTI_ADDR == 1)
+hpm_stat_t i2c_slave_configure_address(I2C_Type *ptr, uint8_t index,
+                                     uint16_t address, bool enable)
+{
+    uint32_t mask;
+    uint32_t value;
+    uint32_t enable_mask = 0;
+
+    if ((index > 2U) || (address > 0x3FFU) || ((index == 0U) && !enable)) {
+        return status_invalid_argument;
+    }
+    switch (index) {
+    case 0:
+        mask = I2C_ADDR_ADDR_MASK;
+        value = I2C_ADDR_ADDR_SET(address);
+        break;
+    case 1:
+        mask = I2C_ADDR_ADDR1_MASK;
+        value = I2C_ADDR_ADDR1_SET(address);
+        enable_mask = I2C_ADDR_ENADDR1_MASK;
+        break;
+    case 2:
+        mask = I2C_ADDR_ADDR2_MASK;
+        value = I2C_ADDR_ADDR2_SET(address);
+        enable_mask = I2C_ADDR_ENADDR2_MASK;
+        break;
+    default:
+        return status_invalid_argument;
+    }
+    uint32_t config = (ptr->ADDR & ~(mask | enable_mask)) | value;
+    if (enable) {
+        config |= enable_mask;
+    }
+    ptr->ADDR = config;
+    return status_success;
+}
+
+hpm_stat_t i2c_slave_get_address_config(I2C_Type *ptr, uint8_t index,
+                                      uint16_t *address, bool *enable)
+{
+    if ((index > 2U) || (address == NULL) || (enable == NULL)) {
+        return status_invalid_argument;
+    }
+    uint32_t config = ptr->ADDR;
+    switch (index) {
+    case 0:
+        *address = I2C_ADDR_ADDR_GET(config);
+        *enable = true;
+        break;
+    case 1:
+        *address = I2C_ADDR_ADDR1_GET(config);
+        *enable = I2C_ADDR_ENADDR1_GET(config) != 0U;
+        break;
+    case 2:
+        *address = I2C_ADDR_ADDR2_GET(config);
+        *enable = I2C_ADDR_ENADDR2_GET(config) != 0U;
+        break;
+    default:
+        return status_invalid_argument;
+    }
+    return status_success;
+}
+#endif
+
 hpm_stat_t i2c_slave_write(I2C_Type *ptr, uint8_t *buf, const uint32_t size)
 {
     volatile uint32_t status;

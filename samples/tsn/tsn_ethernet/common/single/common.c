@@ -16,29 +16,68 @@
 #include "lwip/dhcp.h"
 #include "lwip/prot/dhcp.h"
 #include "osal.h"
-#include "tsw_phy_adaptive_lwip.h"
+#include "tsw_phy_common.h"
+#if defined(NO_SYS) && !NO_SYS
+#include "lwip/tcpip.h"
+#endif
 
-static tsw_phy_status_t last_status = {.tsw_phy_link = tsw_phy_link_unknown};
+static void tsw_phy_netif_cb(hpm_enet_phy_dev_t *phydev, void *priv,
+                             hpm_enet_phy_link_event_t event,
+                             hpm_enet_phy_speed_t speed,
+                             hpm_enet_phy_duplex_t duplex)
+{
+    struct netif *netif = netif_get_by_index(LWIP_NETIF_IDX);
+
+    (void)phydev;
+    (void)priv;
+    (void)speed;
+
+    if (event == HPM_ENET_PHY_LINK_DOWN) {
+        tsw_clear_unknown_frame_action(BOARD_TSW, tsw_dst_port_cpu);
+        tsw_clear_broadcast_frame_action(BOARD_TSW, tsw_dst_port_cpu);
+        if (netif != NULL) {
+            netif_set_link_down(netif);
+        }
+        return;
+    }
+
+    if (duplex != HPM_ENET_PHY_DUPLEX_FULL) {
+        return;
+    }
+
+    tsw_set_unknown_frame_action(BOARD_TSW, tsw_dst_port_cpu);
+    tsw_set_broadcast_frame_action(BOARD_TSW, tsw_dst_port_cpu);
+    if (netif != NULL) {
+        netif_set_link_up(netif);
+    }
+}
+
+hpm_stat_t tsw_phy_link_init(void)
+{
+    hpm_enet_phy_dev_t *phydev = tsw_phy_init();
+
+    if (phydev == NULL) {
+        return status_fail;
+    }
+
+    hpm_enet_phy_register_adjust_link(phydev, tsw_phy_netif_cb, NULL);
+    return status_success;
+}
+
+static void tsw_phy_poll_timeout(void *arg)
+{
+    (void)arg;
+
+    hpm_enet_phy_dev_poll_per_sec();
+    sys_timeout(1000, tsw_phy_poll_timeout, NULL);
+}
 
 #if defined(NO_SYS) && !NO_SYS
-uint32_t msg;
-extern osSemaphoreId_t s_xSemaphore;
-
-#if defined(__ENABLE_FREERTOS) && __ENABLE_FREERTOS
-void timer_callback(TimerHandle_t xTimer)
+static void tsw_phy_poll_register(void *arg)
 {
-   (void)xTimer;
-
-   tsw_self_adaptive_port_speed();
+    (void)arg;
+    sys_timeout(1000, tsw_phy_poll_timeout, NULL);
 }
-#elif defined(__ENABLE_RTTHREAD_NANO) && __ENABLE_RTTHREAD_NANO
-void timer_callback(void *parameter)
-{
-   (void)parameter;
-
-   tsw_self_adaptive_port_speed();
-}
-#endif
 #endif
 
 #if defined(LWIP_DHCP) && LWIP_DHCP
@@ -162,25 +201,7 @@ ATTR_WEAK uint8_t tsw_get_mac_address(uint8_t *mac)
 
 bool tsw_get_link_status(void)
 {
-    return last_status.tsw_phy_link;
-}
-
-void tsw_self_adaptive_port_speed(void)
-{
-    lwip_tsw_phy_adaptive_binding_t binding = {
-        .last = &last_status,
-        .tsw_base = BOARD_TSW,
-        .tsw_port = BOARD_TSW_PORT,
-        .frame_dst_port = tsw_dst_port_cpu,
-        .notify_netif = true,
-        .netif_idx = LWIP_NETIF_IDX,
-#if defined(NO_SYS) && !NO_SYS
-        .status_mbox = (void *)&netif_status_mbox,
-        .link_msg = &msg,
-#endif
-    };
-
-    lwip_tsw_phy_adaptive_poll(&binding);
+    return tsw_phy_link_up();
 }
 
 void tsw_services(struct netif *netif)
@@ -189,6 +210,12 @@ void tsw_services(struct netif *netif)
 
     #if defined(LWIP_DHCP) && LWIP_DHCP
     dhcp_start(netif);
+    #endif
+
+    #if defined(NO_SYS) && !NO_SYS
+    (void)tcpip_callback(tsw_phy_poll_register, NULL);
+    #else
+    sys_timeout(1000, tsw_phy_poll_timeout, NULL);
     #endif
 }
 

@@ -190,6 +190,25 @@ SDK 构建系统是一个综合解决方案，集成了多个组件以提供无�
           auto_start_gdb_server: true
           gdb_server_port: 3333
 
+应用依赖过滤
+------------
+
+``app.yaml`` 的 ``dependency`` 列表要求每一项都满足。一项中的 ``||`` 表示任意
+一个条件满足即可。条件可以是 IP、板级特性，或对应 ``HPM_IP_FEATURE_`` 宏值为 1
+的 ``ip_feature_`` 名称。在 IP 特性前加 ``!`` 表示要求该特性不存在。
+以 ``!`` 开头的依赖项必须加引号，使 YAML 将其解析为字符串。
+
+.. code-block:: yaml
+
+   dependency:
+     - qeiv2
+     - "!ip_feature_trgm_has_no_adc_matrix"
+
+该示例排除将 ``HPM_IP_FEATURE_TRGM_HAS_NO_ADC_MATRIX`` 定义为 1 的 SoC。
+其他 SoC 满足这一条件后，还须满足 ``qeiv2`` 依赖。
+CMake 在配置阶段拒绝不支持的板卡与示例组合，``scripts/build_all.sh`` 使用同一
+过滤器跳过这些组合。
+
 构建项目
 ========
 
@@ -198,11 +217,11 @@ SDK 构建系统是一个综合解决方案，集成了多个组件以提供无�
 .. code-block:: bash
 
    # 配置和构建
-   cmake -B build -S . -DBOARD=hpm6750evkmini
+   cmake -B build -S . -DBOARD=hpm6750evk2
    cmake --build build
 
    # 或者一步完成
-   cmake -B build -S . -DBOARD=hpm6750evkmini && cmake --build build
+   cmake -B build -S . -DBOARD=hpm6750evk2 && cmake --build build
 
 **构建配置：**
 
@@ -228,10 +247,10 @@ SDK 使用两种不同的构建类型概念：
    .. code-block:: bash
 
       # 调试编译
-      cmake -B build -S . -DBOARD=hpm6750evkmini -DCMAKE_BUILD_TYPE=debug
+      cmake -B build -S . -DBOARD=hpm6750evk2 -DCMAKE_BUILD_TYPE=debug
 
       # 发布编译
-      cmake -B build -S . -DBOARD=hpm6750evkmini -DCMAKE_BUILD_TYPE=release
+      cmake -B build -S . -DBOARD=hpm6750evk2 -DCMAKE_BUILD_TYPE=release
 
 2. **链接器类型 (HPM_BUILD_TYPE)：**
 
@@ -255,14 +274,14 @@ SDK 使用两种不同的构建类型概念：
    .. code-block:: bash
 
       # Flash XIP 执行
-      cmake -B build -S . -DBOARD=hpm6750evkmini -DHPM_BUILD_TYPE=flash_xip
+      cmake -B build -S . -DBOARD=hpm6750evk2 -DHPM_BUILD_TYPE=flash_xip
 
 3. **组合示例：**
 
    .. code-block:: bash
 
       # 发布编译，带 flash XIP 执行
-      cmake -B build -S . -DBOARD=hpm6750evkmini -DCMAKE_BUILD_TYPE=release -DHPM_BUILD_TYPE=flash_xip
+      cmake -B build -S . -DBOARD=hpm6750evk2 -DCMAKE_BUILD_TYPE=release -DHPM_BUILD_TYPE=flash_xip
 
 高级配置
 ********
@@ -300,7 +319,7 @@ SDK 使用两种不同的构建类型概念：
 .. code-block:: bash
 
    # 设置自定义应用程序名称
-   cmake -B build -S . -DBOARD=hpm6750evkmini -DAPP_NAME=my_custom_app
+   cmake -B build -S . -DBOARD=hpm6750evk2 -DAPP_NAME=my_custom_app
 
 **输出文件：**
 
@@ -316,7 +335,7 @@ SDK 使用两种不同的构建类型概念：
 .. code-block:: bash
 
    # 发布编译，带 flash XIP 执行和自定义应用程序名称
-   cmake -B build -S . -DBOARD=hpm6750evkmini -DCMAKE_BUILD_TYPE=release -DHPM_BUILD_TYPE=flash_xip -DAPP_NAME=my_custom_app
+   cmake -B build -S . -DBOARD=hpm6750evk2 -DCMAKE_BUILD_TYPE=release -DHPM_BUILD_TYPE=flash_xip -DAPP_NAME=my_custom_app
 
 Segger Embedded Studio (SES) 高级定制化
 ========================================
@@ -431,7 +450,7 @@ SDK 通过 CMake 变量和专门函数为 Segger Embedded Studio 项目提供广
 .. code-block:: bash
 
    # 通过命令行配置 SES
-   cmake -B build -S . -DBOARD=hpm6750evkmini \
+   cmake -B build -S . -DBOARD=hpm6750evk2 \
          -DSES_TOOLCHAIN_VARIANT="Andes" \
          -DSES_COMPILER_VARIANT="gcc" \
          -DSES_ASSEMBLER_VARIANT="gcc" \
@@ -742,7 +761,7 @@ SDK 提供了一个本地化机制，设计用于满足两个特定需求：
       cd core0
       
       # 构建两个核心（Core1 镜像 + 带嵌入 Core1 的 Core0）
-      cmake -B build -S . -DBOARD=hpm6750evkmini
+      cmake -B build -S . -DBOARD=hpm6750evk2
       cmake --build build
 
    **构建输出结构：**
@@ -776,12 +795,12 @@ SDK 提供了一个本地化机制，设计用于满足两个特定需求：
    .. code-block:: bash
 
       # 仅构建 Core0（Core1 生成空占位符）
-      cmake -B build -S . -DBOARD=hpm6750evkmini -DDISABLE_LINKED_PROJECT_BUILD=ON
+      cmake -B build -S . -DBOARD=hpm6750evk2 -DDISABLE_LINKED_PROJECT_BUILD=ON
       cmake --build build
 
       # 独立构建 Core1（用于测试）
       cd ../core1
-      cmake -B build -S . -DBOARD=hpm6750evkmini -DHPM_BUILD_TYPE=sec_core_img
+      cmake -B build -S . -DBOARD=hpm6750evk2 -DHPM_BUILD_TYPE=sec_core_img
       cmake --build build
 
 5. **链接项目构建控制**
@@ -833,15 +852,15 @@ SDK 提供了一个本地化机制，设计用于满足两个特定需求：
    .. code-block:: bash
 
       # 正常构建（两个核心）
-      cmake -B build -S . -DBOARD=hpm6750evkmini
+      cmake -B build -S . -DBOARD=hpm6750evk2
       cmake --build build
 
       # 仅构建 core0（core1 生成空文件）
-      cmake -B build -S . -DBOARD=hpm6750evkmini -DDISABLE_LINKED_PROJECT_BUILD=ON
+      cmake -B build -S . -DBOARD=hpm6750evk2 -DDISABLE_LINKED_PROJECT_BUILD=ON
       cmake --build build
 
       # 稍后，当 core1 准备好时，正常构建
-      cmake -B build -S . -DBOARD=hpm6750evkmini
+      cmake -B build -S . -DBOARD=hpm6750evk2
       cmake --build build
 
 自定义板卡配置
@@ -933,7 +952,7 @@ SDK 使用基于组件的架构：
 
 - **驱动程序**: gpio, uart, spi, i2c, adc, pwm 等
 - **中间件**: freertos, lwip, fatfs 等
-- **组件**: ppi, plb, i2c, spi, i2s_over_spi, pmbus, smbus, serial_nor, uart_lin, dma_mgr, tsw_phy, touch, sccb, segment_led, panel, log, jpeg, ipc_event_mgr, enet_phy, eeprom_emulation, debug_console, codec, camera, usb 等
+- **组件**: ppi, plb, i2c, spi, i2s_over_spi, pmbus, smbus, serial_nor, uart_lin, dma_mgr, touch, sccb, segment_led, panel, log, jpeg, ipc_event_mgr, enet_phy, eeprom_emulation, debug_console, codec, camera, usb 等
 - **实用工具**: sbrk, ffssi, swap, crc32, size_utils 等
 
 **添加组件：**
@@ -943,7 +962,7 @@ SDK 使用基于组件的架构：
 - **通信**: i2c, spi, uart_lin, smbus, pmbus, serial_nor
 - **显示和接口**: panel, segment_led, camera, codec
 - **系统服务**: dma_mgr, ipc_event_mgr, log, debug_console
-- **专用硬件**: tsw_phy, enet_phy, eeprom_emulation
+- **专用硬件**: enet_phy, eeprom_emulation
 - **协议支持**: ppi, plb, i2s_over_spi, sccb, touch, jpeg
 
 **实用工具：**
@@ -965,10 +984,10 @@ SDK 使用基于组件的架构：
 .. code-block:: bash
 
    # 调试构建（默认）
-   cmake -B build -S . -DBOARD=hpm6750evkmini -DCMAKE_BUILD_TYPE=debug
+   cmake -B build -S . -DBOARD=hpm6750evk2 -DCMAKE_BUILD_TYPE=debug
 
    # 发布构建
-   cmake -B build -S . -DBOARD=hpm6750evkmini -DCMAKE_BUILD_TYPE=release
+   cmake -B build -S . -DBOARD=hpm6750evk2 -DCMAKE_BUILD_TYPE=release
 
 **自定义编译器标志：**
 
@@ -1071,13 +1090,13 @@ SDK 还通过 CMake 变量支持额外的编译器、链接器和汇编器标志
 .. code-block:: bash
 
    # 通过命令行传递额外标志
-   cmake -B build -S . -DBOARD=hpm6750evkmini -DEXTRA_C_FLAGS="-fstack-protector-strong" -DEXTRA_LD_FLAGS="-Wl,--gc-sections" -DEXTRA_AS_FLAGS="-Wa,--no-warn" -DEXTRA_LD_SYMBOLS="--defsym=__heap_size__=0x8000"
+   cmake -B build -S . -DBOARD=hpm6750evk2 -DEXTRA_C_FLAGS="-fstack-protector-strong" -DEXTRA_LD_FLAGS="-Wl,--gc-sections" -DEXTRA_AS_FLAGS="-Wa,--no-warn" -DEXTRA_LD_SYMBOLS="--defsym=__heap_size__=0x8000"
    
    # 通过命令行配置内存大小
-   cmake -B build -S . -DBOARD=hpm6750evkmini -DHEAP_SIZE=0x8000 -DSTACK_SIZE=0x2000
+   cmake -B build -S . -DBOARD=hpm6750evk2 -DHEAP_SIZE=0x8000 -DSTACK_SIZE=0x2000
    
    # 通过命令行配置 RISC-V 架构和 ABI
-   cmake -B build -S . -DBOARD=hpm6750evkmini -DRV_ARCH="rv32imac_zicsr_zifencei" -DRV_ABI="ilp32"
+   cmake -B build -S . -DBOARD=hpm6750evk2 -DRV_ARCH="rv32imac_zicsr_zifencei" -DRV_ABI="ilp32"
 
 **Nano Specs 配置：**
 
@@ -1129,7 +1148,7 @@ SDK 还通过 CMake 变量支持额外的编译器、链接器和汇编器标志
 .. code-block:: bash
 
    # 通过命令行禁用 nano.specs
-   cmake -B build -S . -DBOARD=hpm6750evkmini -DHPM_SDK_LD_NO_NANO_SPECS=1
+   cmake -B build -S . -DBOARD=hpm6750evk2 -DHPM_SDK_LD_NO_NANO_SPECS=1
 
 **自定义目标三元组配置：**
 
@@ -1189,7 +1208,7 @@ SDK 还通过 CMake 变量支持额外的编译器、链接器和汇编器标志
 .. code-block:: bash
 
    # 通过命令行设置自定义目标三元组
-   cmake -B build -S . -DBOARD=hpm6750evkmini -DCUSTOM_TARGET_TRIPLET="riscv32-elf"
+   cmake -B build -S . -DBOARD=hpm6750evk2 -DCUSTOM_TARGET_TRIPLET="riscv32-elf"
 
 **工具链兼容性：**
 
@@ -1318,7 +1337,7 @@ SDK 自动添加必需的扩展：
 .. code-block:: bash
 
    # 通过命令行配置堆和栈大小
-   cmake -B build -S . -DBOARD=hpm6750evkmini -DHEAP_SIZE=0x8000 -DSTACK_SIZE=0x2000
+   cmake -B build -S . -DBOARD=hpm6750evk2 -DHEAP_SIZE=0x8000 -DSTACK_SIZE=0x2000
 
 **工作原理：**
 
@@ -1390,7 +1409,7 @@ SDK 通过 CMakeLists.txt 中的 `generate_ide_projects()` 函数支持多个 ID
 .. code-block:: bash
 
    # 配置和构建项目
-   cmake -B build -S . -DBOARD=hpm6750evkmini
+   cmake -B build -S . -DBOARD=hpm6750evk2
    cmake --build build
 
 **生成的 IDE 项目：**
@@ -1542,10 +1561,10 @@ CMake 变量参考
    .. code-block:: bash
 
       # 开发
-      cmake -B build -S . -DBOARD=hpm6750evkmini -DCMAKE_BUILD_TYPE=debug
+      cmake -B build -S . -DBOARD=hpm6750evk2 -DCMAKE_BUILD_TYPE=debug
 
       # 生产
-      cmake -B build -S . -DBOARD=hpm6750evkmini -DCMAKE_BUILD_TYPE=release
+      cmake -B build -S . -DBOARD=hpm6750evk2 -DCMAKE_BUILD_TYPE=release
 
 故障排除
 ********
@@ -1578,7 +1597,7 @@ CMake 变量参考
    ls boards/
 
    # 使用 SDK 中正确的板卡名称
-   cmake -B build -S . -DBOARD=hpm6750evkmini
+   cmake -B build -S . -DBOARD=hpm6750evk2
 
 **情况 2：使用自定义板卡**
 
@@ -1599,7 +1618,7 @@ CMake 变量参考
    export PATH=$PATH:/path/to/toolchain/bin
 
    # 或在 CMake 中指定
-   cmake -B build -S . -DBOARD=hpm6750evkmini -DTOOLCHAIN_PATH=/path/to/toolchain
+   cmake -B build -S . -DBOARD=hpm6750evk2 -DTOOLCHAIN_PATH=/path/to/toolchain
 
 **多核构建问题**
 
@@ -1610,14 +1629,14 @@ CMake 变量参考
    # 检查链接项目配置
    # 确保 SEC_CORE_IMG_C_ARRAY_OUTPUT 设置正确
    # 使用 DISABLE_LINKED_PROJECT_BUILD 在 Windows 上绕过 Core1 编译
-   cmake -B build -S . -DBOARD=hpm6750evkmini -DDISABLE_LINKED_PROJECT_BUILD=ON
+   cmake -B build -S . -DBOARD=hpm6750evk2 -DDISABLE_LINKED_PROJECT_BUILD=ON
 
 **IDE 项目生成失败**
 
 .. code-block:: bash
 
    # 使用支持的生成器
-   cmake -B build -S . -DBOARD=hpm6750evkmini -G "Unix Makefiles"
+   cmake -B build -S . -DBOARD=hpm6750evk2 -G "Unix Makefiles"
 
 调试构建问题
 ============
@@ -1626,7 +1645,7 @@ CMake 变量参考
 
    .. code-block:: bash
 
-      cmake -B build -S . -DBOARD=hpm6750evkmini --debug-output
+      cmake -B build -S . -DBOARD=hpm6750evk2 --debug-output
       cmake --build build --verbose
 
 2. **检查 CMake 缓存**
@@ -1640,7 +1659,7 @@ CMake 变量参考
 
    .. code-block:: bash
 
-      cmake -B build -S . -DBOARD=hpm6750evkmini -L
+      cmake -B build -S . -DBOARD=hpm6750evk2 -L
 
 示例
 ****
@@ -1692,7 +1711,7 @@ CMake 变量参考
 
 .. code-block:: bash
 
-   cmake -B build -S . -DBOARD=hpm6750evkmini
+   cmake -B build -S . -DBOARD=hpm6750evk2
    cmake --build build
 
 UART 通信示例
@@ -1748,7 +1767,7 @@ UART 通信示例
 .. code-block:: bash
 
    cd core0
-   cmake -B build -S . -DBOARD=hpm6750evkmini
+   cmake -B build -S . -DBOARD=hpm6750evk2
    cmake --build build
 
 结论

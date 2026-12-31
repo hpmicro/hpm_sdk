@@ -10,16 +10,23 @@ This example shows TSN preemption (IEEE802.1 Qbu)  input
 
 - Observe the receiving sequence of data frames at the receiving end
 
-  - The sender sends the preemtible traffic first, then the express traffic, and the receiver receives the express traffic first, then the preemtible traffic.
+  - The sender sends the preemptible traffic first, then the express traffic, and the receiver receives the express traffic first, then the preemptible traffic.
 
     Note: The receiving order is from the CPU point of view.
 - Observe FPE and RX-Time at the receiving end
 
-  - PFE is 1 and RX-Time is 0 for the preemtible traffic,  while FPE is 0 and RX-Time is non-zero for the express traffic.
+  - PFE is 1 and RX-Time is 0 for the preemptible traffic,  while FPE is 0 and RX-Time is non-zero for the express traffic.
 
 - Observe whether the value of the FPE Assembly Ok Counter is incremented synchronously with the sender
 
   - Synchronous increment indicates successful receipt of preemptible traffic.
+
+    | Note: One pair is printed as two blocks, express traffic (FPE 0) and then preemptible traffic (FPE 1).
+    |       Each block prints the whole frame before it reads and prints the FPE Assembly Ok Counter.
+    |       The two Counter lines therefore come from two reads.
+    |       The counter increments only when a preemptible frame is reassembled. A read does not clear it, and express traffic does not increment it.
+    |       The preemptible frame is long, so while it is printing the sender's next pair may arrive and be reassembled.
+    |       The later read is then 1 greater than the earlier read. The two Counter values of one pair differ by at most 1.
 
 Board Settings
 --------------

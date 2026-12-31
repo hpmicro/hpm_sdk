@@ -696,3 +696,12 @@ void init_trgm_gptmr3_cap2_invert_pins(void)
     trgm0_io_config0.input = HPM_TRGM0_INPUT_SRC_TRGM0_P17;
     trgm_output_config(HPM_TRGM0, HPM_TRGM0_OUTPUT_SRC_GPTMR3_IN2, &trgm0_io_config0);
 }
+
+void init_plb_cs_ready_wait_pins(void)
+{
+    HPM_IOC->PAD[IOC_PAD_PD08].FUNC_CTL = IOC_PD08_FUNC_CTL_TRGM_P_08;
+
+    HPM_IOC->PAD[IOC_PAD_PD10].FUNC_CTL = IOC_PD10_FUNC_CTL_TRGM_P_10;
+
+    HPM_IOC->PAD[IOC_PAD_PD12].FUNC_CTL = IOC_PD12_FUNC_CTL_TRGM_P_12;
+}

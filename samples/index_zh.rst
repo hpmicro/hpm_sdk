@@ -8,7 +8,7 @@
     :numbered:
 
 
-    audio_codec/index_zh
+    audio/index_zh
     brownout/README_zh
     canopen/index_zh
     cherryrb/README_zh
@@ -21,15 +21,16 @@
     dual_panel/README_zh
     eeprom_emulation/index_zh
     ethercat/index_zh
-    freemaster/README_zh
     hello_world/README_zh
     hpm_math/index_zh
     hpm_log/README_zh
     i2c_components/index_zh
     i2s_emulation/README_zh
     image/index_zh
+    keyword_recognition/README_zh
     lvgl/index_zh
     lwip/index_zh
+    lwshell/README_zh
     mbedtls/README_zh
     memstress/index_zh
     microros/index_zh

@@ -931,12 +931,12 @@ Note: combinational interrupt is sensitive to environment noise</description>
           <addressOffset>0x2000</addressOffset>
           <size>32</size>
           <resetValue>0x00000000</resetValue>
-          <resetMask>0x00000001</resetMask>
+          <resetMask>0x00000002</resetMask>
           <fields>
             <field>
               <name>INTERRUPT</name>
               <description>enable software interrupt</description>
-              <bitOffset>0</bitOffset>
+              <bitOffset>1</bitOffset>
               <bitWidth>1</bitWidth>
               <access>read-write</access>
             </field>
@@ -2051,6 +2051,24 @@ If cont_en is 0, this bit is not used</description>
               <bitOffset>2</bitOffset>
               <bitWidth>30</bitWidth>
               <access>read-write</access>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>seq_wr_addr</name>
+          <description>No description available</description>
+          <addressOffset>0x808</addressOffset>
+          <size>32</size>
+          <resetValue>0x00000000</resetValue>
+          <resetMask>0x00000FFF</resetMask>
+          <fields>
+            <field>
+              <name>SEQ_WR_POINTER</name>
+              <description>HW update this field after each dma write, it indicate the next dma write pointer.
+dma write address is (tar_addr+seq_wr_pointer)*4</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>12</bitWidth>
+              <access>read-only</access>
             </field>
           </fields>
         </register>
@@ -27210,7 +27228,7 @@ When the semaphore reaches a value of zero, no more operations are issued from t
           <addressOffset>0x0</addressOffset>
           <size>32</size>
           <resetValue>0x00000000</resetValue>
-          <resetMask>0x1FFF0007</resetMask>
+          <resetMask>0x1FFF0047</resetMask>
           <fields>
             <field>
               <name>BTO</name>
@@ -27231,6 +27249,15 @@ generated. When CTO is set to zero, timeout cycle is 256*1024 cycle. otherwisee 
 CTO*1024 cycle.</description>
               <bitOffset>16</bitOffset>
               <bitWidth>8</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>WAIT_POL</name>
+              <description>WAIT polarity for SRAM.
+0b - WAIT polarity is not changed.
+1b - WAIT polarity is inverted.</description>
+              <bitOffset>6</bitOffset>
+              <bitWidth>1</bitWidth>
               <access>read-write</access>
             </field>
             <field>
@@ -27795,7 +27822,7 @@ number of Auto-Refresh command cycle sent to all SDRAM device in one refresh per
           <addressOffset>0x70</addressOffset>
           <size>32</size>
           <resetValue>0x00000000</resetValue>
-          <resetMask>0x00000F01</resetMask>
+          <resetMask>0x00000F0D</resetMask>
           <fields>
             <field>
               <name>ADVH</name>
@@ -27822,6 +27849,24 @@ number of Auto-Refresh command cycle sent to all SDRAM device in one refresh per
 11b - address and data non-MUX mode</description>
               <bitOffset>8</bitOffset>
               <bitWidth>2</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>WAITSP</name>
+              <description>Wait Sample.
+Wait pin is sampled by internal clock if this bit is set. It is ignored when WAITEN bit clear.
+It should be set for ASYNC mode.</description>
+              <bitOffset>3</bitOffset>
+              <bitWidth>1</bitWidth>
+              <access>read-write</access>
+            </field>
+            <field>
+              <name>WAITEN</name>
+              <description>Wait Enable.
+The FEMC monitors wait pin if this bit set.
+It is for ASYNC mode only.</description>
+              <bitOffset>2</bitOffset>
+              <bitWidth>1</bitWidth>
               <access>read-write</access>
             </field>
             <field>
@@ -27896,6 +27941,23 @@ number of Auto-Refresh command cycle sent to all SDRAM device in one refresh per
               <name>CES</name>
               <description>Chip enable setup time, is CES+1 clock cycles</description>
               <bitOffset>0</bitOffset>
+              <bitWidth>4</bitWidth>
+              <access>read-write</access>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>SRCTRL4</name>
+          <description>SRAM0 control register 2</description>
+          <addressOffset>0x78</addressOffset>
+          <size>32</size>
+          <resetValue>0x00000000</resetValue>
+          <resetMask>0x0F000000</resetMask>
+          <fields>
+            <field>
+              <name>CEITV</name>
+              <description>Chip enable interval minimux time, is CEITV+1 clock cycles</description>
+              <bitOffset>24</bitOffset>
               <bitWidth>4</bitWidth>
               <access>read-write</access>
             </field>
@@ -31901,12 +31963,324 @@ When there is two channels, the samples in the 32-bits are: bit [31:16]: the sam
           </fields>
         </register>
         <cluster>
-          <dim>5</dim>
-          <dimIncrement>0x80</dimIncrement>
-          <dimIndex>pll0,pll1,pll2,pll3,pll4</dimIndex>
-          <name>PLL[%s]</name>
+          <name>PLL0</name>
           <description>no description available</description>
           <addressOffset>0x80</addressOffset>
+          <register>
+            <name>CFG0</name>
+            <description>PLLx config0</description>
+            <addressOffset>0x0</addressOffset>
+            <size>32</size>
+            <resetValue>0x00140460</resetValue>
+            <resetMask>0xBF77FFE8</resetMask>
+            <fields>
+              <field>
+                <name>SS_RSTPTR</name>
+                <description>reset pointer, for sscg, lock when lock_en[31]&amp;~pll_ana_pd&amp;~pll_lock_comb</description>
+                <bitOffset>31</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>REFDIV</name>
+                <description>refclk diverder, lock when lock_en[24]&amp;~pll_ana_pd</description>
+                <bitOffset>24</bitOffset>
+                <bitWidth>6</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>POSTDIV1</name>
+                <description>lock when lock_en[20]&amp;~pll_ana_pd</description>
+                <bitOffset>20</bitOffset>
+                <bitWidth>3</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>SS_SPREAD</name>
+                <description>lock when lock_en[14]&amp;~pll_ana_pd</description>
+                <bitOffset>14</bitOffset>
+                <bitWidth>5</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>SS_DIVVAL</name>
+                <description>sscg divval, lock when lock_en[8]&amp;~pll_ana_pd</description>
+                <bitOffset>8</bitOffset>
+                <bitWidth>6</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>SS_DOWNSPREAD</name>
+                <description>Downspread control
+1’b0 –&gt; Center-Spread
+1’b1 –&gt; Downspread</description>
+                <bitOffset>7</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>SS_RESET</name>
+                <description>No description available</description>
+                <bitOffset>6</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>SS_DISABLE_SSCG</name>
+                <description>No description available</description>
+                <bitOffset>5</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>DSMPD</name>
+                <description>1: int mode;  0: frac mode</description>
+                <bitOffset>3</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>CFG1</name>
+            <description>PLLx config1</description>
+            <addressOffset>0x4</addressOffset>
+            <size>32</size>
+            <resetValue>0x80000000</resetValue>
+            <resetMask>0x86008000</resetMask>
+            <fields>
+              <field>
+                <name>PLLCTRL_HW_EN</name>
+                <description>1: hardware controll PLL settings, software can update register, but result unknown; suggested only update fbdiv and frac value
+0: full software control PLL settings</description>
+                <bitOffset>31</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>CLKEN_SW</name>
+                <description>the clock enable used to gate pll output, should be set after lock, and clear before power down pll.
+pll_clock_enable = pllctrl_hw_en ? (pll_lock_comb &amp; enable &amp; pll_clk_enable_chg) : clken_sw;</description>
+                <bitOffset>26</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>PLLPD_SW</name>
+                <description>pll power down.
+pll_ana_pd = pllctrl_hw_en ? (pll_pd_soc|pll_pd_chg) : pllpd_sw;
+pll_pd_soc is just delay of soc enable, for soc to control pll on/off;
+pll_pd_chg is used to power down pll when div_chg_mode is 1, if software update pll parameter(fbdiv or frac), pll_ctrl will power down pll, update parameter, then power up pll. response to soc will not de-asserted at this sequence</description>
+                <bitOffset>25</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>LOCK_CNT_CFG</name>
+                <description>used to wait lock if set larger than lock time;
+default 1500 24M cycle if refdiv is 1, 4500 cycle if refdiv is 3</description>
+                <bitOffset>15</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>CFG2</name>
+            <description>PLLx config2</description>
+            <addressOffset>0x8</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0x00000FFF</resetMask>
+            <fields>
+              <field>
+                <name>FBDIV_INT</name>
+                <description>fbdiv used in int mode</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>12</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>FREQ</name>
+            <description>PLLx frac mode frequency adjust</description>
+            <addressOffset>0xc</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0xFFFFFFFF</resetMask>
+            <fields>
+              <field>
+                <name>FRAC</name>
+                <description>PLL output frequency is :
+Fout = Fref/refdiv*(fbdiv + frac/2^24)/postdiv1
+for default refdiv=1 and postdiv1=1, 24MHz refclk
+Fout is 24*fbdiv in int mode
+if frac is set to 0x800000, Fout is 24*(fbdiv+0.5)
+Fout is 24*fbdiv in int mode
+if frac is set to 0x200000, Fout is 24*(fbdiv+0.125)</description>
+                <bitOffset>8</bitOffset>
+                <bitWidth>24</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>FBDIV_FRAC</name>
+                <description>fbdiv used in frac mode</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>8</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>LOCK</name>
+            <description>PLLx lock control</description>
+            <addressOffset>0x10</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0x81104100</resetMask>
+            <fields>
+              <field>
+                <name>LOCK_SS_RSTPTR</name>
+                <description>lock bit of field ss_rstptr
+0: field is open foe software to change
+1: field is locked, not changeable</description>
+                <bitOffset>31</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>LOCK_REFDIV</name>
+                <description>lock bit of field refdiv
+0: field is open foe software to change
+1: field is locked, not changeable</description>
+                <bitOffset>24</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>LOCK_POSTDIV1</name>
+                <description>lock bit of field postdiv1
+0: field is open foe software to change
+1: field is locked, not changeable</description>
+                <bitOffset>20</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>LOCK_SS_SPEAD</name>
+                <description>lock bit of field ss_spead
+0: field is open foe software to change
+1: field is locked, not changeable</description>
+                <bitOffset>14</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>LOCK_SS_DIVVAL</name>
+                <description>lock bit of field ss_divval
+0: field is open foe software to change
+1: field is locked, not changeable</description>
+                <bitOffset>8</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>STATUS</name>
+            <description>PLLx status</description>
+            <addressOffset>0x20</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0x08000007</resetMask>
+            <fields>
+              <field>
+                <name>ENABLE</name>
+                <description>enable from SYSCTL block</description>
+                <bitOffset>27</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>RESPONSE</name>
+                <description>response to SYSCTL, PLL is power down when both enable and response are 0.</description>
+                <bitOffset>2</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>PLL_LOCK_COMB</name>
+                <description>No description available</description>
+                <bitOffset>1</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>PLL_LOCK_SYNC</name>
+                <description>No description available</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>DIV0</name>
+            <description>PLLx divider0 control</description>
+            <addressOffset>0x40</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0xB00000FF</resetMask>
+            <fields>
+              <field>
+                <name>BUSY</name>
+                <description>Busy flag
+0: divider is working
+1: divider is changing status</description>
+                <bitOffset>31</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>RESPONSE</name>
+                <description>Crystal oscillator status
+0: Oscillator is not stable
+1: Oscillator is stable for use</description>
+                <bitOffset>29</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>ENABLE</name>
+                <description>Crystal oscillator enable status
+0: Oscillator is off
+1: Oscillator is on</description>
+                <bitOffset>28</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>DIV</name>
+                <description>Divider
+0: divide by 1
+1: divide by2
+. . .
+255: divide by 256</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>8</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+        </cluster>
+        <cluster>
+          <dim>2</dim>
+          <dimIncrement>0x80</dimIncrement>
+          <dimIndex>pll1,pll2</dimIndex>
+          <name>PLL[%s]</name>
+          <description>no description available</description>
+          <addressOffset>0x100</addressOffset>
           <register>
             <name>CFG0</name>
             <description>PLLx config0</description>
@@ -32218,6 +32592,630 @@ if frac is set to 0x200000, Fout is 24*(fbdiv+0.125)</description>
             <name>DIV1</name>
             <description>PLLx divider1 control</description>
             <addressOffset>0x44</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0xB00000FF</resetMask>
+            <fields>
+              <field>
+                <name>BUSY</name>
+                <description>Busy flag
+0: divider is working
+1: divider is changing status</description>
+                <bitOffset>31</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>RESPONSE</name>
+                <description>Crystal oscillator status
+0: Oscillator is not stable
+1: Oscillator is stable for use</description>
+                <bitOffset>29</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>ENABLE</name>
+                <description>Crystal oscillator enable status
+0: Oscillator is off
+1: Oscillator is on</description>
+                <bitOffset>28</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>DIV</name>
+                <description>Divider
+0: divide by 1
+1: divide by2
+. . .
+255: divide by 256</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>8</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+        </cluster>
+        <cluster>
+          <name>PLL3</name>
+          <description>no description available</description>
+          <addressOffset>0x200</addressOffset>
+          <register>
+            <name>CFG0</name>
+            <description>PLLx config0</description>
+            <addressOffset>0x0</addressOffset>
+            <size>32</size>
+            <resetValue>0x00140460</resetValue>
+            <resetMask>0xBF77FFE8</resetMask>
+            <fields>
+              <field>
+                <name>SS_RSTPTR</name>
+                <description>reset pointer, for sscg, lock when lock_en[31]&amp;~pll_ana_pd&amp;~pll_lock_comb</description>
+                <bitOffset>31</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>REFDIV</name>
+                <description>refclk diverder, lock when lock_en[24]&amp;~pll_ana_pd</description>
+                <bitOffset>24</bitOffset>
+                <bitWidth>6</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>POSTDIV1</name>
+                <description>lock when lock_en[20]&amp;~pll_ana_pd</description>
+                <bitOffset>20</bitOffset>
+                <bitWidth>3</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>SS_SPREAD</name>
+                <description>lock when lock_en[14]&amp;~pll_ana_pd</description>
+                <bitOffset>14</bitOffset>
+                <bitWidth>5</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>SS_DIVVAL</name>
+                <description>sscg divval, lock when lock_en[8]&amp;~pll_ana_pd</description>
+                <bitOffset>8</bitOffset>
+                <bitWidth>6</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>SS_DOWNSPREAD</name>
+                <description>Downspread control
+1’b0 –&gt; Center-Spread
+1’b1 –&gt; Downspread</description>
+                <bitOffset>7</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>SS_RESET</name>
+                <description>No description available</description>
+                <bitOffset>6</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>SS_DISABLE_SSCG</name>
+                <description>No description available</description>
+                <bitOffset>5</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>DSMPD</name>
+                <description>1: int mode;  0: frac mode</description>
+                <bitOffset>3</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>CFG1</name>
+            <description>PLLx config1</description>
+            <addressOffset>0x4</addressOffset>
+            <size>32</size>
+            <resetValue>0x80000000</resetValue>
+            <resetMask>0x86008000</resetMask>
+            <fields>
+              <field>
+                <name>PLLCTRL_HW_EN</name>
+                <description>1: hardware controll PLL settings, software can update register, but result unknown; suggested only update fbdiv and frac value
+0: full software control PLL settings</description>
+                <bitOffset>31</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>CLKEN_SW</name>
+                <description>the clock enable used to gate pll output, should be set after lock, and clear before power down pll.
+pll_clock_enable = pllctrl_hw_en ? (pll_lock_comb &amp; enable &amp; pll_clk_enable_chg) : clken_sw;</description>
+                <bitOffset>26</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>PLLPD_SW</name>
+                <description>pll power down.
+pll_ana_pd = pllctrl_hw_en ? (pll_pd_soc|pll_pd_chg) : pllpd_sw;
+pll_pd_soc is just delay of soc enable, for soc to control pll on/off;
+pll_pd_chg is used to power down pll when div_chg_mode is 1, if software update pll parameter(fbdiv or frac), pll_ctrl will power down pll, update parameter, then power up pll. response to soc will not de-asserted at this sequence</description>
+                <bitOffset>25</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>LOCK_CNT_CFG</name>
+                <description>used to wait lock if set larger than lock time;
+default 1500 24M cycle if refdiv is 1, 4500 cycle if refdiv is 3</description>
+                <bitOffset>15</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>CFG2</name>
+            <description>PLLx config2</description>
+            <addressOffset>0x8</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0x00000FFF</resetMask>
+            <fields>
+              <field>
+                <name>FBDIV_INT</name>
+                <description>fbdiv used in int mode</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>12</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>FREQ</name>
+            <description>PLLx frac mode frequency adjust</description>
+            <addressOffset>0xc</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0xFFFFFFFF</resetMask>
+            <fields>
+              <field>
+                <name>FRAC</name>
+                <description>PLL output frequency is :
+Fout = Fref/refdiv*(fbdiv + frac/2^24)/postdiv1
+for default refdiv=1 and postdiv1=1, 24MHz refclk
+Fout is 24*fbdiv in int mode
+if frac is set to 0x800000, Fout is 24*(fbdiv+0.5)
+Fout is 24*fbdiv in int mode
+if frac is set to 0x200000, Fout is 24*(fbdiv+0.125)</description>
+                <bitOffset>8</bitOffset>
+                <bitWidth>24</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>FBDIV_FRAC</name>
+                <description>fbdiv used in frac mode</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>8</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>LOCK</name>
+            <description>PLLx lock control</description>
+            <addressOffset>0x10</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0x81104100</resetMask>
+            <fields>
+              <field>
+                <name>LOCK_SS_RSTPTR</name>
+                <description>lock bit of field ss_rstptr
+0: field is open foe software to change
+1: field is locked, not changeable</description>
+                <bitOffset>31</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>LOCK_REFDIV</name>
+                <description>lock bit of field refdiv
+0: field is open foe software to change
+1: field is locked, not changeable</description>
+                <bitOffset>24</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>LOCK_POSTDIV1</name>
+                <description>lock bit of field postdiv1
+0: field is open foe software to change
+1: field is locked, not changeable</description>
+                <bitOffset>20</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>LOCK_SS_SPEAD</name>
+                <description>lock bit of field ss_spead
+0: field is open foe software to change
+1: field is locked, not changeable</description>
+                <bitOffset>14</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>LOCK_SS_DIVVAL</name>
+                <description>lock bit of field ss_divval
+0: field is open foe software to change
+1: field is locked, not changeable</description>
+                <bitOffset>8</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>STATUS</name>
+            <description>PLLx status</description>
+            <addressOffset>0x20</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0x08000007</resetMask>
+            <fields>
+              <field>
+                <name>ENABLE</name>
+                <description>enable from SYSCTL block</description>
+                <bitOffset>27</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>RESPONSE</name>
+                <description>response to SYSCTL, PLL is power down when both enable and response are 0.</description>
+                <bitOffset>2</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>PLL_LOCK_COMB</name>
+                <description>No description available</description>
+                <bitOffset>1</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>PLL_LOCK_SYNC</name>
+                <description>No description available</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>DIV0</name>
+            <description>PLLx divider0 control</description>
+            <addressOffset>0x40</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0xB00000FF</resetMask>
+            <fields>
+              <field>
+                <name>BUSY</name>
+                <description>Busy flag
+0: divider is working
+1: divider is changing status</description>
+                <bitOffset>31</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>RESPONSE</name>
+                <description>Crystal oscillator status
+0: Oscillator is not stable
+1: Oscillator is stable for use</description>
+                <bitOffset>29</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>ENABLE</name>
+                <description>Crystal oscillator enable status
+0: Oscillator is off
+1: Oscillator is on</description>
+                <bitOffset>28</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>DIV</name>
+                <description>Divider
+0: divide by 1
+1: divide by2
+. . .
+255: divide by 256</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>8</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+        </cluster>
+        <cluster>
+          <name>PLL4</name>
+          <description>no description available</description>
+          <addressOffset>0x280</addressOffset>
+          <register>
+            <name>CFG0</name>
+            <description>PLLx config0</description>
+            <addressOffset>0x0</addressOffset>
+            <size>32</size>
+            <resetValue>0x00140460</resetValue>
+            <resetMask>0xBF77FFE8</resetMask>
+            <fields>
+              <field>
+                <name>SS_RSTPTR</name>
+                <description>reset pointer, for sscg, lock when lock_en[31]&amp;~pll_ana_pd&amp;~pll_lock_comb</description>
+                <bitOffset>31</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>REFDIV</name>
+                <description>refclk diverder, lock when lock_en[24]&amp;~pll_ana_pd</description>
+                <bitOffset>24</bitOffset>
+                <bitWidth>6</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>POSTDIV1</name>
+                <description>lock when lock_en[20]&amp;~pll_ana_pd</description>
+                <bitOffset>20</bitOffset>
+                <bitWidth>3</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>SS_SPREAD</name>
+                <description>lock when lock_en[14]&amp;~pll_ana_pd</description>
+                <bitOffset>14</bitOffset>
+                <bitWidth>5</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>SS_DIVVAL</name>
+                <description>sscg divval, lock when lock_en[8]&amp;~pll_ana_pd</description>
+                <bitOffset>8</bitOffset>
+                <bitWidth>6</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>SS_DOWNSPREAD</name>
+                <description>Downspread control
+1’b0 –&gt; Center-Spread
+1’b1 –&gt; Downspread</description>
+                <bitOffset>7</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>SS_RESET</name>
+                <description>No description available</description>
+                <bitOffset>6</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>SS_DISABLE_SSCG</name>
+                <description>No description available</description>
+                <bitOffset>5</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>DSMPD</name>
+                <description>1: int mode;  0: frac mode</description>
+                <bitOffset>3</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>CFG1</name>
+            <description>PLLx config1</description>
+            <addressOffset>0x4</addressOffset>
+            <size>32</size>
+            <resetValue>0x80000000</resetValue>
+            <resetMask>0x86008000</resetMask>
+            <fields>
+              <field>
+                <name>PLLCTRL_HW_EN</name>
+                <description>1: hardware controll PLL settings, software can update register, but result unknown; suggested only update fbdiv and frac value
+0: full software control PLL settings</description>
+                <bitOffset>31</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>CLKEN_SW</name>
+                <description>the clock enable used to gate pll output, should be set after lock, and clear before power down pll.
+pll_clock_enable = pllctrl_hw_en ? (pll_lock_comb &amp; enable &amp; pll_clk_enable_chg) : clken_sw;</description>
+                <bitOffset>26</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>PLLPD_SW</name>
+                <description>pll power down.
+pll_ana_pd = pllctrl_hw_en ? (pll_pd_soc|pll_pd_chg) : pllpd_sw;
+pll_pd_soc is just delay of soc enable, for soc to control pll on/off;
+pll_pd_chg is used to power down pll when div_chg_mode is 1, if software update pll parameter(fbdiv or frac), pll_ctrl will power down pll, update parameter, then power up pll. response to soc will not de-asserted at this sequence</description>
+                <bitOffset>25</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>LOCK_CNT_CFG</name>
+                <description>used to wait lock if set larger than lock time;
+default 1500 24M cycle if refdiv is 1, 4500 cycle if refdiv is 3</description>
+                <bitOffset>15</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>CFG2</name>
+            <description>PLLx config2</description>
+            <addressOffset>0x8</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0x00000FFF</resetMask>
+            <fields>
+              <field>
+                <name>FBDIV_INT</name>
+                <description>fbdiv used in int mode</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>12</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>FREQ</name>
+            <description>PLLx frac mode frequency adjust</description>
+            <addressOffset>0xc</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0xFFFFFFFF</resetMask>
+            <fields>
+              <field>
+                <name>FRAC</name>
+                <description>PLL output frequency is :
+Fout = Fref/refdiv*(fbdiv + frac/2^24)/postdiv1
+for default refdiv=1 and postdiv1=1, 24MHz refclk
+Fout is 24*fbdiv in int mode
+if frac is set to 0x800000, Fout is 24*(fbdiv+0.5)
+Fout is 24*fbdiv in int mode
+if frac is set to 0x200000, Fout is 24*(fbdiv+0.125)</description>
+                <bitOffset>8</bitOffset>
+                <bitWidth>24</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>FBDIV_FRAC</name>
+                <description>fbdiv used in frac mode</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>8</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>LOCK</name>
+            <description>PLLx lock control</description>
+            <addressOffset>0x10</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0x81104100</resetMask>
+            <fields>
+              <field>
+                <name>LOCK_SS_RSTPTR</name>
+                <description>lock bit of field ss_rstptr
+0: field is open foe software to change
+1: field is locked, not changeable</description>
+                <bitOffset>31</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>LOCK_REFDIV</name>
+                <description>lock bit of field refdiv
+0: field is open foe software to change
+1: field is locked, not changeable</description>
+                <bitOffset>24</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>LOCK_POSTDIV1</name>
+                <description>lock bit of field postdiv1
+0: field is open foe software to change
+1: field is locked, not changeable</description>
+                <bitOffset>20</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>LOCK_SS_SPEAD</name>
+                <description>lock bit of field ss_spead
+0: field is open foe software to change
+1: field is locked, not changeable</description>
+                <bitOffset>14</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+              <field>
+                <name>LOCK_SS_DIVVAL</name>
+                <description>lock bit of field ss_divval
+0: field is open foe software to change
+1: field is locked, not changeable</description>
+                <bitOffset>8</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-write</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>STATUS</name>
+            <description>PLLx status</description>
+            <addressOffset>0x20</addressOffset>
+            <size>32</size>
+            <resetValue>0x00000000</resetValue>
+            <resetMask>0x08000007</resetMask>
+            <fields>
+              <field>
+                <name>ENABLE</name>
+                <description>enable from SYSCTL block</description>
+                <bitOffset>27</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>RESPONSE</name>
+                <description>response to SYSCTL, PLL is power down when both enable and response are 0.</description>
+                <bitOffset>2</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>PLL_LOCK_COMB</name>
+                <description>No description available</description>
+                <bitOffset>1</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+              <field>
+                <name>PLL_LOCK_SYNC</name>
+                <description>No description available</description>
+                <bitOffset>0</bitOffset>
+                <bitWidth>1</bitWidth>
+                <access>read-only</access>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>DIV0</name>
+            <description>PLLx divider0 control</description>
+            <addressOffset>0x40</addressOffset>
             <size>32</size>
             <resetValue>0x00000000</resetValue>
             <resetMask>0xB00000FF</resetMask>

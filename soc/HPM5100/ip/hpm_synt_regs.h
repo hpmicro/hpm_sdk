@@ -10,14 +10,14 @@
 #define HPM_SYNT_H
 
 typedef struct {
-    __RW uint32_t GCR;                         /* 0x0: Global control register */
-    __RW uint32_t RLD;                         /* 0x4: Counter reload register */
-    __RW uint32_t TIMESTAMP_NEW;               /* 0x8: timestamp new value register */
-    __R  uint32_t CNT;                         /* 0xC: Counter */
-    __R  uint32_t TIMESTAMP_SAV;               /* 0x10: timestamp trig save value */
-    __R  uint32_t TIMESTAMP_CUR;               /* 0x14: timestamp read value */
-    __R  uint8_t  RESERVED0[8];                /* 0x18 - 0x1F: Reserved */
-    __RW uint32_t CMP[16];                     /* 0x20 - 0x5C: Comparator */
+    HPM_REG_RW uint32_t GCR;                         /* 0x0: Global control register */
+    HPM_REG_RW uint32_t RLD;                         /* 0x4: Counter reload register */
+    HPM_REG_RW uint32_t TIMESTAMP_NEW;               /* 0x8: timestamp new value register */
+    HPM_REG_RO uint32_t CNT;                         /* 0xC: Counter */
+    HPM_REG_RO uint32_t TIMESTAMP_SAV;               /* 0x10: timestamp trig save value */
+    HPM_REG_RO uint32_t TIMESTAMP_CUR;               /* 0x14: timestamp read value */
+    HPM_REG_RO uint8_t  RESERVED0[8];                /* 0x18 - 0x1F: Reserved */
+    HPM_REG_RW uint32_t CMP[16];                     /* 0x20 - 0x5C: Comparator */
 } SYNT_Type;
 
 

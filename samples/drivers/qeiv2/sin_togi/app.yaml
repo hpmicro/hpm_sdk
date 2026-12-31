@@ -1,3 +1,4 @@
 dependency:
   - qeiv2
   - ip_feature_qeiv2_sin_togi
+  - "!ip_feature_trgm_has_no_adc_matrix"

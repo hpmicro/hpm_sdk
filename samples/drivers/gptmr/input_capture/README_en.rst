@@ -1,6 +1,6 @@
 .. _gptmr_input_captrue:
 
-GPTMR input captrue
+GPTMR input capture
 ======================================
 
 Overview
@@ -66,10 +66,10 @@ Measurement Range Estimation (assuming 100MHz source clock):
      - Tick Period
      - Max Reliable Freq
      - Min Measurable Freq
-   * - 100KHz (default)
+   * - 100kHz (default)
      - 1000
      - 10 µs
-     - ~50KHz
+     - ~50kHz
      - ~0.006 Hz
    * - 1MHz
      - 100

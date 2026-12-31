@@ -58,7 +58,7 @@ ADC12
     .. code-block:: console
 
      Please enter one of ADC conversion modes above (e.g. 1 or 2 ...): 2
-     ADC12 period: target=500000000 ns, actual=500695040 ns (prescale=17 prd=191)
+     ADC12 period: target=500000000 ns, actual=500695040 ns (prescale=19 prd=190)
      Period Mode - ADC0 [channel 11] - Result: 0x0ffb
      Period Mode - ADC0 [channel 11] - Result: 0x0fff
      Period Mode - ADC0 [channel 11] - Result: 0x0ffd

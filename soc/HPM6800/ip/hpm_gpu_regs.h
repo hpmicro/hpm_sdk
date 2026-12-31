@@ -10,32 +10,32 @@
 #define HPM_GPU_H
 
 typedef struct {
-    __RW uint32_t AQHICLOCKCONTROL;            /* 0x0: clock control register */
-    __R  uint32_t AQHILDLE;                    /* 0x4: idle status register */
-    __R  uint8_t  RESERVED0[8];                /* 0x8 - 0xF: Reserved */
-    __R  uint32_t AQINTRACKNOWLEDGE;           /* 0x10: interrupt acknoledge register */
-    __RW uint32_t AQINTRENBL;                  /* 0x14: interrupt enable register */
-    __R  uint8_t  RESERVED1[12];               /* 0x18 - 0x23: Reserved */
-    __R  uint32_t GCCHIPREV;                   /* 0x24: chip revison register */
-    __R  uint32_t GCCHIPDATE;                  /* 0x28: chip date register */
-    __R  uint8_t  RESERVED2[108];              /* 0x2C - 0x97: Reserved */
-    __R  uint32_t GCREGHICHIPPATCHREV;         /* 0x98: chip patch revision register */
-    __R  uint8_t  RESERVED3[12];               /* 0x9C - 0xA7: Reserved */
-    __R  uint32_t GCPRODUCTID;                 /* 0xA8: product identification register */
-    __R  uint8_t  RESERVED4[84];               /* 0xAC - 0xFF: Reserved */
-    __RW uint32_t GCMODULEPOWERCONTROLS;       /* 0x100: module power control register */
-    __RW uint32_t GCMODULEPOWERMODULECONTROL;  /* 0x104: module power module control register */
-    __R  uint32_t GCMODULEPOWERMODULESTATUS;   /* 0x108: module power module status register */
-    __R  uint8_t  RESERVED5[756];              /* 0x10C - 0x3FF: Reserved */
-    __RW uint32_t AQMEMORYFEPAGETABLE;         /* 0x400: fetch engine page table base address register */
-    __R  uint8_t  RESERVED6[16];               /* 0x404 - 0x413: Reserved */
-    __RW uint32_t AQMEMORYDEBUG;               /* 0x414: memory debug register */
-    __R  uint8_t  RESERVED7[20];               /* 0x418 - 0x42B: Reserved */
-    __RW uint32_t AQREGISTERTIMINGCONTROL;     /* 0x42C: timing control register */
-    __R  uint8_t  RESERVED8[208];              /* 0x430 - 0x4FF: Reserved */
-    __RW uint32_t GCREGFETCHADDRESS;           /* 0x500: fetch command buffer base address register */
-    __RW uint32_t GCREGFETCHCONTROL;           /* 0x504: fetch control register */
-    __R  uint32_t GCREGCURRENTFETCHADDRESS;    /* 0x508: current fetch command address register */
+    HPM_REG_RW uint32_t AQHICLOCKCONTROL;            /* 0x0: clock control register */
+    HPM_REG_RO uint32_t AQHILDLE;                    /* 0x4: idle status register */
+    HPM_REG_RO uint8_t  RESERVED0[8];                /* 0x8 - 0xF: Reserved */
+    HPM_REG_RO uint32_t AQINTRACKNOWLEDGE;           /* 0x10: interrupt acknoledge register */
+    HPM_REG_RW uint32_t AQINTRENBL;                  /* 0x14: interrupt enable register */
+    HPM_REG_RO uint8_t  RESERVED1[12];               /* 0x18 - 0x23: Reserved */
+    HPM_REG_RO uint32_t GCCHIPREV;                   /* 0x24: chip revison register */
+    HPM_REG_RO uint32_t GCCHIPDATE;                  /* 0x28: chip date register */
+    HPM_REG_RO uint8_t  RESERVED2[108];              /* 0x2C - 0x97: Reserved */
+    HPM_REG_RO uint32_t GCREGHICHIPPATCHREV;         /* 0x98: chip patch revision register */
+    HPM_REG_RO uint8_t  RESERVED3[12];               /* 0x9C - 0xA7: Reserved */
+    HPM_REG_RO uint32_t GCPRODUCTID;                 /* 0xA8: product identification register */
+    HPM_REG_RO uint8_t  RESERVED4[84];               /* 0xAC - 0xFF: Reserved */
+    HPM_REG_RW uint32_t GCMODULEPOWERCONTROLS;       /* 0x100: module power control register */
+    HPM_REG_RW uint32_t GCMODULEPOWERMODULECONTROL;  /* 0x104: module power module control register */
+    HPM_REG_RO uint32_t GCMODULEPOWERMODULESTATUS;   /* 0x108: module power module status register */
+    HPM_REG_RO uint8_t  RESERVED5[756];              /* 0x10C - 0x3FF: Reserved */
+    HPM_REG_RW uint32_t AQMEMORYFEPAGETABLE;         /* 0x400: fetch engine page table base address register */
+    HPM_REG_RO uint8_t  RESERVED6[16];               /* 0x404 - 0x413: Reserved */
+    HPM_REG_RW uint32_t AQMEMORYDEBUG;               /* 0x414: memory debug register */
+    HPM_REG_RO uint8_t  RESERVED7[20];               /* 0x418 - 0x42B: Reserved */
+    HPM_REG_RW uint32_t AQREGISTERTIMINGCONTROL;     /* 0x42C: timing control register */
+    HPM_REG_RO uint8_t  RESERVED8[208];              /* 0x430 - 0x4FF: Reserved */
+    HPM_REG_RW uint32_t GCREGFETCHADDRESS;           /* 0x500: fetch command buffer base address register */
+    HPM_REG_RW uint32_t GCREGFETCHCONTROL;           /* 0x504: fetch control register */
+    HPM_REG_RO uint32_t GCREGCURRENTFETCHADDRESS;    /* 0x508: current fetch command address register */
 } GPU_Type;
 
 

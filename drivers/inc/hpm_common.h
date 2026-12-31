@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 HPMicro
+ * Copyright (c) 2021-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -22,20 +22,38 @@
  *
  */
 
+/* Legacy access qualifiers, kept for C sources only. The names are reserved
+ * for the implementation in C++ (double-underscore prefix) and collide with
+ * C++ standard library internals (libstdc++ uses __R as a local identifier
+ * in bits/stl_tree.h), so they must not be defined in C++ translation units.
+ * Register headers use the HPM_REG_* qualifiers above. */
+#ifndef __cplusplus
 #define __R volatile const /* Define "read-only" permission */
 #define __RW volatile      /* Define "read-write" permission */
 #define __W volatile       /* Define "write-only" permission */
+#endif
 
+/* Canonical register access qualifiers, usable in both C and C++.
+ * The legacy __R/__W/__RW names are reserved for the implementation in C++
+ * (double-underscore prefix) and collide with C++ standard library internals
+ * (libstdc++ uses __R as a local identifier in bits/stl_tree.h), so generated
+ * register headers migrate to these names. */
+#define HPM_REG_RO volatile const /* Define "read-only" permission */
+#define HPM_REG_RW volatile       /* Define "read-write" permission */
+#define HPM_REG_WO volatile       /* Define "write-only" permission */
+
+/* CMSIS-style aliases. They expand to the canonical qualifiers so they
+ * stay usable in both C and C++ even though the legacy names are gated. */
 #ifndef __I
-#define __I __R
+#define __I HPM_REG_RO
 #endif
 
 #ifndef __IO
-#define __IO __RW
+#define __IO HPM_REG_RW
 #endif
 
 #ifndef __O
-#define __O __W
+#define __O HPM_REG_WO
 #endif
 
 #ifndef ARRAY_SIZE
@@ -183,6 +201,7 @@ enum {
     status_group_plb_qei_encoder,
     status_group_pmbus,
     status_group_gptmr,
+    status_group_smbus,
 };
 
 /* @brief Common status code definitions */

@@ -22,19 +22,19 @@ When the example runs successfully, following message is displayed in the termin
 .. code-block:: console
 
    que remain 0.
-   led0 task send que.
-   float task get  que .
-   que:  led_send_que 0.
+   task queue sender send que.
+   task queue receiver get que.
+   que: msg 0.
    que remain 0.
-   led0 task send que.
-   float task get  que .
-   que:  led_send_que 1.
+   task queue sender send que.
+   task queue receiver get que.
+   que: msg 1.
    que remain 0.
-   led0 task send que.
-   float task get  que .
-   que:  led_send_que 2.
+   task queue sender send que.
+   task queue receiver get que.
+   que: msg 2.
    que remain 0.
-   led0 task send que.
-   float task get  que .
-   que:  led_send_que 3.
+   task queue sender send que.
+   task queue receiver get que.
+   que: msg 3.
 

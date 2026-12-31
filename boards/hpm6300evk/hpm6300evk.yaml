@@ -1,4 +1,4 @@
-# Copyright (c) 2022-2024 HPMicro
+# Copyright (c) 2022-2024,2026 HPMicro
 # SPDX-License-Identifier: BSD-3-Clause
 
 board:
@@ -14,6 +14,8 @@ board:
       type: qspi-nor-flash
       size: 16M             # the size of on-board flash which will be used in linker script
     feature:
+      - board_audio_out # DAO
+      - board_i2s_pin
       - board_uart_software_rx_idle_pin
       - board_gpt_pin
       - board_motor_control
@@ -27,3 +29,7 @@ board:
     excluded_samples:
       - samples/multicore/erpc/erpc_motor
       - samples/opener/motor
+      - samples/audio/audio_codec/decoder_mp3
+      - samples/audio/audio_codec/decoder_wav
+      - samples/cherryusb/device/audio/audio_v2_speaker
+      - samples/cherryusb/device/audio/audio_v2_speaker_fb

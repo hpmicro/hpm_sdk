@@ -11,7 +11,7 @@ Board Setting
 -------------
 
 -  Please refer to  :ref:`Pin Description <board_resource>`  for specific board.
--  The SENT output signal is the SPI’s MOSI pin, which can be connected
+-  The SENT output signal is the SPI's MOSI pin, which can be connected
    to the corresponding input pin of the SENT/decoder sample project for
    testing purposes or analyzed using a logic analyzer to observe the
    waveform
@@ -22,10 +22,10 @@ Notes
 -  By default, the generated SENT signal includes a pause signal. If the
    pause signal is not required, can redefine SENT_ENABLE_PAUSE_NIBBLE
    to 0, or add sdk_compile_definitions(-DSENT_ENABLE_PAUSE_NIBBLE=0) in
-   the project’s CMakeLists.txt file.
+   the project's CMakeLists.txt file.
 -  The default idle polarity of the SENT signal is low. If need to
    change it to high, redefine SENT_IDLE_HIGH to 1, or add
-   sdk_compile_definitions(-DSENT_IDLE_POLARITY=1) in the project’s
+   sdk_compile_definitions(-DSENT_IDLE_POLARITY=1) in the project's
    CMakeLists.txt file.
 
 Running the example

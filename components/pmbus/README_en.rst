@@ -108,8 +108,8 @@ Enumerations and Structures
         typedef struct {
             uint8_t command; /**< Currently processed PMBus command code (e.g. VOUT_COMMAND=0x21) */
             uint32_t len;    /**< Valid data length in bytes */
-            bool read;       /**< Operation direction: true=read, false=write */
-            bool pec_check;  /**< Packet Error Checking (PEC) enabled */
+            bool read;       /**< Slave perspective: true=receive, false=transmit */
+            bool pec_check;  /**< Receive PEC check result; true after slave transmission */
             uint8_t *data;   /**< Data buffer pointer:
                                 - Write: Points to sent data
                                 - Read: Points to received data */
@@ -136,8 +136,8 @@ Enumerations and Structures
 
         typedef struct {
             bool is_valid;        /**< Configuration validity flag */
-            uint8_t *wdata;      /**< Write data pointer (Host→Slave) */
-            uint8_t *rdata;      /**< Read data buffer pointer (Slave→Host) */
+            uint8_t *wdata;      /**< Slave transmit data pointer (Slave→Host) */
+            uint8_t *rdata;      /**< Slave receive buffer pointer (Host→Slave) */
             uint32_t data_length; /**< Data transfer length in bytes */
             hpm_pmbus_complete_cb_t callback; /**< Transfer completion callback */
         } hpm_pmbus_slave_cfg_t;
@@ -181,7 +181,7 @@ Master Mode
         - ``status_success``: Initialization successful
         - ``status_invalid_argument``: Invalid parameter
 
-- **Example**: Initialize I2C0 in master mode (100KHz, 7-bit address)
+- **Example**: Initialize I2C0 in master mode (100kHz, 7-bit address)
 
     .. code-block:: c
 
@@ -209,7 +209,7 @@ Slave Mode
 
         .. code-block:: c
 
-            hpm_stat_t i2c_init_slave(I2C_Type *ptr, uint32_t src_clk_in_hz, i2c_config_t *config);
+            hpm_stat_t i2c_init_slave(I2C_Type *ptr, uint32_t src_clk_in_hz, i2c_config_t *config, uint16_t slave_address);
 
         - Parameters identical to master mode API
         - Return values:
@@ -247,7 +247,7 @@ Slave Mode
 
             void hpm_pmbus_isr_handler(I2C_Type *ptr);
 
-- **Example**: Configure I2C0 as PMBus slave (0x16 address, 100KHz)
+- **Example**: Configure I2C0 as PMBus slave (0x16 address, 100kHz)
 
     .. code-block:: c
 
@@ -261,23 +261,22 @@ Slave Mode
             hpm_pmbus_isr_handler(TEST_PMBUS);
         }
 
-        void init_slave() {
+        hpm_stat_t init_slave(void) {
             i2c_config_t config;
             board_init_i2c_clock(TEST_PMBUS);
             init_i2c_pins(TEST_PMBUS);
 
-            config.i2c_mode = i2c_mode_slave;
+            config.i2c_mode = i2c_mode_normal;
             config.is_10bit_addressing = false;
-            config.slave_address = 0x16;
 
             uint32_t freq = clock_get_frequency(TEST_PMBUS_CLOCK_NAME);
-            hpm_stat_t stat = i2c_init_slave(TEST_PMBUS, freq, &config);
+            hpm_stat_t stat = i2c_init_slave(TEST_PMBUS, freq, &config, TEST_PMBUS_SLAVE_ADDRESS);
             if (stat != status_success) {
                 return stat;
             }
 
             intc_m_enable_irq_with_priority(TEST_I2C_IRQ, 1);
-            hpm_pmbus_slave_init(TEST_PMBUS, TEST_PMBUS_SLAVE_ADDRESS);
+            return hpm_pmbus_slave_init(TEST_PMBUS, TEST_PMBUS_SLAVE_ADDRESS);
         }
 
 Read/Write Operations
@@ -356,7 +355,7 @@ Write Operation
 
             /* PMBus initialization omitted */
             uint16_t voltage = 0x0D00;
-            hpm_stat_t status = hpm_pmbus_master_write(I2C0, 0x5A, PMBUS_CODE_VOUT_COMMAND, (uint8_t*)&voltage, 2);
+            hpm_stat_t status = hpm_pmbus_master_write(HPM_I2C0, 0x5A, PMBUS_CODE_VOUT_COMMAND, (uint8_t*)&voltage, 2);
 
 Read Operation
 ~~~~~~~~~~~~~~
@@ -429,7 +428,7 @@ Read Operation
             /* PMBus initialization omitted */
             uint8_t vout_data[2];
             uint32_t read_len = sizeof(vout_data);
-            hpm_stat_t status = hpm_pmbus_master_read(I2C0, 0x5A, PMBUS_CODE_VOUT_COMMAND, vout_data, &read_len);
+            hpm_stat_t status = hpm_pmbus_master_read(HPM_I2C0, 0x5A, PMBUS_CODE_VOUT_COMMAND, vout_data, &read_len);
             if (status == status_success) {
                 float voltage = (vout_data[0] | (vout_data[1] << 8)) * 0.001; /* Convert to voltage value */
             }
@@ -441,10 +440,10 @@ Read Operation
             /* PMBus initialization omitted */
             uint8_t mfr_id[32];
             uint32_t read_len = sizeof(mfr_id); /* Input: buffer capacity */
-            hpm_stat_t status = hpm_pmbus_master_read(I2C0, 0x5A, PMBUS_CODE_MFR_ID, mfr_id, &read_len);
+            hpm_stat_t status = hpm_pmbus_master_read(HPM_I2C0, 0x5A, PMBUS_CODE_MFR_ID, mfr_id, &read_len);
             if (status == status_success) {
                 /* read_len is updated to actual string length */
-                printf("MFR_ID: %.*s\n", read_len, mfr_id);
+                printf("MFR_ID: %.*s\n", (int)read_len, (const char *)mfr_id);
             }
 
 Slave Mode
@@ -495,10 +494,10 @@ Command Transaction Installation
               - PMBus standard command code
             * - wdata
               - uint8_t*
-              - Host write buffer (slave receive), must reserve PEC space
+              - Slave transmit buffer (master read), must reserve PEC space
             * - rdata
               - uint8_t*
-              - Host read buffer (slave transmit), must reserve PEC space
+              - Slave receive buffer (master write), must reserve PEC space
             * - len
               - uint32_t
               - Total buffer length (data + PEC checksum)
@@ -558,47 +557,39 @@ Application Example
 
 .. code-block:: c
 
-    /* Command parameters */
-    #define VOUT_CMD      PMBUS_CMD_READ_VOUT  /* 0x8B */
-    #define DATA_BUF_LEN  3                   /* 2 data bytes + 1 PEC */
+    #define VOUT_CMD      PMBUS_CODE_READ_VOUT  /* 0x8B */
+    #define DATA_BUF_LEN  3                    /* 2 data bytes + 1 PEC */
 
-    uint8_t vout_data[DATA_BUF_LEN] = {0};    /* Voltage storage (little-endian) */
+    uint8_t vout_data[DATA_BUF_LEN] = {0};
 
-    /* Voltage read callback */
     void vout_callback(I2C_Type *base, hpm_pmbus_complete_cb_cfg_t *cfg)
     {
+        (void)base;
         if (cfg->read) {
-            printf("Host read %d voltage bytes\n", cfg->len);
+            printf("Master wrote %lu data bytes\n", (unsigned long)cfg->len);
         } else {
-            printf("Host wrote %d config bytes\n", cfg->len);
+            printf("Master read %lu voltage bytes\n", (unsigned long)cfg->len);
         }
     }
 
-    /* System initialization */
-    void pmbus_slave_init(void)
+    hpm_stat_t pmbus_slave_init(void)
     {
-        /* Initialize I2C slave mode */
-        i2c_init_slave(TEST_PMBUS, freq, &config);
-        hpm_pmbus_slave_init(TEST_PMBUS, 0x16);
+        /* I2C slave address 0x16 and PMBus IRQ forwarding are initialized as shown above. */
+        /* Raw READ_VOUT word example; encode the actual voltage according to the device's VOUT_MODE. */
+        vout_data[0] = 0x7E;
+        vout_data[1] = 0x04;
 
-        /* Install voltage read transaction */
-        hpm_pmbus_slave_command_transaction_install(
+        return hpm_pmbus_slave_command_transaction_install(
             TEST_PMBUS,
             VOUT_CMD,
-            NULL,       /* Ignore host write */
-            vout_data,  /* Read data buffer */
+            vout_data,  /* Slave transmit buffer for the master's read */
+            NULL,       /* READ_VOUT has no master-write transaction */
             DATA_BUF_LEN,
             vout_callback
         );
-
-        /* Set initial voltage (11.5V = 0x47E)
-        vout_data[0] = 0xE0 | (0x47 & 0x1F);  /* Exponent */
-        vout_data[1] = (0x47 >> 5);           /* Mantissa */
     }
 
-    /* deinit */
     void pmbus_slave_deinit(void)
     {
         hpm_pmbus_slave_command_transaction_uninstall(TEST_PMBUS, VOUT_CMD);
     }
-

@@ -1,11 +1,11 @@
 /*
- * Copyright (c) 2023 HPMicro
+ * Copyright (c) 2023,2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
  */
 #include "start_task.h"
-#include "led_task.h"
+#include "mutex_writer_2_task.h"
 #include "stdint.h"
 
 OS_TCB StartTaskTCB;
@@ -37,28 +37,28 @@ void start_task(void *p_arg)
         (CPU_CHAR *)"Mutex_Sem",
         &err);
 
-    OSTaskCreate((OS_TCB *)&Led0TaskTCB,
-        (CPU_CHAR *)"led0 task",
-        (OS_TASK_PTR)led0_task,
+    OSTaskCreate((OS_TCB *)&MutexWriter2TaskTCB,
+        (CPU_CHAR *)"mutex writer 2",
+        (OS_TASK_PTR)mutex_writer_2_task,
         (void *)0,
-        (OS_PRIO)LED0_TASK_PRIO,
-        (CPU_STK *)&LED0_TASK_STK[0],
-        (CPU_STK_SIZE)LED0_STK_SIZE / 10,
-        (CPU_STK_SIZE)LED0_STK_SIZE,
+        (OS_PRIO)MUTEX_WRITER_2_TASK_PRIO,
+        (CPU_STK *)&MUTEX_WRITER_2_TASK_STK[0],
+        (CPU_STK_SIZE)MUTEX_WRITER_2_STK_SIZE / 10,
+        (CPU_STK_SIZE)MUTEX_WRITER_2_STK_SIZE,
         (OS_MSG_QTY)0,
         (OS_TICK)0,
         (void *)0,
         (OS_OPT)OS_OPT_TASK_STK_CHK | OS_OPT_TASK_STK_CLR,
         (OS_ERR *)&err);
 
-    OSTaskCreate((OS_TCB *)&FloatTaskTCB,
-        (CPU_CHAR *)"float test task",
-        (OS_TASK_PTR)float_task,
+    OSTaskCreate((OS_TCB *)&MutexWriter1TaskTCB,
+        (CPU_CHAR *)"mutex writer 1",
+        (OS_TASK_PTR)mutex_writer_1_task,
         (void *)0,
-        (OS_PRIO)FLOAT_TASK_PRIO,
-        (CPU_STK *)&FLOAT_TASK_STK[0],
-        (CPU_STK_SIZE)FLOAT_STK_SIZE / 10,
-        (CPU_STK_SIZE)FLOAT_STK_SIZE,
+        (OS_PRIO)MUTEX_WRITER_1_TASK_PRIO,
+        (CPU_STK *)&MUTEX_WRITER_1_TASK_STK[0],
+        (CPU_STK_SIZE)MUTEX_WRITER_1_STK_SIZE / 10,
+        (CPU_STK_SIZE)MUTEX_WRITER_1_STK_SIZE,
         (OS_MSG_QTY)0,
         (OS_TICK)0,
         (void *)0,

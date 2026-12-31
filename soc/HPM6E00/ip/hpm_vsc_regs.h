@@ -10,41 +10,41 @@
 #define HPM_VSC_H
 
 typedef struct {
-    __RW uint32_t ABC_MODE;                    /* 0x0: abc mode */
-    __RW uint32_t ADC_CHAN_ASSIGN;             /* 0x4: assign adc_chan for value_a/b/c */
-    __RW uint32_t VALUE_A_DATA_OPT;            /* 0x8: value_a data operation mode */
-    __R  uint8_t  RESERVED0[4];                /* 0xC - 0xF: Reserved */
-    __RW uint32_t VALUE_B_DATA_OPT;            /* 0x10: value_b data operation mode */
-    __R  uint8_t  RESERVED1[4];                /* 0x14 - 0x17: Reserved */
-    __RW uint32_t VALUE_C_DATA_OPT;            /* 0x18: value_c data operation mode */
-    __R  uint8_t  RESERVED2[4];                /* 0x1C - 0x1F: Reserved */
-    __RW uint32_t VALUE_A_OFFSET;              /* 0x20: value_a offset */
-    __RW uint32_t VALUE_B_OFFSET;              /* 0x24: value_b_offset */
-    __RW uint32_t VALUE_C_OFFSET;              /* 0x28: value_c offset */
-    __RW uint32_t IRQ_STATUS;                  /* 0x2C: irq status */
-    __RW uint32_t VALUE_A_SW;                  /* 0x30: value_a software inject value */
-    __RW uint32_t VALUE_B_SW;                  /* 0x34: value_b software inject value */
-    __RW uint32_t VALUE_C_SW;                  /* 0x38: value_c software inject value */
-    __W  uint32_t VALUE_SW_READY;              /* 0x3C: software inject value_a/value_b/value_c ready */
-    __W  uint32_t TRIGGER_SW;                  /* 0x40: software trigger event */
-    __RW uint32_t TIMELOCK;                    /* 0x44: timestamp mode and postion capture ctrl */
-    __RW uint32_t POSITION_SW;                 /* 0x48: position software inject value */
-    __RW uint32_t ADC_WAIT_CYCLE;              /* 0x4C: adc wait cycle after trigger adc capture event */
-    __RW uint32_t POS_WAIT_CYCLE;              /* 0x50: pos wait cycle after trigger adc capture event */
-    __RW uint32_t IRQ_ENABLE;                  /* 0x54: irq bit enable */
-    __RW uint32_t ADC_PHASE_TOLERATE;          /* 0x58: adc phase tolerate */
-    __RW uint32_t POS_POLE;                    /* 0x5C: position pole num */
-    __R  uint8_t  RESERVED3[160];              /* 0x60 - 0xFF: Reserved */
-    __R  uint32_t ID_POSEDGE;                  /* 0x100: posedge order Id value */
-    __R  uint32_t IQ_POSEDGE;                  /* 0x104: posedge order Iq value */
-    __R  uint32_t ID_NEGEDGE;                  /* 0x108: negedge order Id value */
-    __R  uint32_t IQ_NEGEDGE;                  /* 0x10C: negedge order Iq value */
-    __R  uint32_t ALPHA_POSEDGE;               /* 0x110: posedge order alpha value */
-    __R  uint32_t BETA_POSEDGE;                /* 0x114: posedge order beta value */
-    __R  uint32_t ALPHA_NEGEDGE;               /* 0x118: negedge order alpha value */
-    __R  uint32_t BETA_NEGEDGE;                /* 0x11C: negedge order beta value */
-    __R  uint32_t TIMESTAMP_LOCKED;            /* 0x120: timestamp_locked */
-    __R  uint32_t DEBUG_STATUS0;               /* 0x124: debug_status0 */
+    HPM_REG_RW uint32_t ABC_MODE;                    /* 0x0: abc mode */
+    HPM_REG_RW uint32_t ADC_CHAN_ASSIGN;             /* 0x4: assign adc_chan for value_a/b/c */
+    HPM_REG_RW uint32_t VALUE_A_DATA_OPT;            /* 0x8: value_a data operation mode */
+    HPM_REG_RO uint8_t  RESERVED0[4];                /* 0xC - 0xF: Reserved */
+    HPM_REG_RW uint32_t VALUE_B_DATA_OPT;            /* 0x10: value_b data operation mode */
+    HPM_REG_RO uint8_t  RESERVED1[4];                /* 0x14 - 0x17: Reserved */
+    HPM_REG_RW uint32_t VALUE_C_DATA_OPT;            /* 0x18: value_c data operation mode */
+    HPM_REG_RO uint8_t  RESERVED2[4];                /* 0x1C - 0x1F: Reserved */
+    HPM_REG_RW uint32_t VALUE_A_OFFSET;              /* 0x20: value_a offset */
+    HPM_REG_RW uint32_t VALUE_B_OFFSET;              /* 0x24: value_b_offset */
+    HPM_REG_RW uint32_t VALUE_C_OFFSET;              /* 0x28: value_c offset */
+    HPM_REG_RW uint32_t IRQ_STATUS;                  /* 0x2C: irq status */
+    HPM_REG_RW uint32_t VALUE_A_SW;                  /* 0x30: value_a software inject value */
+    HPM_REG_RW uint32_t VALUE_B_SW;                  /* 0x34: value_b software inject value */
+    HPM_REG_RW uint32_t VALUE_C_SW;                  /* 0x38: value_c software inject value */
+    HPM_REG_WO uint32_t VALUE_SW_READY;              /* 0x3C: software inject value_a/value_b/value_c ready */
+    HPM_REG_WO uint32_t TRIGGER_SW;                  /* 0x40: software trigger event */
+    HPM_REG_RW uint32_t TIMELOCK;                    /* 0x44: timestamp mode and postion capture ctrl */
+    HPM_REG_RW uint32_t POSITION_SW;                 /* 0x48: position software inject value */
+    HPM_REG_RW uint32_t ADC_WAIT_CYCLE;              /* 0x4C: adc wait cycle after trigger adc capture event */
+    HPM_REG_RW uint32_t POS_WAIT_CYCLE;              /* 0x50: pos wait cycle after trigger adc capture event */
+    HPM_REG_RW uint32_t IRQ_ENABLE;                  /* 0x54: irq bit enable */
+    HPM_REG_RW uint32_t ADC_PHASE_TOLERATE;          /* 0x58: adc phase tolerate */
+    HPM_REG_RW uint32_t POS_POLE;                    /* 0x5C: position pole num */
+    HPM_REG_RO uint8_t  RESERVED3[160];              /* 0x60 - 0xFF: Reserved */
+    HPM_REG_RO uint32_t ID_POSEDGE;                  /* 0x100: posedge order Id value */
+    HPM_REG_RO uint32_t IQ_POSEDGE;                  /* 0x104: posedge order Iq value */
+    HPM_REG_RO uint32_t ID_NEGEDGE;                  /* 0x108: negedge order Id value */
+    HPM_REG_RO uint32_t IQ_NEGEDGE;                  /* 0x10C: negedge order Iq value */
+    HPM_REG_RO uint32_t ALPHA_POSEDGE;               /* 0x110: posedge order alpha value */
+    HPM_REG_RO uint32_t BETA_POSEDGE;                /* 0x114: posedge order beta value */
+    HPM_REG_RO uint32_t ALPHA_NEGEDGE;               /* 0x118: negedge order alpha value */
+    HPM_REG_RO uint32_t BETA_NEGEDGE;                /* 0x11C: negedge order beta value */
+    HPM_REG_RO uint32_t TIMESTAMP_LOCKED;            /* 0x120: timestamp_locked */
+    HPM_REG_RO uint32_t DEBUG_STATUS0;               /* 0x124: debug_status0 */
 } VSC_Type;
 
 

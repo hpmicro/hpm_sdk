@@ -101,6 +101,19 @@
 #define APP_ADC16_CAPTURE_MAX (1000U)
 #endif
 
+/*
+ * Channel result WDOG (threshold interrupt). Override: -DAPP_ADC16_ENABLE_WDOG=1.
+ */
+#ifndef APP_ADC16_ENABLE_WDOG
+#define APP_ADC16_ENABLE_WDOG (0)
+#endif
+#ifndef APP_ADC16_WDOG_THSHDL
+#define APP_ADC16_WDOG_THSHDL (11915U) /* ~600 mV @ VREFH=3.3 V */
+#endif
+#ifndef APP_ADC16_WDOG_THSHDH
+#define APP_ADC16_WDOG_THSHDH (19859U) /* ~1000 mV @ VREFH=3.3 V */
+#endif
+
 ATTR_PLACE_AT_NONCACHEABLE_WITH_ALIGNMENT(ADC_SOC_DMA_ADDR_ALIGNMENT) uint32_t seq_buff[APP_ADC16_SEQ_DMA_BUFF_LEN_IN_4BYTES];
 ATTR_PLACE_AT_NONCACHEABLE_WITH_ALIGNMENT(ADC_SOC_DMA_ADDR_ALIGNMENT) uint32_t pmt_buff[APP_ADC16_PMT_DMA_BUFF_LEN_IN_4BYTES];
 
@@ -301,7 +314,7 @@ hpm_stat_t process_pmt_data(uint32_t *buff, int32_t start_pos, uint32_t len)
 #if defined(HPMSOC_HAS_HPMSDK_PWMV2)
 void init_trigger_source(PWMV2_Type *ptr)
 {
-    int mot_clock_freq;
+    uint32_t mot_clock_freq;
 
     mot_clock_freq =  clock_get_frequency(BOARD_APP_ADC16_HW_TRIG_SRC_CLK_NAME);
 
@@ -340,7 +353,7 @@ void init_trigger_source(PWM_Type *ptr)
     pwm_cmp_config_t pwm_cmp_cfg;
     pwm_output_channel_t pwm_output_ch_cfg;
 
-    int mot_clock_freq;
+    uint32_t mot_clock_freq;
 
     mot_clock_freq = clock_get_frequency(BOARD_APP_ADC16_HW_TRIG_SRC_CLK_NAME);
 
@@ -381,7 +394,7 @@ void start_trigger_source(PWM_Type *ptr)
 }
 #endif
 
-void init_trigger_mux(TRGM_Type *ptr, uint8_t input, uint8_t output)
+void init_trigger_mux(TRGM_Type *ptr, trgm_signal_t input, trgm_signal_t output)
 {
     trgm_output_t trgm_output_cfg;
 
@@ -432,26 +445,43 @@ hpm_stat_t init_common_config(adc16_conversion_mode_t conv_mode)
 #endif
 
     /* adc16 initialization */
-    if (adc16_init(BOARD_APP_ADC16_BASE, &cfg) == status_success) {
-        /* enable irq */
-        intc_m_enable_irq_with_priority(BOARD_APP_ADC16_IRQn, 1);
-        return status_success;
-    } else {
+    if (adc16_init(BOARD_APP_ADC16_BASE, &cfg) != status_success) {
         printf("%s initialization failed!\n", BOARD_APP_ADC16_NAME);
         return status_fail;
     }
+    intc_m_enable_irq_with_priority(BOARD_APP_ADC16_IRQn, 1);
+    return status_success;
 }
+
+#if APP_ADC16_ENABLE_WDOG
+static void app_adc16_apply_wdog_cfg(adc16_channel_config_t *ch_cfg)
+{
+    ch_cfg->thshdl = (uint16_t)APP_ADC16_WDOG_THSHDL;
+    ch_cfg->thshdh = (uint16_t)APP_ADC16_WDOG_THSHDH;
+    ch_cfg->wdog_int_en = true;
+#if defined(HPM_IP_FEATURE_ADC16_WDOG_OPTION) && HPM_IP_FEATURE_ADC16_WDOG_OPTION
+    ch_cfg->wdog_opt = adc16_wdog_out_of_window;
+#endif
+}
+#endif
 
 void channel_result_out_of_threshold_handler(void)
 {
     adc16_channel_threshold_t threshold;
     uint32_t i = 31;
+    const char *range;
 
     if (res_out_of_thr_flag) {
         while (i--) {
             if ((res_out_of_thr_flag >> i) & 0x01) {
                 adc16_get_channel_threshold(BOARD_APP_ADC16_BASE, i, &threshold);
-                printf("Warning - %s [channel %02d] - Sample voltage is out of the thresholds between 0x%04x and 0x%04x !\n", BOARD_APP_ADC16_NAME, i, threshold.thshdl, threshold.thshdh);
+                range = "out of";
+#if defined(HPM_IP_FEATURE_ADC16_WDOG_OPTION) && HPM_IP_FEATURE_ADC16_WDOG_OPTION
+                if (threshold.wdog_opt == adc16_wdog_in_window) {
+                    range = "inside";
+                }
+#endif
+                printf("Warning - %s [channel %02d] - Sample voltage is %s the thresholds between 0x%04x and 0x%04x !\n", BOARD_APP_ADC16_NAME, i, range, threshold.thshdl, threshold.thshdh);
             }
         }
 
@@ -471,6 +501,11 @@ hpm_stat_t init_oneshot_config(void)
     ch_cfg.sample_cycle = APP_ADC16_CH_SAMPLE_CYCLE;
 #if defined(HPM_IP_FEATURE_ADC16_HAS_ADC_LOOP) && HPM_IP_FEATURE_ADC16_HAS_ADC_LOOP
     ch_cfg.adc_loop_exp = APP_ADC16_CH_ADC_LOOP_EXP;
+#endif
+#if APP_ADC16_ENABLE_WDOG
+    app_adc16_apply_wdog_cfg(&ch_cfg);
+    printf("WDOG enabled: thshdl=0x%04x thshdh=0x%04x (out-of-window)\n",
+           (unsigned int)APP_ADC16_WDOG_THSHDL, (unsigned int)APP_ADC16_WDOG_THSHDH);
 #endif
 
     for (uint32_t i = 0; i < sizeof(oneshot_adc_channel); i++) {
@@ -530,7 +565,6 @@ hpm_stat_t init_period_config(void)
     adc16_channel_config_t ch_cfg;
     adc16_prd_config_t prd_cfg;
     hpm_stat_t st;
-    uint64_t ticks;
     uint64_t actual_ns;
     uint64_t target_ns;
     uint64_t min_ns;
@@ -543,6 +577,9 @@ hpm_stat_t init_period_config(void)
     ch_cfg.sample_cycle = APP_ADC16_CH_SAMPLE_CYCLE;
 #if defined(HPM_IP_FEATURE_ADC16_HAS_ADC_LOOP) && HPM_IP_FEATURE_ADC16_HAS_ADC_LOOP
     ch_cfg.adc_loop_exp = APP_ADC16_CH_ADC_LOOP_EXP;
+#endif
+#if APP_ADC16_ENABLE_WDOG
+    app_adc16_apply_wdog_cfg(&ch_cfg);
 #endif
 
     for (uint32_t i = 0; i < sizeof(period_adc_channel); i++) {
@@ -564,20 +601,18 @@ hpm_stat_t init_period_config(void)
         printf("ADC16 period %u ns is shorter than one sample (%u ns) at conv %u Hz\n", (unsigned int)target_ns, (unsigned int)min_ns, (unsigned int)s_adc16_conv_hz);
         return status_invalid_argument;
     }
-    if (adc16_calc_prd_config(s_adc16_conv_hz, target_ns, &prd_cfg) != status_success) {
-        printf("ADC16 period cannot meet %u ns from conv %u Hz\n", (unsigned int)target_ns, (unsigned int)s_adc16_conv_hz);
+    if (adc16_calc_prd_config(s_adc16_input_hz, target_ns, &prd_cfg) != status_success) {
+        printf("ADC16 period cannot meet %u ns from input %u Hz\n", (unsigned int)target_ns, (unsigned int)s_adc16_input_hz);
         return status_invalid_argument;
     }
-    ticks = (1ULL << prd_cfg.prescale) * (prd_cfg.period_count + 1U);
-    if (ticks < conv_cycles) {
-        printf("ADC16 period actual ticks shorter than one sample\n");
+    actual_ns = adc16_get_prd_period_ns(s_adc16_input_hz, prd_cfg.prescale, prd_cfg.period_count);
+    if (actual_ns < min_ns) {
+        printf("ADC16 period actual (%u ns) shorter than one sample (%u ns)\n", (unsigned int)actual_ns, (unsigned int)min_ns);
         return status_invalid_argument;
     }
-    /* period timer only hits 2^prescale*prd steps, so actual may differ from target */
-    actual_ns = (ticks / s_adc16_conv_hz) * 1000000000ULL + ((ticks % s_adc16_conv_hz) * 1000000000ULL) / s_adc16_conv_hz;
     printf("ADC16 period: target=%u ns, actual=%u ns (prescale=%u prd=%u)\n",
            (unsigned int)target_ns, (unsigned int)actual_ns,
-           (unsigned int)prd_cfg.prescale, (unsigned int)(prd_cfg.period_count + 1U));
+           (unsigned int)prd_cfg.prescale, (unsigned int)prd_cfg.period_count);
     for (uint32_t i = 0; i < sizeof(period_adc_channel); i++) {
         prd_cfg.ch = period_adc_channel[i];
         adc16_set_prd_config(BOARD_APP_ADC16_BASE, &prd_cfg);
@@ -624,6 +659,9 @@ hpm_stat_t init_sequence_config(void)
     ch_cfg.sample_cycle = APP_ADC16_CH_SAMPLE_CYCLE;
 #if defined(HPM_IP_FEATURE_ADC16_HAS_ADC_LOOP) && HPM_IP_FEATURE_ADC16_HAS_ADC_LOOP
     ch_cfg.adc_loop_exp = APP_ADC16_CH_ADC_LOOP_EXP;
+#endif
+#if APP_ADC16_ENABLE_WDOG
+    app_adc16_apply_wdog_cfg(&ch_cfg);
 #endif
 
     for (uint32_t i = 0; i < sizeof(seq_adc_channel); i++) {
@@ -745,6 +783,9 @@ hpm_stat_t init_preemption_config(void)
     ch_cfg.sample_cycle = APP_ADC16_CH_SAMPLE_CYCLE;
 #if defined(HPM_IP_FEATURE_ADC16_HAS_ADC_LOOP) && HPM_IP_FEATURE_ADC16_HAS_ADC_LOOP
     ch_cfg.adc_loop_exp = APP_ADC16_CH_ADC_LOOP_EXP;
+#endif
+#if APP_ADC16_ENABLE_WDOG
+    app_adc16_apply_wdog_cfg(&ch_cfg);
 #endif
 
     for (uint32_t i = 0; i < sizeof(trig_adc_channel); i++) {

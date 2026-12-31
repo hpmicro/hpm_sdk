@@ -468,6 +468,7 @@ static inline hpm_stat_t rom_xpi_nor_erase_sector(XPI_Type *base,
  * @param[in] start Sector address
  * @return API execution status
  */
+ATTR_RAMFUNC
 static inline hpm_stat_t rom_xpi_nor_erase_sector_nonblocking(XPI_Type *base,
                                                               xpi_xfer_channel_t channel,
                                                               const xpi_nor_config_t *nor_config,

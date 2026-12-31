@@ -97,8 +97,8 @@ PMBus
         typedef struct {
             uint8_t command; /**< 当前处理的PMBus命令码（如VOUT_COMMAND=0x21） */
             uint32_t len;    /**< 本次传输的有效数据长度（单位：字节） */
-            bool read;       /**< 操作方向标志：true=读操作，false=写操作 */
-            bool pec_check;  /**< 是否启用了数据包错误校验(PEC) */
+            bool read;       /**< 从机视角：true=接收，false=发送 */
+            bool pec_check;  /**< 接收时为PEC校验结果；从机发送完成时为true */
             uint8_t *data;   /**< 数据缓冲区指针：
                                 - 写操作：指向已发送的数据
                                 - 读操作：指向接收数据存储位置 */
@@ -125,8 +125,8 @@ PMBus
 
         typedef struct {
             bool is_valid;        /**< 从机配置有效性标志 */
-            uint8_t *wdata;      /**< 指向待写入数据的指针（主机→从机） */
-            uint8_t *rdata;      /**< 指向读取数据缓冲区的指针（从机→主机） */
+            uint8_t *wdata;      /**< 从机发送缓冲区指针（从机→主机） */
+            uint8_t *rdata;      /**< 从机接收缓冲区指针（主机→从机） */
             uint32_t data_length; /**< 数据传输长度（单位：字节） */
             hpm_pmbus_complete_cb_t callback; /**< 数据传输完成回调函数指针 */
         } hpm_pmbus_slave_cfg_t;
@@ -172,7 +172,7 @@ PMbus初始化
             - ``status_invalid_argument``: 无效参数
 
 
-- **举例**: 实例化I2C0，设置I2C0为主机模式，100Khz速度，7bit地址模式。
+- **举例**: 实例化I2C0，设置I2C0为主机模式，100kHz速度，7bit地址模式。
 
     .. code-block:: c
 
@@ -185,8 +185,8 @@ PMbus初始化
 
             config.i2c_mode = i2c_mode_normal;
             config.is_10bit_addressing = false;
-            freq = clock_get_frequency(TEST_PMBUS_CLOCK_NAME);
-            stat = i2c_init_master(TEST_PMBUS, freq, &config);
+            uint32_t freq = clock_get_frequency(TEST_PMBUS_CLOCK_NAME);
+            hpm_stat_t stat = i2c_init_master(TEST_PMBUS, freq, &config);
             if (stat != status_success) {
                 return stat;
             }
@@ -201,7 +201,7 @@ PMbus初始化
 
             .. code-block:: c
 
-                hpm_stat_t i2c_init_slave(I2C_Type *ptr, uint32_t src_clk_in_hz, i2c_config_t *config);
+                hpm_stat_t i2c_init_slave(I2C_Type *ptr, uint32_t src_clk_in_hz, i2c_config_t *config, uint16_t slave_address);
 
           - 参数说明：
 
@@ -273,7 +273,7 @@ PMbus初始化
                   - 指向I2C控制器基地址的指针
 
 
-- **举例**: 实例化I2C0，设置I2C0为从机模式，100Khz速度，7bit地址模式，从机设备地址为0x16。
+- **举例**: 实例化I2C0，设置I2C0为从机模式，100kHz速度，7bit地址模式，从机设备地址为0x16。
 
    .. code-block:: c
 
@@ -288,19 +288,21 @@ PMbus初始化
             hpm_pmbus_isr_handler(TEST_PMBUS);
         }
 
-        i2c_config_t config;    /* 定义I2C配置结构体 */
-        board_init_i2c_clock(TEST_PMBUS);
-        init_i2c_pins(TEST_PMBUS);
-        config.i2c_mode = i2c_mode_slave;
-        config.is_10bit_addressing = false;
-        config.slave_address = 0x16;
-        freq = clock_get_frequency(TEST_PMBUS_CLOCK_NAME);
-        stat = i2c_init_slave(TEST_PMBUS, freq, &config);
-        if (stat!= status_success) {
-            return stat;
+        hpm_stat_t init_slave(void)
+        {
+            i2c_config_t config;    /* 定义I2C配置结构体 */
+            board_init_i2c_clock(TEST_PMBUS);
+            init_i2c_pins(TEST_PMBUS);
+            config.i2c_mode = i2c_mode_normal;
+            config.is_10bit_addressing = false;
+            uint32_t freq = clock_get_frequency(TEST_PMBUS_CLOCK_NAME);
+            hpm_stat_t stat = i2c_init_slave(TEST_PMBUS, freq, &config, TEST_PMBUS_SLAVE_ADDRESS);
+            if (stat!= status_success) {
+                return stat;
+            }
+            intc_m_enable_irq_with_priority(TEST_I2C_IRQ, 1);
+            return hpm_pmbus_slave_init(TEST_PMBUS, TEST_PMBUS_SLAVE_ADDRESS);
         }
-        intc_m_enable_irq_with_priority(TEST_I2C_IRQ, 1);
-        hpm_pmbus_slave_init(TEST_PMBUS, TEST_PMBUS_SLAVE_ADDRESS);
 
 
 读写操作，支持主从机模式
@@ -384,7 +386,7 @@ PMbus初始化
 
             /* PMbus初始化，不做举例 */
             uint16_t voltage = 0x0D00;
-            hpm_stat_t status = hpm_pmbus_master_write(I2C0, 0x5A, PMBUS_CODE_VOUT_COMMAND, (uint8_t*)&voltage, 2);
+            hpm_stat_t status = hpm_pmbus_master_write(HPM_I2C0, 0x5A, PMBUS_CODE_VOUT_COMMAND, (uint8_t*)&voltage, 2);
 
 读操作
 ~~~~~~~~~~~~~~
@@ -456,7 +458,7 @@ PMbus初始化
             /* PMbus初始化，不做举例 */
             uint8_t vout_data[2];
             uint32_t read_len = sizeof(vout_data);
-            hpm_stat_t status = hpm_pmbus_master_read(I2C0, 0x5A, PMBUS_CODE_VOUT_COMMAND, vout_data, &read_len);
+            hpm_stat_t status = hpm_pmbus_master_read(HPM_I2C0, 0x5A, PMBUS_CODE_VOUT_COMMAND, vout_data, &read_len);
             if (status == status_success) {
                 float voltage = (vout_data[0] | (vout_data[1] << 8)) * 0.001; /* 转换为电压值 */
             }
@@ -468,10 +470,10 @@ PMbus初始化
             /* PMbus初始化，不做举例 */
             uint8_t mfr_id[32];
             uint32_t read_len = sizeof(mfr_id); /* 输入：缓冲区容量 */
-            hpm_stat_t status = hpm_pmbus_master_read(I2C0, 0x5A, PMBUS_CODE_MFR_ID, mfr_id, &read_len);
+            hpm_stat_t status = hpm_pmbus_master_read(HPM_I2C0, 0x5A, PMBUS_CODE_MFR_ID, mfr_id, &read_len);
             if (status == status_success) {
                 /* read_len 已更新为实际字符串长度 */
-                printf("MFR_ID: %.*s\n", read_len, mfr_id);
+                printf("MFR_ID: %.*s\n", (int)read_len, (const char *)mfr_id);
             }
 
 从机模式
@@ -522,10 +524,10 @@ PMbus初始化
               - PMBus标准命令码
             * - wdata
               - uint8_t*
-              - 主机写操作数据缓冲区（从机接收用），需预留PEC字节空间
+              - 从机发送缓冲区（主机读取用），需预留PEC字节空间
             * - rdata
               - uint8_t*
-              - 主机读操作数据缓冲区（从机发送用），需预留PEC字节空间
+              - 从机接收缓冲区（主机写入用），需预留PEC字节空间
             * - len
               - uint32_t
               - 缓冲区总长度（包含数据+PEC校验字节）
@@ -586,45 +588,39 @@ PMbus初始化
 
 .. code-block:: c
 
-    /* 定义命令参数 */
-    #define VOUT_CMD      PMBUS_CODE_VOUT_COMMAND  /* 0x8B
-    #define DATA_BUF_LEN  3                   /* 2字节数据 + 1字节PEC */
+    #define VOUT_CMD      PMBUS_CODE_READ_VOUT  /* 0x8B */
+    #define DATA_BUF_LEN  3                    /* 2字节数据 + 1字节PEC */
 
-    uint8_t vout_data[DATA_BUF_LEN] = {0};    /* 电压数据存储（小端格式）*/
+    uint8_t vout_data[DATA_BUF_LEN] = {0};
 
-    /* 电压读取完成回调 */
     void vout_callback(I2C_Type *base, hpm_pmbus_complete_cb_cfg_t *cfg)
     {
+        (void)base;
         if (cfg->read) {
-            printf("主机读取了%d字节电压数据\n", cfg->len);
+            printf("Master wrote %lu data bytes\n", (unsigned long)cfg->len);
         } else {
-            printf("主机写入了%d字节配置\n", cfg->len);
+            printf("Master read %lu voltage bytes\n", (unsigned long)cfg->len);
         }
     }
 
-    /* 系统初始化 */
-    void pmbus_slave_init(void)
+    hpm_stat_t pmbus_slave_init(void)
     {
-        /* PMbus初始化，不做举例 */
+        /* 已按前面的示例初始化I2C从机地址0x16及PMBus中断转发。 */
+        /* READ_VOUT原始字示例；实际电压值应按目标设备的VOUT_MODE编码。 */
+        vout_data[0] = 0x7E;
+        vout_data[1] = 0x04;
 
-        /* 安装电压读取命令事务 */
-        hpm_pmbus_slave_command_transaction_install(
+        return hpm_pmbus_slave_command_transaction_install(
             TEST_PMBUS,
             VOUT_CMD,
-            NULL,       /* 主机写操作不处理 */
-            vout_data,  /* 读数据缓冲区 */
+            vout_data,  /* 从机发送缓冲区，供主机读取 */
+            NULL,       /* READ_VOUT没有主机写事务 */
             DATA_BUF_LEN,
             vout_callback
         );
-
-        /*填充初始电压值（11.5V = 0x47E）
-        vout_data[0] = 0xE0 | (0x47 & 0x1F);  /* 指数部分 */
-        vout_data[1] = (0x47 >> 5);           /*  尾数部分 */
     }
 
-    /* 停止监控时卸载 */
     void pmbus_slave_deinit(void)
     {
         hpm_pmbus_slave_command_transaction_uninstall(TEST_PMBUS, VOUT_CMD);
     }
-

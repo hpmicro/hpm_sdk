@@ -51,7 +51,7 @@ Test steps
 
 The current routine is the master role of CANopen. The board runs the current routine and connects to the board running the slave role.
 
-If success, Master board show as：
+If success, Master board show as:
 
 .. code-block:: console
 

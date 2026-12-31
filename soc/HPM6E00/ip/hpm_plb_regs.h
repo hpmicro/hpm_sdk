@@ -11,16 +11,16 @@
 
 typedef struct {
     struct {
-        __RW uint32_t LOOKUP_TABLE[4];         /* 0x0 - 0xC: TYPE A CHN lookup_table 0 */
-        __RW uint32_t SW_INJECT;               /* 0x10: TYPE A CHN software inject */
-        __R  uint8_t  RESERVED0[12];           /* 0x14 - 0x1F: Reserved */
+        HPM_REG_RW uint32_t LOOKUP_TABLE[4];         /* 0x0 - 0xC: TYPE A CHN lookup_table 0 */
+        HPM_REG_RW uint32_t SW_INJECT;               /* 0x10: TYPE A CHN software inject */
+        HPM_REG_RO uint8_t  RESERVED0[12];           /* 0x14 - 0x1F: Reserved */
     } TYPE_A[8];
-    __R  uint8_t  RESERVED0[768];              /* 0x100 - 0x3FF: Reserved */
+    HPM_REG_RO uint8_t  RESERVED0[768];              /* 0x100 - 0x3FF: Reserved */
     struct {
-        __RW uint32_t LUT[2];                  /* 0x400 - 0x404: TYPE B CHN lookup table 0 */
-        __RW uint32_t CMP[4];                  /* 0x408 - 0x414: TYPE B CHN data unit cmp0 */
-        __RW uint32_t MODE;                    /* 0x418: TYPE B CHN mode ctrl */
-        __RW uint32_t SW_INJECT;               /* 0x41C: TYPE B CHN software inject */
+        HPM_REG_RW uint32_t LUT[2];                  /* 0x400 - 0x404: TYPE B CHN lookup table 0 */
+        HPM_REG_RW uint32_t CMP[4];                  /* 0x408 - 0x414: TYPE B CHN data unit cmp0 */
+        HPM_REG_RW uint32_t MODE;                    /* 0x418: TYPE B CHN mode ctrl */
+        HPM_REG_RW uint32_t SW_INJECT;               /* 0x41C: TYPE B CHN software inject */
     } TYPE_B[8];
 } PLB_Type;
 

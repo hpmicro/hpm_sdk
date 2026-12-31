@@ -22,7 +22,7 @@ Board Setting
 Project Configuration
 ---------------------
 
-- File `CMakeLists.txt`：
+- File `CMakeLists.txt`:
 
   When BOARD_DEVICE_RHPORT_NUM is defined as 0, it means to use USB0.
 
@@ -49,8 +49,6 @@ When the project runs correctly
 - Play
 
   (1) Start a music player on PC and choose a music song,  and then click "Play" button
-
-
 
 	  .. image:: doc/uac2_speaker_mic_play.png
 	     :alt:

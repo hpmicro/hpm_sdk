@@ -93,11 +93,9 @@ void board_init_console(void)
      */
     init_uart_pins((UART_Type *) BOARD_CONSOLE_UART_BASE);
 
-    init_uart0_clock();
-
     cfg.type = BOARD_CONSOLE_TYPE;
     cfg.base = (uint32_t)BOARD_CONSOLE_UART_BASE;
-    cfg.src_freq_in_hz = clock_get_frequency(BOARD_CONSOLE_UART_CLK_NAME);
+    cfg.src_freq_in_hz = board_init_uart_clock((UART_Type *) BOARD_CONSOLE_UART_BASE);
     cfg.baudrate = BOARD_CONSOLE_UART_BAUDRATE;
 
     if (status_success != console_init(&cfg)) {
@@ -256,8 +254,7 @@ void board_timer_create(uint32_t ms, board_timer_cb cb)
     timer_cb = cb;
     gptmr_channel_get_default_config(BOARD_CALLBACK_TIMER, &config);
 
-    init_gptmr1_clock();
-    gptmr_freq = clock_get_frequency(BOARD_CALLBACK_TIMER_CLK_NAME);
+    gptmr_freq = board_init_gptmr_clock(BOARD_CALLBACK_TIMER);
 
     config.reload = gptmr_freq / 1000 * ms;
     gptmr_channel_config(BOARD_CALLBACK_TIMER, BOARD_CALLBACK_TIMER_CH, &config, false);

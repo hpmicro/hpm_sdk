@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 HPMicro
+ * Copyright (c) 2024-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -203,11 +203,11 @@ void trgm_pos_matrix_config(TRGM_Type *ptr, trgm_pos_matrix_out_t consumer, trgm
     }
 
     switch (consumer) {
-    case trgm_pos_matrix_output_to_sei_pos0:
+    case trgm_pos_matrix_output_to_sei_ctrl0:
         ptr->POS_MATRIX_SEL0 = (ptr->POS_MATRIX_SEL0 & ~TRGM_POS_MATRIX_SEL0_SEI_POSIN0_SEL_MASK)
                              | TRGM_POS_MATRIX_SEL0_SEI_POSIN0_SEL_SET(sel);
         break;
-    case trgm_pos_matrix_output_to_sei_pos1:
+    case trgm_pos_matrix_output_to_sei_ctrl1:
         ptr->POS_MATRIX_SEL0 = (ptr->POS_MATRIX_SEL0 & ~TRGM_POS_MATRIX_SEL0_SEI_POSIN1_SEL_MASK)
                              | TRGM_POS_MATRIX_SEL0_SEI_POSIN1_SEL_SET(sel);
         break;

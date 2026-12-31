@@ -243,8 +243,13 @@ void tsw_init_send(TSW_Type *ptr, tsw_dma_config_t *config)
 
 hpm_stat_t tsw_send_frame(TSW_Type *ptr, uint8_t *buffer, uint16_t length, uint8_t id)
 {
+    hpm_stat_t stat;
+
     /* TX descriptor setup */
-    tsw_send_frame_setup(ptr, buffer, length, id);
+    stat = tsw_send_frame_setup(ptr, buffer, length, id);
+    if (stat != status_success) {
+        return stat;
+    }
 
     /* Get response */
     ptr->MM2S_RESP;
@@ -254,11 +259,15 @@ hpm_stat_t tsw_send_frame(TSW_Type *ptr, uint8_t *buffer, uint16_t length, uint8
 
 hpm_stat_t tsw_send_frame_check_response(TSW_Type *ptr, uint8_t *buffer, uint16_t length, uint8_t id)
 {
+    hpm_stat_t stat;
     uint32_t timeout;
     uint32_t resp;
 
     /* TX descriptor setup */
-    tsw_send_frame_setup(ptr, buffer, length, id);
+    stat = tsw_send_frame_setup(ptr, buffer, length, id);
+    if (stat != status_success) {
+        return stat;
+    }
 
     /* Set timeout */
     timeout = TSW_MM2S_DMA_CHECK_RBUFE_TIMEOUT;
@@ -360,11 +369,31 @@ void tsw_mac_lookup_bypass(TSW_Type *ptr, uint8_t dst_port)
 
 void tsw_set_cam_vlan_port(TSW_Type *ptr)
 {
-    ptr->APB2AXIS_CAM_REQDATA_1 = 0x0f;
-    ptr->APB2AXIS_CAM_REQDATA_0 = (1 << 16)  /* VID = 1 */
-                               | (1 << 8)   /* 1: Set one VLAN_PORT entry */
-                               | (1 << 0);  /* CAM APB2AXIS channel selection. Always 1 for writing to VLAN_PORT table. */
+    ptr->APB2AXIS_CAM_VLAN_PORT_1 = TSW_APB2AXIS_CAM_VLAN_PORT_1_PORT_VEC_SET(0x0f);
+    ptr->APB2AXIS_CAM_VLAN_PORT_0 = TSW_APB2AXIS_CAM_VLAN_PORT_0_VID_SET(1)  | /* VID = 1 */
+                                    TSW_APB2AXIS_CAM_VLAN_PORT_0_TYPE_SET(1) | /* 1: Set one VLAN_PORT entry */
+                                    TSW_APB2AXIS_CAM_VLAN_PORT_0_CH_SET(1);    /* CAM APB2AXIS channel selection. Always 1 for writing to VLAN_PORT table. */
+}
 
+void tsw_set_cam_vlan_port_entry(TSW_Type *ptr, uint16_t vid, uint32_t port_member_mask)
+{
+    ptr->APB2AXIS_CAM_VLAN_PORT_1 = TSW_APB2AXIS_CAM_VLAN_PORT_1_PORT_VEC_SET(port_member_mask);
+    ptr->APB2AXIS_CAM_VLAN_PORT_0 = TSW_APB2AXIS_CAM_VLAN_PORT_0_VID_SET(vid) |
+                                    TSW_APB2AXIS_CAM_VLAN_PORT_0_TYPE_SET(1)  | /* 1: Set one VLAN_PORT entry */
+                                    TSW_APB2AXIS_CAM_VLAN_PORT_0_CH_SET(1);
+}
+
+void tsw_clear_cam_vlan_port_entry(TSW_Type *ptr, uint16_t vid)
+{
+    ptr->APB2AXIS_CAM_VLAN_PORT_0 = TSW_APB2AXIS_CAM_VLAN_PORT_0_VID_SET(vid) |
+                                    TSW_APB2AXIS_CAM_VLAN_PORT_0_TYPE_SET(2)  | /* 2: Clear one VLAN_PORT entry */
+                                    TSW_APB2AXIS_CAM_VLAN_PORT_0_CH_SET(1);
+}
+
+void tsw_clear_cam_vlan_port_entries(TSW_Type *ptr)
+{
+    ptr->APB2AXIS_CAM_VLAN_PORT_0 = TSW_APB2AXIS_CAM_VLAN_PORT_0_TYPE_SET(3) | /* 3: Clear multiple VLAN_PORT entries */
+                                    TSW_APB2AXIS_CAM_VLAN_PORT_0_CH_SET(1);
 }
 
 /**
@@ -381,6 +410,114 @@ void tsw_set_port_clock_delay(TSW_Type *ptr, uint8_t port, uint8_t tx_dly, uint8
 {
     ptr->TSNPORT[port].GPR_CTRL0 &= ~(TSW_TSNPORT_GPR_CTRL0_TXCLK_DLY_SEL_MASK | TSW_TSNPORT_GPR_CTRL0_RXCLK_DLY_SEL_MASK);
     ptr->TSNPORT[port].GPR_CTRL0 |= TSW_TSNPORT_GPR_CTRL0_TXCLK_DLY_SEL_SET(tx_dly) | TSW_TSNPORT_GPR_CTRL0_RXCLK_DLY_SEL_SET(rx_dly);
+}
+
+void tsw_set_port_access(TSW_Type *ptr, uint8_t port)
+{
+    uint32_t tagging;
+
+    tagging = ptr->TSNPORT[port].SW_CTRL_PORT_MAIN_TAGGING;
+    tagging |= TSW_TSNPORT_SW_CTRL_PORT_MAIN_TAGGING_ACCESS_MASK;
+    ptr->TSNPORT[port].SW_CTRL_PORT_MAIN_TAGGING = tagging;
+}
+
+void tsw_set_cpu_port_access(TSW_Type *ptr)
+{
+    uint32_t tagging;
+
+    tagging = ptr->CPU_PORT_PORT_MAIN_TAGGING;
+    tagging |= TSW_CPU_PORT_PORT_MAIN_TAGGING_ACCESS_MASK;
+    ptr->CPU_PORT_PORT_MAIN_TAGGING = tagging;
+}
+
+void tsw_set_port_trunk(TSW_Type *ptr, uint8_t port)
+{
+    uint32_t tagging;
+
+    tagging = ptr->TSNPORT[port].SW_CTRL_PORT_MAIN_TAGGING;
+    tagging &= ~TSW_TSNPORT_SW_CTRL_PORT_MAIN_TAGGING_ACCESS_MASK;
+    ptr->TSNPORT[port].SW_CTRL_PORT_MAIN_TAGGING = tagging;
+}
+
+void tsw_set_cpu_port_trunk(TSW_Type *ptr)
+{
+    uint32_t tagging;
+
+    tagging = ptr->CPU_PORT_PORT_MAIN_TAGGING;
+    tagging &= ~TSW_CPU_PORT_PORT_MAIN_TAGGING_ACCESS_MASK;
+    ptr->CPU_PORT_PORT_MAIN_TAGGING = tagging;
+}
+
+void tsw_set_port_pvid(TSW_Type *ptr, uint8_t port, uint16_t vid)
+{
+    uint32_t tagging;
+
+    tagging = ptr->TSNPORT[port].SW_CTRL_PORT_MAIN_TAGGING;
+    tagging &= ~TSW_TSNPORT_SW_CTRL_PORT_MAIN_TAGGING_PVID_MASK;
+    tagging |= TSW_TSNPORT_SW_CTRL_PORT_MAIN_TAGGING_PVID_SET(vid);
+    ptr->TSNPORT[port].SW_CTRL_PORT_MAIN_TAGGING = tagging;
+}
+
+void tsw_set_cpu_port_pvid(TSW_Type *ptr, uint16_t vid)
+{
+    uint32_t tagging;
+
+    tagging = ptr->CPU_PORT_PORT_MAIN_TAGGING;
+    tagging &= ~TSW_CPU_PORT_PORT_MAIN_TAGGING_PVID_MASK;
+    tagging |= TSW_CPU_PORT_PORT_MAIN_TAGGING_PVID_SET(vid);
+    ptr->CPU_PORT_PORT_MAIN_TAGGING = tagging;
+}
+
+void tsw_set_port_tag_ctrl(TSW_Type *ptr, uint8_t port, uint8_t pcp, bool dei)
+{
+    uint32_t tagging;
+
+    tagging = ptr->TSNPORT[port].SW_CTRL_PORT_MAIN_TAGGING;
+    tagging &= ~(TSW_TSNPORT_SW_CTRL_PORT_MAIN_TAGGING_PCP_MASK | TSW_TSNPORT_SW_CTRL_PORT_MAIN_TAGGING_DEI_MASK);
+    tagging |= TSW_TSNPORT_SW_CTRL_PORT_MAIN_TAGGING_PCP_SET(pcp);
+    if (dei) {
+        tagging |= TSW_TSNPORT_SW_CTRL_PORT_MAIN_TAGGING_DEI_MASK;
+    }
+    ptr->TSNPORT[port].SW_CTRL_PORT_MAIN_TAGGING = tagging;
+}
+
+void tsw_set_cpu_port_tag_ctrl(TSW_Type *ptr, uint8_t pcp, bool dei)
+{
+    uint32_t tagging;
+
+    tagging = ptr->CPU_PORT_PORT_MAIN_TAGGING;
+    tagging &= ~(TSW_CPU_PORT_PORT_MAIN_TAGGING_PCP_MASK | TSW_CPU_PORT_PORT_MAIN_TAGGING_DEI_MASK);
+    tagging |= TSW_CPU_PORT_PORT_MAIN_TAGGING_PCP_SET(pcp);
+    if (dei) {
+        tagging |= TSW_CPU_PORT_PORT_MAIN_TAGGING_DEI_MASK;
+    }
+    ptr->CPU_PORT_PORT_MAIN_TAGGING = tagging;
+}
+
+void tsw_set_port_force(TSW_Type *ptr, uint8_t port, bool force)
+{
+    uint32_t tagging;
+
+    tagging = ptr->TSNPORT[port].SW_CTRL_PORT_MAIN_TAGGING;
+    if (force) {
+        tagging |= TSW_TSNPORT_SW_CTRL_PORT_MAIN_TAGGING_FORCE_MASK;
+    } else {
+        tagging &= ~TSW_TSNPORT_SW_CTRL_PORT_MAIN_TAGGING_FORCE_MASK;
+    }
+    ptr->TSNPORT[port].SW_CTRL_PORT_MAIN_TAGGING = tagging;
+}
+
+void tsw_set_cpu_port_force(TSW_Type *ptr, bool force)
+{
+    uint32_t tagging;
+
+    tagging = ptr->CPU_PORT_PORT_MAIN_TAGGING;
+    if (force) {
+        tagging |= TSW_CPU_PORT_PORT_MAIN_TAGGING_FORCE_MASK;
+    } else {
+        tagging &= ~TSW_CPU_PORT_PORT_MAIN_TAGGING_FORCE_MASK;
+    }
+    ptr->CPU_PORT_PORT_MAIN_TAGGING = tagging;
 }
 
 void tsw_set_port_interface(TSW_Type *ptr, uint8_t port, uint8_t itf)
@@ -409,38 +546,79 @@ void tsw_set_port_speed(TSW_Type *ptr, uint8_t port, uint8_t speed)
     }
 }
 
-void tsw_set_lookup_table(TSW_Type *ptr, uint16_t entry_num, uint8_t dest_port, uint64_t dest_mac)
+hpm_stat_t tsw_set_lookup_table(TSW_Type *ptr, uint16_t entry_num, uint8_t dest_port, uint64_t dest_mac)
 {
     uint64_t dest_mac_temp;
 
     /* Create a new ALMEM entry. This will specify what will be done with those detected frames */
-    if (TSW_APB2AXIS_ALMEM_STS_RDY_GET(ptr->APB2AXIS_ALMEM_STS)) {
-
-        ptr->APB2AXIS_ALMEM_REQDATA_1 = TSW_APB2AXIS_ALMEM_REQDATA_1_WR_NRD_SET(1) | TSW_APB2AXIS_ALMEM_REQDATA_1_ENTRY_NUM_SET(entry_num);
-
-        /* set forward to destination port, use PCP field, UTAG 1 and trigger the interface for sending the data */
-        ptr->APB2AXIS_ALMEM_REQDATA_0 = TSW_APB2AXIS_ALMEM_REQDATA_0_UTAG_SET(1) |
-                                        TSW_APB2AXIS_ALMEM_REQDATA_0_QSEL_SET(0) |
-                                        TSW_APB2AXIS_ALMEM_REQDATA_0_QUEUE_SET(0) |
-                                        TSW_APB2AXIS_ALMEM_REQDATA_0_DEST_SET(dest_port);
+    if (!TSW_APB2AXIS_ALMEM_STS_RDY_GET(ptr->APB2AXIS_ALMEM_STS)) {
+        return status_fail;
     }
+
+    ptr->APB2AXIS_ALMEM_REQDATA_1 = TSW_APB2AXIS_ALMEM_REQDATA_1_WR_NRD_SET(1) | TSW_APB2AXIS_ALMEM_REQDATA_1_ENTRY_NUM_SET(entry_num);
+
+    /* set forward to destination port, use PCP field, UTAG 1 and trigger the interface for sending the data */
+    ptr->APB2AXIS_ALMEM_REQDATA_0 = TSW_APB2AXIS_ALMEM_REQDATA_0_UTAG_SET(1) |
+                                    TSW_APB2AXIS_ALMEM_REQDATA_0_QSEL_SET(0) |
+                                    TSW_APB2AXIS_ALMEM_REQDATA_0_QUEUE_SET(0) |
+                                    TSW_APB2AXIS_ALMEM_REQDATA_0_DEST_SET(dest_port);
 
     /* Create a new CAM entry */
     dest_mac_temp = __bswapdi2(dest_mac) >> 16;
 
-    ptr->APB2AXIS_CAM_REQDATA_2 = TSW_APB2AXIS_CAM_REQDATA_2_VID_SET(1) | TSW_APB2AXIS_CAM_REQDATA_2_DESTMAC_HI_SET((dest_mac_temp >> 32));
-    ptr->APB2AXIS_CAM_REQDATA_1 = TSW_APB2AXIS_CAM_REQDATA_1_DESTMAC_LO_PORT_VEC_SET(dest_mac_temp);
-    ptr->APB2AXIS_CAM_REQDATA_0 = TSW_APB2AXIS_CAM_REQDATA_0_ENTRY_NUM_SET(entry_num) |
-                                 TSW_APB2AXIS_CAM_REQDATA_0_TYPE_SET(1) |   /* Set one DEST_MAC/VLAN_ID entry */
-                                 TSW_APB2AXIS_CAM_REQDATA_0_CH_SET(0);      /* CAM APB2AXIS channel selection. Always 0 for writing to DEST_MAC/VLAN_ID */
+    ptr->APB2AXIS_CAM_DEST_MAC_VLAN_ID_2 = TSW_APB2AXIS_CAM_DEST_MAC_VLAN_ID_2_VID_SET(1) | TSW_APB2AXIS_CAM_DEST_MAC_VLAN_ID_2_DESTMAC_HI_SET((dest_mac_temp >> 32));
+    ptr->APB2AXIS_CAM_DEST_MAC_VLAN_ID_1 = TSW_APB2AXIS_CAM_DEST_MAC_VLAN_ID_1_DESTMAC_LO_SET(dest_mac_temp);
+    ptr->APB2AXIS_CAM_DEST_MAC_VLAN_ID_0 = TSW_APB2AXIS_CAM_DEST_MAC_VLAN_ID_0_ENTRY_NUM_SET(entry_num) |
+                                           TSW_APB2AXIS_CAM_DEST_MAC_VLAN_ID_0_TYPE_SET(1) | /* 1: Set one DEST_MAC/VLAN_ID entry */
+                                           TSW_APB2AXIS_CAM_DEST_MAC_VLAN_ID_0_CH_SET(0);    /* CAM APB2AXIS channel selection. Always 0 for writing to DEST_MAC/VLAN_ID */
 
 
     /* Add a new VLAN_PORT entry (VID 1) */
-    ptr->APB2AXIS_CAM_REQDATA_1 = 0x0f;
-    ptr->APB2AXIS_CAM_REQDATA_0 = (1 << 16)  /* VID = 1 */
-                               | (1 << 8)  /* 1: Set one VLAN_PORT entry */
-                               | (1 << 0); /* CAM APB2AXIS channel selection. Always 1 for writing to VLAN_PORT table. */
+    ptr->APB2AXIS_CAM_VLAN_PORT_1 = TSW_APB2AXIS_CAM_VLAN_PORT_1_PORT_VEC_SET(0x0f);
+    ptr->APB2AXIS_CAM_VLAN_PORT_0 = TSW_APB2AXIS_CAM_VLAN_PORT_0_VID_SET(1)  | /* VID = 1 */
+                                    TSW_APB2AXIS_CAM_VLAN_PORT_0_TYPE_SET(1) | /* 1: Set one VLAN_PORT entry */
+                                    TSW_APB2AXIS_CAM_VLAN_PORT_0_CH_SET(1);    /* CAM APB2AXIS channel selection. Always 1 for writing to VLAN_PORT table. */
 
+    return status_success;
+}
+
+hpm_stat_t tsw_set_lookup_table_with_vid(TSW_Type *ptr, uint16_t entry_num, uint8_t dest_port, uint64_t dest_mac, uint16_t vid)
+{
+    uint64_t dest_mac_temp;
+    uint32_t vid12;
+
+    if (!TSW_APB2AXIS_ALMEM_STS_RDY_GET(ptr->APB2AXIS_ALMEM_STS)) {
+        return status_fail;
+    }
+
+    vid12 = (uint32_t)vid & 0xFFFU;
+    ptr->APB2AXIS_ALMEM_REQDATA_1 = TSW_APB2AXIS_ALMEM_REQDATA_1_WR_NRD_SET(1) | TSW_APB2AXIS_ALMEM_REQDATA_1_ENTRY_NUM_SET(entry_num);
+    ptr->APB2AXIS_ALMEM_REQDATA_0 = TSW_APB2AXIS_ALMEM_REQDATA_0_UTAG_SET(1) |
+                                    TSW_APB2AXIS_ALMEM_REQDATA_0_QSEL_SET(0) |
+                                    TSW_APB2AXIS_ALMEM_REQDATA_0_QUEUE_SET(0) |
+                                    TSW_APB2AXIS_ALMEM_REQDATA_0_DEST_SET(dest_port);
+
+    dest_mac_temp = __bswapdi2(dest_mac) >> 16;
+    ptr->APB2AXIS_CAM_DEST_MAC_VLAN_ID_2 = TSW_APB2AXIS_CAM_DEST_MAC_VLAN_ID_2_VID_SET(vid12) | TSW_APB2AXIS_CAM_DEST_MAC_VLAN_ID_2_DESTMAC_HI_SET((dest_mac_temp >> 32));
+    ptr->APB2AXIS_CAM_DEST_MAC_VLAN_ID_1 = TSW_APB2AXIS_CAM_DEST_MAC_VLAN_ID_1_DESTMAC_LO_SET(dest_mac_temp);
+    ptr->APB2AXIS_CAM_DEST_MAC_VLAN_ID_0 = TSW_APB2AXIS_CAM_DEST_MAC_VLAN_ID_0_ENTRY_NUM_SET(entry_num) |
+                                           TSW_APB2AXIS_CAM_DEST_MAC_VLAN_ID_0_TYPE_SET(1) | /* 1: Set one DEST_MAC/VLAN_ID entry */
+                                           TSW_APB2AXIS_CAM_DEST_MAC_VLAN_ID_0_CH_SET(0);
+
+    return status_success;
+}
+
+void tsw_clear_lookup_table_entry(TSW_Type *ptr, uint16_t entry_num)
+{
+    ptr->APB2AXIS_CAM_DEST_MAC_VLAN_ID_0 = TSW_APB2AXIS_CAM_DEST_MAC_VLAN_ID_0_ENTRY_NUM_SET(entry_num) |
+                                           TSW_APB2AXIS_CAM_DEST_MAC_VLAN_ID_0_TYPE_SET(2) | /* 2: Clear one DEST_MAC/VLAN_ID entry */
+                                           TSW_APB2AXIS_CAM_DEST_MAC_VLAN_ID_0_CH_SET(0);
+}
+
+void tsw_clear_lookup_table_entries(TSW_Type *ptr)
+{
+    ptr->APB2AXIS_CAM_DEST_MAC_VLAN_ID_0 = TSW_APB2AXIS_CAM_DEST_MAC_VLAN_ID_0_TYPE_SET(3) | /* 3: Clear multiple DEST_MAC/VLAN_ID entries */
+                                           TSW_APB2AXIS_CAM_DEST_MAC_VLAN_ID_0_CH_SET(0);
 }
 
 void tsw_get_default_frame_action_config(TSW_Type *ptr, tsw_frame_action_config_t *config)
@@ -577,9 +755,13 @@ hpm_stat_t tsw_get_rtc_time_increment(TSW_Type *ptr, uint32_t *increment)
     return status_success;
 }
 
-hpm_stat_t tsw_set_rtc_time_increment(TSW_Type *ptr, uint32_t increment)
+hpm_stat_t tsw_set_rtc_time_increment(TSW_Type *ptr, uint8_t ns, uint32_t fns)
 {
-    ptr->TSNPORT[TSW_TSNPORT_PORT1].RTC_CT_TIMER_INCR = increment;
+    if (fns > TSW_TSNPORT_RTC_CT_TIMER_INCR_FNS_MASK) {
+        return status_invalid_argument;
+    }
+
+    ptr->TSNPORT[TSW_TSNPORT_PORT1].RTC_CT_TIMER_INCR = TSW_TSNPORT_RTC_CT_TIMER_INCR_NS_SET(ns) | TSW_TSNPORT_RTC_CT_TIMER_INCR_FNS_SET(fns);
 
     return status_success;
 }
@@ -867,6 +1049,10 @@ hpm_stat_t tsw_shap_get_tas_listlen(TSW_Type *ptr, uint8_t port, tsw_shap_tas_li
 
 hpm_stat_t tsw_shap_set_tas_cycletime(TSW_Type *ptr, uint8_t port, uint32_t cycle_time)
 {
+    if (cycle_time > TSW_TAS_CYCLE_TIME_MAX) {
+        return status_invalid_argument;
+    }
+
     ptr->TSNPORT[port].TSN_SHAPER_TAS_ACYCLETM  = TSW_TSNPORT_TSN_SHAPER_TAS_ACYCLETM_CTIME_SET(cycle_time);
 
     return status_success;
@@ -886,7 +1072,8 @@ hpm_stat_t tsw_shap_set_tas_controllist(TSW_Type *ptr, uint8_t port, uint32_t in
         return status_invalid_argument;
     }
 
-    ptr->TSNPORT[port].SHACL[index].TSN_SHAPER_ACLIST_ENTRY_L = TSW_TSNPORT_SHACL_TSN_SHAPER_ACLIST_ENTRY_L_OP_SET(entry->op)
+    ptr->TSNPORT[port].SHACL[index].TSN_SHAPER_ACLIST_ENTRY_L = TSW_TSNPORT_SHACL_TSN_SHAPER_ACLIST_ENTRY_L_TAS_GPIO_SET(entry->tas_gpio)
+                                                               | TSW_TSNPORT_SHACL_TSN_SHAPER_ACLIST_ENTRY_L_OP_SET(entry->op)
                                                                | TSW_TSNPORT_SHACL_TSN_SHAPER_ACLIST_ENTRY_L_STATE_SET(entry->state);
     ptr->TSNPORT[port].SHACL[index].TSN_SHAPER_ACLIST_ENTRY_H = TSW_TSNPORT_SHACL_TSN_SHAPER_ACLIST_ENTRY_H_TIME_SET(entry->interval);
 
@@ -895,13 +1082,20 @@ hpm_stat_t tsw_shap_set_tas_controllist(TSW_Type *ptr, uint8_t port, uint32_t in
 
 hpm_stat_t tsw_shap_get_tas_controllist(TSW_Type *ptr, uint8_t port, uint32_t index, tsw_tas_controllist_entry_t *entry)
 {
-    if (index >= TSW_SOC_SHAP_MAX_CL_ENTRIES) {
+    uint32_t entry_l;
+    uint32_t entry_h;
+
+    if ((index >= TSW_SOC_SHAP_MAX_CL_ENTRIES) || (entry == NULL)) {
         return status_invalid_argument;
     }
 
-    entry->op       = TSW_TSNPORT_SHACL_TSN_SHAPER_ACLIST_ENTRY_L_OP_GET(ptr->TSNPORT[port].SHACL[index].TSN_SHAPER_ACLIST_ENTRY_L);
-    entry->state    = TSW_TSNPORT_SHACL_TSN_SHAPER_ACLIST_ENTRY_L_STATE_GET(ptr->TSNPORT[port].SHACL[index].TSN_SHAPER_ACLIST_ENTRY_L);
-    entry->interval = TSW_TSNPORT_SHACL_TSN_SHAPER_ACLIST_ENTRY_H_TIME_GET(ptr->TSNPORT[port].SHACL[index].TSN_SHAPER_ACLIST_ENTRY_H);
+    entry_l = ptr->TSNPORT[port].SHACL[index].TSN_SHAPER_ACLIST_ENTRY_L;
+    entry_h = ptr->TSNPORT[port].SHACL[index].TSN_SHAPER_ACLIST_ENTRY_H;
+
+    entry->op       = TSW_TSNPORT_SHACL_TSN_SHAPER_ACLIST_ENTRY_L_OP_GET(entry_l);
+    entry->state    = TSW_TSNPORT_SHACL_TSN_SHAPER_ACLIST_ENTRY_L_STATE_GET(entry_l);
+    entry->tas_gpio = TSW_TSNPORT_SHACL_TSN_SHAPER_ACLIST_ENTRY_L_TAS_GPIO_GET(entry_l);
+    entry->interval = TSW_TSNPORT_SHACL_TSN_SHAPER_ACLIST_ENTRY_H_TIME_GET(entry_h);
 
     return status_success;
 }
@@ -955,31 +1149,101 @@ hpm_stat_t tsw_shap_disable_tas(TSW_Type *ptr, uint8_t port)
 
 hpm_stat_t tsw_shap_tas_change_config(TSW_Type *ptr, uint8_t port)
 {
-    ptr->TSNPORT[port].TSN_SHAPER_TAS_CRSR |= TSW_TSNPORT_TSN_SHAPER_TAS_CRSR_CFGCHG_MASK;
+    uint32_t crsr;
+
+    /* clear a stale CFGERR before this change */
+    crsr = ptr->TSNPORT[port].TSN_SHAPER_TAS_CRSR;
+    crsr |= TSW_TSNPORT_TSN_SHAPER_TAS_CRSR_CFGERR_MASK;
+    ptr->TSNPORT[port].TSN_SHAPER_TAS_CRSR = crsr;
+
+    /* write CFGCHG with CFGERR held at 0 so this write does not clear the new error */
+    crsr = ptr->TSNPORT[port].TSN_SHAPER_TAS_CRSR;
+    crsr &= ~TSW_TSNPORT_TSN_SHAPER_TAS_CRSR_CFGERR_MASK;
+    crsr |= TSW_TSNPORT_TSN_SHAPER_TAS_CRSR_CFGCHG_MASK;
+    ptr->TSNPORT[port].TSN_SHAPER_TAS_CRSR = crsr;
 
     return status_success;
 }
 
-hpm_stat_t tsw_set_pps_tod_output(TSW_Type *ptr)
+typedef enum {
+    tsw_pps_src_pps_tod = 0x10,
+    tsw_pps_src_pps_cmd = 0x00,
+    tsw_pps_src_tas_gpio = 0x08
+} tsw_pps_src_t;
+
+static hpm_stat_t tsw_set_pps_sel(TSW_Type *ptr, uint8_t channel, uint32_t sel)
 {
-    ptr->PTP_EVT_PPS_SEL &= ~TSW_PTP_EVT_PPS_SEL_PPS0_SEL_MASK;
-    ptr->PTP_EVT_PPS_SEL |= TSW_PTP_EVT_PPS_SEL_PPS0_SEL_SET(0x10);
+    uint32_t shift;
+    uint32_t mask;
 
-    return status_success;
-}
-
-hpm_stat_t tsw_shap_set_tas(TSW_Type *ptr, uint8_t port, tsw_tas_config_t *config)
-{
-    tsw_tas_controllist_entry_t entry;
-
-    if (config->entry_count == 0 || config->entry_count > TSW_SOC_SHAP_MAX_CL_ENTRIES) {
+    if (channel >= TSW_PPS_CH_COUNT) {
         return status_invalid_argument;
     }
 
-    for (uint32_t idx = 0; idx < config->entry_count; idx++, config->entry++) {
-        entry.op        = config->entry->op;
-        entry.state     = config->entry->state;
-        entry.interval  = tsw_ns_to_systicks(config->entry->interval, TSW_BUS_FREQ);
+    shift = (uint32_t)channel * TSW_PTP_EVT_PPS_SEL_PPS1_SEL_SHIFT;
+    mask = TSW_PTP_EVT_PPS_SEL_PPS0_SEL_MASK << shift;
+    ptr->PTP_EVT_PPS_SEL = (ptr->PTP_EVT_PPS_SEL & ~mask) | (sel << shift);
+
+    return status_success;
+}
+
+hpm_stat_t tsw_set_pps_tod(TSW_Type *ptr, uint8_t channel)
+{
+    return tsw_set_pps_sel(ptr, channel, (uint32_t)tsw_pps_src_pps_tod);
+}
+
+hpm_stat_t tsw_set_pps_cmd(TSW_Type *ptr, uint8_t channel)
+{
+    return tsw_set_pps_sel(ptr, channel, (uint32_t)tsw_pps_src_pps_cmd);
+}
+
+hpm_stat_t tsw_set_pps_tas_gpio(TSW_Type *ptr, uint8_t channel, uint8_t index)
+{
+    if (index >= TSW_PPS_TAS_GPIO_COUNT) {
+        return status_invalid_argument;
+    }
+
+    return tsw_set_pps_sel(ptr, channel, (uint32_t)tsw_pps_src_tas_gpio | (uint32_t)index);
+}
+
+hpm_stat_t tsw_shap_set_tas(TSW_Type *ptr, uint8_t port, const tsw_tas_config_t *config)
+{
+    tsw_tas_controllist_entry_t entry;
+    const tsw_tas_controllist_entry_t *src;
+    uint64_t total_ns = 0;
+
+    if ((config == NULL) || (config->entry == NULL)) {
+        return status_invalid_argument;
+    }
+
+    if ((config->entry_count == 0U) || (config->entry_count > TSW_SOC_SHAP_MAX_CL_ENTRIES)) {
+        return status_invalid_argument;
+    }
+
+    if (config->cycle_time > TSW_TAS_CYCLE_TIME_MAX) {
+        return status_invalid_argument;
+    }
+
+    src = config->entry;
+    for (uint32_t idx = 0; idx < config->entry_count; idx++, src++) {
+        /* interval 0 is not a usable phase, so reject the entry before programming it */
+        if (src->interval == 0U) {
+            return status_invalid_argument;
+        }
+        total_ns += src->interval;
+    }
+
+    /* reject a control list that would be truncated at the cycle boundary */
+    if (total_ns > config->cycle_time) {
+        return status_invalid_argument;
+    }
+
+    src = config->entry;
+    for (uint32_t idx = 0; idx < config->entry_count; idx++, src++) {
+        entry.op        = src->op;
+        entry.state     = src->state;
+        entry.tas_gpio  = src->tas_gpio;
+        entry.interval  = tsw_ns_to_systicks(src->interval, TSW_BUS_FREQ);
         tsw_shap_set_tas_controllist(ptr, port, idx, &entry);
     }
 
@@ -993,7 +1257,167 @@ hpm_stat_t tsw_shap_set_tas(TSW_Type *ptr, uint8_t port, tsw_tas_config_t *confi
 
 hpm_stat_t tsw_shap_get_tas_txov(TSW_Type *ptr, uint8_t port, uint8_t index, uint32_t *txov)
 {
+    if (index >= TSW_SOC_SHAP_MAX_QUEUES) {
+        return status_invalid_argument;
+    }
+
+    if (txov == NULL) {
+        return status_invalid_argument;
+    }
+
     *txov = ptr->TSNPORT[port].TXOV[index];
+
+    return status_success;
+}
+
+void tsw_qch_get_default_config(tsw_qch_config_t *config)
+{
+    config->queue_mask = 1U; /* use TQ0 as the QCH input */
+    config->phase_line = 0U; /* select TAS_GPIO[0] as the phase line */
+    config->buffer_num = 0U; /* use TQ0/TQ1 as the store queue pair */
+}
+
+hpm_stat_t tsw_qch_set_config(TSW_Type *ptr, uint8_t port, uint8_t channel, tsw_qch_config_t *config)
+{
+    uint32_t reg;
+
+    if ((channel >= TSW_SOC_QCH_MAX_CHANNELS) || (config == NULL)) {
+        return status_invalid_argument;
+    }
+
+    if ((config->phase_line >= TSW_QCH_PHASE_LINE_COUNT) || (config->buffer_num > TSW_QCH_BUFFER_NUM_MAX)) {
+        return status_invalid_argument;
+    }
+
+    reg = (&ptr->TSNPORT[port].PORT1_QCH0_CFG)[channel];
+
+    /* preserve the WC status while updating the R/W config fields */
+    reg &= ~TSW_TSNPORT_PORT1_QCH0_CFG_CQF_IN_ERR_MASK;
+
+    /* queue mask, bit i = TQi */
+    reg &= ~TSW_TSNPORT_PORT1_QCH0_CFG_AXIS_QCH_EN_MASK;
+    reg |= TSW_TSNPORT_PORT1_QCH0_CFG_AXIS_QCH_EN_SET(config->queue_mask);
+
+    /* index of the TAS_GPIO bit used as this channel's phase line, not a mask */
+    reg &= ~TSW_TSNPORT_PORT1_QCH0_CFG_TAS_GPIO_SEL_MASK;
+    reg |= TSW_TSNPORT_PORT1_QCH0_CFG_TAS_GPIO_SEL_SET(config->phase_line);
+
+    /* CQF_NUM = N stores in TQ N and TQ N+1. 7 is rejected above */
+    reg &= ~TSW_TSNPORT_PORT1_QCH0_CFG_CQF_NUM_MASK;
+    reg |= TSW_TSNPORT_PORT1_QCH0_CFG_CQF_NUM_SET(config->buffer_num);
+
+    (&ptr->TSNPORT[port].PORT1_QCH0_CFG)[channel] = reg;
+
+    return status_success;
+}
+
+hpm_stat_t tsw_qch_set_queue_mask(TSW_Type *ptr, uint8_t port, uint8_t channel, uint8_t queue_mask)
+{
+    uint32_t reg;
+
+    if (channel >= TSW_SOC_QCH_MAX_CHANNELS) {
+        return status_invalid_argument;
+    }
+
+    reg = (&ptr->TSNPORT[port].PORT1_QCH0_CFG)[channel];
+    /* preserve the WC status */
+    reg &= ~TSW_TSNPORT_PORT1_QCH0_CFG_CQF_IN_ERR_MASK;
+
+    /* update the ingress queue mask */
+    reg &= ~TSW_TSNPORT_PORT1_QCH0_CFG_AXIS_QCH_EN_MASK;
+    reg |= TSW_TSNPORT_PORT1_QCH0_CFG_AXIS_QCH_EN_SET(queue_mask);
+    (&ptr->TSNPORT[port].PORT1_QCH0_CFG)[channel] = reg;
+
+    return status_success;
+}
+
+hpm_stat_t tsw_qch_get_config(TSW_Type *ptr, uint8_t port, uint8_t channel, tsw_qch_config_t *config)
+{
+    uint32_t reg;
+
+    if ((channel >= TSW_SOC_QCH_MAX_CHANNELS) || (config == NULL)) {
+        return status_invalid_argument;
+    }
+
+    reg = (&ptr->TSNPORT[port].PORT1_QCH0_CFG)[channel];
+
+    config->queue_mask = TSW_TSNPORT_PORT1_QCH0_CFG_AXIS_QCH_EN_GET(reg);
+    config->phase_line = TSW_TSNPORT_PORT1_QCH0_CFG_TAS_GPIO_SEL_GET(reg);
+    config->buffer_num = TSW_TSNPORT_PORT1_QCH0_CFG_CQF_NUM_GET(reg);
+
+    return status_success;
+}
+
+hpm_stat_t tsw_qch_enable_channel(TSW_Type *ptr, uint8_t port, uint8_t channel)
+{
+    uint32_t reg;
+
+    if (channel >= TSW_SOC_QCH_MAX_CHANNELS) {
+        return status_invalid_argument;
+    }
+
+    reg = (&ptr->TSNPORT[port].PORT1_QCH0_CFG)[channel];
+
+    /* preserve the WC status while updating CQF_EN */
+    reg &= ~TSW_TSNPORT_PORT1_QCH0_CFG_CQF_IN_ERR_MASK;
+
+    /* only toggle CQF_EN, keep the other fields */
+    (&ptr->TSNPORT[port].PORT1_QCH0_CFG)[channel] = reg | TSW_TSNPORT_PORT1_QCH0_CFG_CQF_EN_MASK;
+
+    return status_success;
+}
+
+hpm_stat_t tsw_qch_disable_channel(TSW_Type *ptr, uint8_t port, uint8_t channel)
+{
+    uint32_t reg;
+
+    if (channel >= TSW_SOC_QCH_MAX_CHANNELS) {
+        return status_invalid_argument;
+    }
+
+    reg = (&ptr->TSNPORT[port].PORT1_QCH0_CFG)[channel];
+
+    /* preserve the WC status while updating CQF_EN */
+    reg &= ~TSW_TSNPORT_PORT1_QCH0_CFG_CQF_IN_ERR_MASK;
+
+    /* only toggle CQF_EN, keep the other fields */
+    (&ptr->TSNPORT[port].PORT1_QCH0_CFG)[channel] = reg & ~TSW_TSNPORT_PORT1_QCH0_CFG_CQF_EN_MASK;
+
+    return status_success;
+}
+
+hpm_stat_t tsw_qch_apply_phase(tsw_tas_controllist_entry_t *entry, uint32_t entry_count, const tsw_qch_config_t *config)
+{
+    uint8_t level;
+    uint8_t open_n;
+    uint8_t open_np1;
+    uint8_t phase_line;
+    uint8_t buffer_num;
+
+    if ((entry == NULL) || (entry_count == 0) || (config == NULL)) {
+        return status_invalid_argument;
+    }
+
+    phase_line = config->phase_line;
+    buffer_num = config->buffer_num;
+    if ((phase_line >= TSW_QCH_PHASE_LINE_COUNT) || (buffer_num > TSW_QCH_BUFFER_NUM_MAX)) {
+        return status_invalid_argument;
+    }
+
+    for (uint32_t idx = 0; idx < entry_count; idx++) {
+        open_n = (entry[idx].state & (1U << buffer_num)) != 0U;
+        open_np1 = (entry[idx].state & (1U << (buffer_num + 1U))) != 0U;
+        if (open_n == open_np1) {
+            return status_invalid_argument;
+        }
+    }
+
+    for (uint32_t idx = 0; idx < entry_count; idx++) {
+        open_n = (entry[idx].state & (1U << buffer_num)) != 0U;
+        level = open_n ? 1U : 0U;
+        /* only touch the selected phase line, other bits may belong to other channels or PPS */
+        entry[idx].tas_gpio = (uint8_t)((entry[idx].tas_gpio & ~(1U << phase_line)) | (level << phase_line));
+    }
 
     return status_success;
 }
@@ -1484,5 +1908,96 @@ hpm_stat_t tsw_psfp_set_flow_meter(TSW_Type *ptr, tsw_psfp_flow_meter_config_t *
     ptr->CENTRAL_QCI_EIR = (config->eir.integer << 16) | config->eir.fract;
     ptr->CENTRAL_QCI_EBS = config->ebs_in_bits;
 
+    return status_success;
+}
+
+void tsw_enable_cpu_port_monitor(TSW_Type *ptr)
+{
+    ptr->CPU_PORT_MONITOR_CTRL |= TSW_CPU_PORT_MONITOR_CTRL_EN_MASK;
+}
+
+void tsw_disable_cpu_port_monitor(TSW_Type *ptr)
+{
+    ptr->CPU_PORT_MONITOR_CTRL &= ~TSW_CPU_PORT_MONITOR_CTRL_EN_MASK;
+}
+
+void tsw_reset_cpu_port_monitor(TSW_Type *ptr)
+{
+    ptr->CPU_PORT_MONITOR_RESET |= TSW_CPU_PORT_MONITOR_RESET_RSALL_MASK;
+}
+
+hpm_stat_t tsw_enable_port_monitor(TSW_Type *ptr, uint8_t port)
+{
+    if (port >= TSW_SOC_TSNPORT_NUM) {
+        return status_invalid_argument;
+    }
+    ptr->TSNPORT[port].SW_CTRL_MONITOR_CTRL |= TSW_TSNPORT_SW_CTRL_MONITOR_CTRL_EN_MASK;
+    return status_success;
+}
+
+hpm_stat_t tsw_disable_port_monitor(TSW_Type *ptr, uint8_t port)
+{
+    if (port >= TSW_SOC_TSNPORT_NUM) {
+        return status_invalid_argument;
+    }
+    ptr->TSNPORT[port].SW_CTRL_MONITOR_CTRL &= ~TSW_TSNPORT_SW_CTRL_MONITOR_CTRL_EN_MASK;
+    return status_success;
+}
+
+hpm_stat_t tsw_reset_port_monitor(TSW_Type *ptr, uint8_t port)
+{
+    if (port >= TSW_SOC_TSNPORT_NUM) {
+        return status_invalid_argument;
+    }
+    ptr->TSNPORT[port].SW_CTRL_MONITOR_RESET |= TSW_TSNPORT_SW_CTRL_MONITOR_RESET_RSALL_MASK;
+    return status_success;
+}
+
+void tsw_get_cpu_port_monitor_counters(TSW_Type *ptr, tsw_monitor_counters_t *counters)
+{
+    if (counters == NULL) {
+        return;
+    }
+    counters->tx_fgood = ptr->CPU_PORT_MONITOR_TX_COUNTER_TX_FGOOD;
+    counters->tx_ferror = ptr->CPU_PORT_MONITOR_TX_COUNTER_TX_FERROR;
+    counters->tx_drop_ovfl = ptr->CPU_PORT_MONITOR_TX_COUNTER_TX_DROP_OVFL;
+    counters->rx_fgood = ptr->CPU_PORT_MONITOR_RX_COUNTER_RX_FGOOD;
+    counters->rx_ferror = ptr->CPU_PORT_MONITOR_RX_COUNTER_RX_FERROR;
+    counters->rx_known = ptr->CPU_PORT_MONITOR_RX_COUNTER_RX_KNOWN;
+    counters->rx_unknown = ptr->CPU_PORT_MONITOR_RX_COUNTER_RX_UNKNOWN;
+    counters->rx_uc = ptr->CPU_PORT_MONITOR_RX_COUNTER_RX_UC;
+    counters->rx_intern = ptr->CPU_PORT_MONITOR_RX_COUNTER_RX_INTERN;
+    counters->rx_bc = ptr->CPU_PORT_MONITOR_RX_COUNTER_RX_BC;
+    counters->rx_multi = ptr->CPU_PORT_MONITOR_RX_COUNTER_RX_MULTI;
+    counters->rx_vlan = ptr->CPU_PORT_MONITOR_RX_COUNTER_RX_VLAN;
+    counters->rx_drop_ovfl = ptr->CPU_PORT_MONITOR_RX_COUNTER_RX_DROP_OVFL;
+    counters->rx_drop_lu = ptr->CPU_PORT_MONITOR_RX_COUNTER_RX_DROP_LU;
+    counters->rx_drop_err = ptr->CPU_PORT_MONITOR_RX_COUNTER_RX_DROP_ERR;
+    counters->rx_drop_vlan = ptr->CPU_PORT_MONITOR_RX_COUNTER_RX_DROP_VLAN;
+    counters->rx_fpe_fgood = ptr->CPU_PORT_MONITOR_RX_COUNTER_RX_FPE_FGOOD;
+}
+
+hpm_stat_t tsw_get_port_monitor_counters(TSW_Type *ptr, uint8_t port, tsw_monitor_counters_t *counters)
+{
+    if ((port >= TSW_SOC_TSNPORT_NUM) || (counters == NULL)) {
+        return status_invalid_argument;
+    }
+    counters->tx_fgood = ptr->TSNPORT[port].MONITOR_TX_COUNTER_TX_FGOOD;
+    counters->tx_ferror = ptr->TSNPORT[port].MONITOR_TX_COUNTER_TX_FERROR;
+    counters->tx_drop_ovfl = ptr->TSNPORT[port].MONITOR_TX_COUNTER_TX_DROP_OVFL;
+    counters->rx_fgood = ptr->TSNPORT[port].MONITOR_RX_COUNTER_RX_FGOOD;
+    counters->rx_ferror = ptr->TSNPORT[port].MONITOR_RX_COUNTER_RX_FERROR;
+    counters->rx_known = ptr->TSNPORT[port].MONITOR_RX_COUNTER_RX_KNOWN;
+    counters->rx_unknown = ptr->TSNPORT[port].MONITOR_RX_COUNTER_RX_UNKNOWN;
+    counters->rx_uc = ptr->TSNPORT[port].MONITOR_RX_COUNTER_RX_UC;
+    counters->rx_intern = ptr->TSNPORT[port].MONITOR_RX_COUNTER_RX_INTERN;
+    counters->rx_bc = ptr->TSNPORT[port].MONITOR_RX_COUNTER_RX_BC;
+    counters->rx_multi = ptr->TSNPORT[port].MONITOR_RX_COUNTER_RX_MULTI;
+    counters->rx_vlan = ptr->TSNPORT[port].MONITOR_RX_COUNTER_RX_VLAN;
+    counters->rx_drop_ovfl = ptr->TSNPORT[port].MONITOR_RX_COUNTER_RX_DROP_OVFL;
+    counters->rx_drop_lu = ptr->TSNPORT[port].MONITOR_RX_COUNTER_RX_DROP_LU;
+    counters->rx_drop_err = ptr->TSNPORT[port].MONITOR_RX_COUNTER_RX_DROP_ERR;
+    counters->rx_drop_vlan = ptr->TSNPORT[port].MONITOR_RX_COUNTER_RX_DROP_VLAN;
+    counters->rx_fpe_fgood = ptr->TSNPORT[port].MONITOR_RX_COUNTER_RX_FPE_FGOOD;
     return status_success;
 }

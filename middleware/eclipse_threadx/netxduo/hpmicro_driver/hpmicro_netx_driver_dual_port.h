@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 HPMicro
+ * Copyright (c) 2025-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -9,6 +9,7 @@
 
 #include "board.h"
 #include "hpm_enet_drv.h"
+#include "hpm_enet_phy.h"
 #include "hpmicro_netx_conf.h"
 #include "hpmicro_enet_adapter.h"
 #include "nx_api.h"
@@ -45,7 +46,6 @@ extern uint8_t mac_eth0[], mac_eth1[];
     }
 
 typedef struct NX_DRIVER_INFORMATION_STRUCT {
-    bool is_rgmii;
     ENET_Type *base;
     /* NetX IP instance that this driver is attached to.  */
     NX_IP *nx_driver_information_ip_ptr;
@@ -101,13 +101,14 @@ typedef struct NX_DRIVER_INFORMATION_STRUCT {
     UINT current_rx_packet_index;
 
     enet_inf_type_t          itf;
+    hpm_enet_phy_dev_t *phydev;
+    bool link_up;
     /****** DRIVER SPECIFIC ****** End of part/vendor specific driver information area.  */
 
 } NX_DRIVER_INFORMATION;
 
-VOID sys_timer_callback(VOID);
 VOID _nx_driver_hpm(NX_IP_DRIVER *driver_req_ptr);
 UINT nx_ipv4addr_aton(const CHAR *cp, UINT *addr);
-void register_nx_ip(NX_IP *ip, ENET_Type *enet, bool is_rgmii, enet_inf_type_t itf);
+void register_nx_ip(NX_IP *ip, ENET_Type *enet);
 VOID nx_driver_set_interface_name(UINT idx, const CHAR *interface_name);
 #endif /* _HPMICRO_NETX_DRIVER_DUAL_PORT_H_ */

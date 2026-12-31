@@ -18,11 +18,11 @@
 #if !defined(CONFIG_NDEBUG_CONSOLE) || !CONFIG_NDEBUG_CONSOLE
 #include "hpm_debug_console.h"
 #endif
-#if defined(CONFIG_ENET_PHY) && CONFIG_ENET_PHY
-#include "hpm_enet_phy_port.h"
+#if defined(CONFIG_HPM_ENET_PHY) && CONFIG_HPM_ENET_PHY
+#include "hpm_enet_phy.h"
 #endif
-#if defined(CONFIG_TSW_PHY) && CONFIG_TSW_PHY
-#include "hpm_tsw_phy_port.h"
+#if defined(CONFIG_LWIP_ENET_PORT) && CONFIG_LWIP_ENET_PORT
+#include "hpm_ethernetif.h"
 #endif
 #if defined(CONFIG_EEPROM_DEVICE_I2C)
 #include "eeprom_device.h"
@@ -86,6 +86,9 @@
 #define BOARD_MICROROS_UART_CLK_NAME BOARD_APP_UART_CLK_NAME
 
 /* enet section */
+#define BOARD_ENET_COUNT         (1U)
+#define BOARD_ENET_DEF_IDX       (0)
+
 #define BOARD_ENET_PPS           HPM_ENET0
 #define BOARD_ENET_PPS_IDX       enet_pps_0
 #define BOARD_ENET_PPS_PTP_CLOCK clock_ptp0
@@ -94,14 +97,6 @@
 #define BOARD_ENET_AUXI_SNAPSHOT_IDX       enet_ptp_auxi_snapshot_trigger_0
 #define BOARD_ENET_AUXI_SNAPSHOT_PTP_CLOCK clock_ptp0
 
-#define BOARD_ENET_RMII HPM_ENET0
-#define BOARD_ENET_RMII_RST_GPIO
-#define BOARD_ENET_RMII_RST_GPIO_INDEX
-#define BOARD_ENET_RMII_RST_GPIO_PIN
-#define BOARD_ENET_RGMII_PHY_ITF    HPM_ENET_PHY_ITF_RGMII
-#define BOARD_ENET_RMII_PHY_ITF     HPM_ENET_PHY_ITF_RMII
-#define BOARD_ENET_RMII             HPM_ENET0
-#define BOARD_ENET_RMII_INT_REF_CLK enet_phy_rmii_refclk_dir_in
 #define BOARD_ENET_RMII_PTP_CLOCK   (clock_ptp0)
 #define BOARD_ENET_RMII_PPS0_PINOUT (1)
 
@@ -109,31 +104,32 @@
 #define BOARD_TSW          HPM_TSW
 #define BOARD_TSW_PORT     TSW_TSNPORT_PORT3
 #define BOARD_TSW_IRQ      IRQn_TSW_3
-#define BOARD_TSW_PORT_NUM TSW_TSNPORT_PORT3 + 1
-#define BOARD_TSW_PORT_ITF          HPM_TSW_PHY_ITF_RGMII
-#define BOARD_TSW_RMII_INT_REF_CLK  tsw_phy_rmii_refclk_dir_in
-#define BOARD_TSW_PORT1_PHY_ITF     HPM_ENET_PHY_ITF_MII
-#define BOARD_TSW_PORT2_PHY_ITF     HPM_ENET_PHY_ITF_MII
-#define BOARD_TSW_PORT3_PHY_ITF     HPM_ENET_PHY_ITF_RGMII
+#define BOARD_TSW_PORT_NUM (TSW_TSNPORT_PORT3 + 1)
+#define BOARD_TSW_PPS_IDX  (0U)
 
 #define BOARD_TSW_PORT1_PORT2_PHY_RST_GPIO       HPM_GPIO0
 #define BOARD_TSW_PORT1_PORT2_PHY_RST_GPIO_INDEX GPIO_DO_GPIOA
 #define BOARD_TSW_PORT1_PORT2_PHY_RST_GPIO_PIN   (10U)
+#define BOARD_TSW_PORT1_PORT2_PHY_RST_HOLD_MS    (1U)
+#define BOARD_TSW_PORT1_PORT2_PHY_RST_SETTLE_MS  (10U)
 
 #define BOARD_TSW_PORT3_PHY_RST_GPIO       HPM_GPIO0
 #define BOARD_TSW_PORT3_PHY_RST_GPIO_INDEX GPIO_DO_GPIOA
 #define BOARD_TSW_PORT3_PHY_RST_GPIO_PIN   (14U)
+#define BOARD_TSW_PORT3_PHY_RST_HOLD_MS    (10U)
+#define BOARD_TSW_PORT3_PHY_RST_SETTLE_MS  (30U)
 
 #define BOARD_TSW_PORT3_RGMII_TX_DLY (0U)
 #define BOARD_TSW_PORT3_RGMII_RX_DLY (0U)
 
-#define BOARD_TSW_PHY_SMI           HPM_ENET0
 #define BOARD_TSW_PORT1_PHY_ADDR    (0U)
 #define BOARD_TSW_PORT2_PHY_ADDR    (1U)
 #define BOARD_TSW_PORT3_PHY_ADDR    (2U)
 #define BOARD_TSW_PORT1_SMI_GROUP   (0U)
 #define BOARD_TSW_PORT2_SMI_GROUP   (0U)
 #define BOARD_TSW_PORT3_SMI_GROUP   (1U)
+
+#define BOARD_TSW_PORT_CAP_MASK (0x7u)
 
 /* usb cdc acm uart section */
 #define BOARD_USB_CDC_ACM_UART            BOARD_APP_UART_BASE
@@ -321,7 +317,7 @@
 /* Flash section */
 #define BOARD_APP_XPI_NOR_XPI_BASE     (HPM_XPI0)
 #define BOARD_APP_XPI_NOR_CFG_OPT_HDR  (0xfcf90001U)
-#define BOARD_APP_XPI_NOR_CFG_OPT_OPT0 (0x00000005U)
+#define BOARD_APP_XPI_NOR_CFG_OPT_OPT0 (0x00000007U)
 #define BOARD_APP_XPI_NOR_CFG_OPT_OPT1 (0x00001000U)
 
 /* ADC section */
@@ -410,9 +406,9 @@
 #define BOARD_ENET_RGMII_RST_GPIO       HPM_GPIO0
 #define BOARD_ENET_RGMII_RST_GPIO_INDEX GPIO_DO_GPIOA
 #define BOARD_ENET_RGMII_RST_GPIO_PIN   (14U)
-#define BOARD_ENET_RGMII_RST_DELAY_MS   (30U)
+#define BOARD_ENET_RGMII_RST_HOLD_MS    (10U)
+#define BOARD_ENET_RGMII_RST_SETTLE_MS  (30U)
 
-#define BOARD_ENET_RGMII             HPM_ENET0
 #define BOARD_ENET_RGMII_TX_DLY      (0U)
 #define BOARD_ENET_RGMII_RX_DLY      (0U)
 #define BOARD_ENET_RGMII_PTP_CLOCK   (clock_ptp0)
@@ -598,6 +594,12 @@
 #define BOARD_PLB_FILTER_SIG_OUTUPT_SOURCE HPM_TRGM0_OUTPUT_SRC_TRGM0_P12
 #define BOARD_PLB_FILTER_IO_TRG_SHIFT      (12)
 
+/* CS/READY/WAIT on PWM.WH (PE12), PWM.VH (PE10), and PWM.UH (PE08). */
+#define BOARD_PLB_CS_INPUT_TRGMUX       HPM_TRGM0_INPUT_SRC_TRGM0_P12
+#define BOARD_PLB_READY_INPUT_TRGMUX    HPM_TRGM0_INPUT_SRC_TRGM0_P10
+#define BOARD_PLB_WAIT_OUTPUT_TRGMUX    HPM_TRGM0_OUTPUT_SRC_TRGM0_P08
+#define BOARD_PLB_WAIT_OUTPUT_IO_SHIFT  (8U)
+
 /* QEO */
 #define BOARD_QEO          HPM_QEO0
 #define BOARD_QEO_TRGM_POS trgm_pos_matrix_output_to_qeo0
@@ -611,7 +613,7 @@
 #define BOARD_SEI_CTRL            SEI_CTRL_1
 #define BOARD_SEI_IRQn            IRQn_SEI0_1
 #define BOARD_SEI_CLOCK_NAME      clock_sei0
-#define BOARD_TRGM_POS_SOURCE_SEI trgm_pos_matrix_in_from_sei_pos1
+#define BOARD_TRGM_POS_SOURCE_SEI trgm_pos_matrix_in_from_sei_ctrl1
 
 /* MTG */
 #define BOARD_TRGM_POS_DEST_MTG trgm_pos_matrix_output_to_mtg0
@@ -665,6 +667,8 @@
 #define BOARD_ECAT_PHY1_RESET_GPIO_PORT_INDEX GPIO_DO_GPIOA
 #define BOARD_ECAT_PHY1_RESET_PIN_INDEX       (10)
 #define BOARD_ECAT_PHY_RESET_LEVEL            (0)
+#define BOARD_ECAT_PHY_RESET_HOLD_TIME_MS     (1U)
+#define BOARD_ECAT_PHY_RESET_WAIT_TIME_MS     (5U)
 
 #define BOARD_ECAT_IN1_GPIO            HPM_GPIO0
 #define BOARD_ECAT_IN1_GPIO_PORT_INDEX GPIO_DO_GPIOC
@@ -875,29 +879,26 @@ void board_init_usb(USB_Type *ptr);
 void board_init_enet_pps_pins(ENET_Type *ptr);
 void board_init_enet_pps_capture_pins(ENET_Type *ptr);
 uint8_t board_get_enet_dma_pbl(ENET_Type *ptr);
-hpm_stat_t board_reset_enet_phy(ENET_Type *ptr);
-#if defined(CONFIG_ENET_PHY) && CONFIG_ENET_PHY
-hpm_stat_t board_init_enet_phy(ENET_Type *ptr);
-void board_get_enet_phy_status(uint8_t idx, void *status);
-#endif
 hpm_stat_t board_init_enet_pins(ENET_Type *ptr);
 hpm_stat_t board_init_enet_rgmii_clock_delay(ENET_Type *ptr);
 hpm_stat_t board_init_enet_ptp_clock(ENET_Type *ptr);
 hpm_stat_t board_enable_enet_irq(ENET_Type *ptr);
 hpm_stat_t board_disable_enet_irq(ENET_Type *ptr);
+#if defined(CONFIG_HPM_ENET_PHY) && CONFIG_HPM_ENET_PHY
+hpm_stat_t board_enet_phy_get_bd_info(hpm_enet_phy_bd_info_t *bd_info);
+hpm_stat_t board_enet_phy_get_bd_info_by_idx(uint8_t idx, hpm_enet_phy_bd_info_t *bd_info);
+hpm_stat_t board_tsw_phy_get_bd_info(hpm_enet_phy_bd_info_t *bd_info);
+hpm_stat_t board_tsw_phy_get_bd_info_by_idx(uint8_t idx, hpm_enet_phy_bd_info_t *bd_info);
+#endif
+#if defined(CONFIG_LWIP_ENET_PORT) && CONFIG_LWIP_ENET_PORT
+hpm_stat_t board_enet_get_bd_info(hpm_lwip_bd_info_t *bd_info);
+hpm_stat_t board_enet_get_bd_info_by_idx(uint8_t idx, hpm_lwip_bd_info_t *bd_info);
+#endif
+void board_enet_get_mac(uint8_t mac[6]);
+void board_enet_get_mac_by_idx(uint8_t idx, uint8_t mac[6]);
 hpm_stat_t board_init_tsw_smi(void);
 hpm_stat_t board_switch_tsw_smi_group(uint8_t i);
-void board_reset_tsw_phy(TSW_Type *ptr, uint8_t port);
 void board_init_tsw_pins(TSW_Type *ptr);
-void board_init_tsw_rgmii_clock_delay(TSW_Type *ptr, uint8_t port);
-#if defined(CONFIG_ENET_PHY) && CONFIG_ENET_PHY
-hpm_stat_t board_init_tsw_phy(ENET_Type *smi_base);
-hpm_stat_t board_get_tsw_phy_status(uint8_t port, enet_phy_status_t *status);
-#endif
-#if defined(CONFIG_TSW_PHY) && CONFIG_TSW_PHY
-hpm_stat_t board_init_tsw_port_phy(TSW_Type *ptr);
-hpm_stat_t board_get_tsw_port_phy_status(uint8_t port, tsw_phy_status_t *status);
-#endif
 
 /*
  * @brief Initialize PMP and PMA for but not limited to the following purposes:
@@ -914,6 +915,13 @@ void board_ungate_mchtmr_at_lp_mode(void);
  */
 uint8_t board_get_led_gpio_off_level(void);
 void board_init_ethercat(ESC_Type *ptr);
+
+void board_ecat_phy_keep_reset(void);
+void board_ecat_phy_reset_all(void);
+
+#if defined(CONFIG_HPM_ENET_PHY) && CONFIG_HPM_ENET_PHY
+hpm_stat_t board_ecat_phy_get_bd_info(uint8_t port, hpm_enet_phy_bd_info_t *bd_info);
+#endif
 void board_init_switch_led(void);
 void board_init_sei_pins(SEI_Type *ptr, uint8_t sei_ctrl_idx);
 void board_init_adc_qeiv2_pins(void);

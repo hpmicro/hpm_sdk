@@ -27,7 +27,7 @@ Please reference :ref:`Multicore General Description <multicore_general_descript
 Running the example
 -------------------
 
-- Taking HPM6750EVKMINI as an example, when the project runs successfully, it will print out the following result:
+- When the project runs successfully, it will print out the following result:
 
 
 .. code-block:: console

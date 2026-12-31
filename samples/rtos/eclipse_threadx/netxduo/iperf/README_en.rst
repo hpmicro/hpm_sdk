@@ -26,9 +26,18 @@ Board Setting
 Project Configuration
 ---------------------
 
-- Ethernet Port Settings: Refer to :ref:`Ethernet common project settings <ethernet_port_configurations_en>`
+- Ethernet connection: connect the board ENET port to the PC / switch with an
+  Ethernet cable
 
-- By `set(CONFIG_ECLIPSE_THREADX_NETXDUO_ADDONS_DHCP 1)` in CMakeLists.txt, the DHCP will be enabled
+- The PHY is not configured in the sample: the component reads the PHY ID over
+  MDIO, matches it against the driver table and loads that driver
+  (`hpm_enet_phy_create()`); it falls back to the generic PHY on no match
+
+- Adding a new PHY: implement `hpm_enet_phy_drv_t` (`phy_id`, `phy_id_mask`,
+  `config_init`, ...) under `components/enet_phy/phy/`, register it in
+  `phy_drvs[]` in `hpm_enet_phy.c`, and add `sdk_src(phy/<name>.c)` to
+  `components/enet_phy/CMakeLists.txt`; the board CMakeLists.txt selects the
+  drivers it needs with `set(ENV{CONFIG_HPM_ENET_PHY_<NAME>} 1)`
 
 Run Example
 -----------

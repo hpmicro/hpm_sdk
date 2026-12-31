@@ -10,50 +10,50 @@
 #define HPM_USB_H
 
 typedef struct {
-    __R  uint8_t  RESERVED0[128];              /* 0x0 - 0x7F: Reserved */
-    __RW uint32_t GPTIMER0LD;                  /* 0x80: General Purpose Timer #0 Load Register */
-    __RW uint32_t GPTIMER0CTRL;                /* 0x84: General Purpose Timer #0 Controller Register */
-    __RW uint32_t GPTIMER1LD;                  /* 0x88: General Purpose Timer #1 Load Register */
-    __RW uint32_t GPTIMER1CTRL;                /* 0x8C: General Purpose Timer #1 Controller Register */
-    __RW uint32_t SBUSCFG;                     /* 0x90: System Bus Config Register */
-    __R  uint8_t  RESERVED1[172];              /* 0x94 - 0x13F: Reserved */
-    __RW uint32_t USBCMD;                      /* 0x140: USB Command Register */
-    __RW uint32_t USBSTS;                      /* 0x144: USB Status Register */
-    __RW uint32_t USBINTR;                     /* 0x148: Interrupt Enable Register */
-    __RW uint32_t FRINDEX;                     /* 0x14C: USB Frame Index Register */
-    __R  uint8_t  RESERVED2[4];                /* 0x150 - 0x153: Reserved */
+    HPM_REG_RO uint8_t  RESERVED0[128];              /* 0x0 - 0x7F: Reserved */
+    HPM_REG_RW uint32_t GPTIMER0LD;                  /* 0x80: General Purpose Timer #0 Load Register */
+    HPM_REG_RW uint32_t GPTIMER0CTRL;                /* 0x84: General Purpose Timer #0 Controller Register */
+    HPM_REG_RW uint32_t GPTIMER1LD;                  /* 0x88: General Purpose Timer #1 Load Register */
+    HPM_REG_RW uint32_t GPTIMER1CTRL;                /* 0x8C: General Purpose Timer #1 Controller Register */
+    HPM_REG_RW uint32_t SBUSCFG;                     /* 0x90: System Bus Config Register */
+    HPM_REG_RO uint8_t  RESERVED1[172];              /* 0x94 - 0x13F: Reserved */
+    HPM_REG_RW uint32_t USBCMD;                      /* 0x140: USB Command Register */
+    HPM_REG_RW uint32_t USBSTS;                      /* 0x144: USB Status Register */
+    HPM_REG_RW uint32_t USBINTR;                     /* 0x148: Interrupt Enable Register */
+    HPM_REG_RW uint32_t FRINDEX;                     /* 0x14C: USB Frame Index Register */
+    HPM_REG_RO uint8_t  RESERVED2[4];                /* 0x150 - 0x153: Reserved */
     union {
-        __RW uint32_t DEVICEADDR;              /* 0x154: Device Address Register */
-        __RW uint32_t PERIODICLISTBASE;        /* 0x154: Frame List Base Address Register */
+        HPM_REG_RW uint32_t DEVICEADDR;              /* 0x154: Device Address Register */
+        HPM_REG_RW uint32_t PERIODICLISTBASE;        /* 0x154: Frame List Base Address Register */
     };
     union {
-        __RW uint32_t ASYNCLISTADDR;           /* 0x158: Next Asynch. Address Register */
-        __RW uint32_t ENDPTLISTADDR;           /* 0x158: Endpoint List Address Register */
+        HPM_REG_RW uint32_t ASYNCLISTADDR;           /* 0x158: Next Asynch. Address Register */
+        HPM_REG_RW uint32_t ENDPTLISTADDR;           /* 0x158: Endpoint List Address Register */
     };
-    __R  uint8_t  RESERVED3[4];                /* 0x15C - 0x15F: Reserved */
-    __RW uint32_t BURSTSIZE;                   /* 0x160: Programmable Burst Size Register */
-    __RW uint32_t TXFILLTUNING;                /* 0x164: TX FIFO Fill Tuning Register */
-    __R  uint8_t  RESERVED4[16];               /* 0x168 - 0x177: Reserved */
-    __RW uint32_t ENDPTNAK;                    /* 0x178: Endpoint NAK Register */
-    __RW uint32_t ENDPTNAKEN;                  /* 0x17C: Endpoint NAK Enable Register */
-    __R  uint8_t  RESERVED5[4];                /* 0x180 - 0x183: Reserved */
-    __RW uint32_t PORTSC1;                     /* 0x184: Port Status & Control */
-    __R  uint8_t  RESERVED6[28];               /* 0x188 - 0x1A3: Reserved */
-    __RW uint32_t OTGSC;                       /* 0x1A4: On-The-Go Status & control Register */
-    __RW uint32_t USBMODE;                     /* 0x1A8: USB Device Mode Register */
-    __RW uint32_t ENDPTSETUPSTAT;              /* 0x1AC: Endpoint Setup Status Register */
-    __RW uint32_t ENDPTPRIME;                  /* 0x1B0: Endpoint Prime Register */
-    __RW uint32_t ENDPTFLUSH;                  /* 0x1B4: Endpoint Flush Register */
-    __R  uint32_t ENDPTSTAT;                   /* 0x1B8: Endpoint Status Register */
-    __RW uint32_t ENDPTCOMPLETE;               /* 0x1BC: Endpoint Complete Register */
-    __RW uint32_t ENDPTCTRL[16];               /* 0x1C0 - 0x1FC: Endpoint Control0 Register... Endpoint Control7 Register */
-    __RW uint32_t OTG_CTRL0;                   /* 0x200:  */
-    __R  uint8_t  RESERVED7[12];               /* 0x204 - 0x20F: Reserved */
-    __RW uint32_t PHY_CTRL0;                   /* 0x210:  */
-    __RW uint32_t PHY_CTRL1;                   /* 0x214:  */
-    __R  uint8_t  RESERVED8[8];                /* 0x218 - 0x21F: Reserved */
-    __R  uint32_t TOP_STATUS;                  /* 0x220:  */
-    __RW uint32_t PHY_STATUS;                  /* 0x224:  */
+    HPM_REG_RO uint8_t  RESERVED3[4];                /* 0x15C - 0x15F: Reserved */
+    HPM_REG_RW uint32_t BURSTSIZE;                   /* 0x160: Programmable Burst Size Register */
+    HPM_REG_RW uint32_t TXFILLTUNING;                /* 0x164: TX FIFO Fill Tuning Register */
+    HPM_REG_RO uint8_t  RESERVED4[16];               /* 0x168 - 0x177: Reserved */
+    HPM_REG_RW uint32_t ENDPTNAK;                    /* 0x178: Endpoint NAK Register */
+    HPM_REG_RW uint32_t ENDPTNAKEN;                  /* 0x17C: Endpoint NAK Enable Register */
+    HPM_REG_RO uint8_t  RESERVED5[4];                /* 0x180 - 0x183: Reserved */
+    HPM_REG_RW uint32_t PORTSC1;                     /* 0x184: Port Status & Control */
+    HPM_REG_RO uint8_t  RESERVED6[28];               /* 0x188 - 0x1A3: Reserved */
+    HPM_REG_RW uint32_t OTGSC;                       /* 0x1A4: On-The-Go Status & control Register */
+    HPM_REG_RW uint32_t USBMODE;                     /* 0x1A8: USB Device Mode Register */
+    HPM_REG_RW uint32_t ENDPTSETUPSTAT;              /* 0x1AC: Endpoint Setup Status Register */
+    HPM_REG_RW uint32_t ENDPTPRIME;                  /* 0x1B0: Endpoint Prime Register */
+    HPM_REG_RW uint32_t ENDPTFLUSH;                  /* 0x1B4: Endpoint Flush Register */
+    HPM_REG_RO uint32_t ENDPTSTAT;                   /* 0x1B8: Endpoint Status Register */
+    HPM_REG_RW uint32_t ENDPTCOMPLETE;               /* 0x1BC: Endpoint Complete Register */
+    HPM_REG_RW uint32_t ENDPTCTRL[16];               /* 0x1C0 - 0x1FC: Endpoint Control0 Register... Endpoint Control7 Register */
+    HPM_REG_RW uint32_t OTG_CTRL0;                   /* 0x200:  */
+    HPM_REG_RO uint8_t  RESERVED7[12];               /* 0x204 - 0x20F: Reserved */
+    HPM_REG_RW uint32_t PHY_CTRL0;                   /* 0x210:  */
+    HPM_REG_RW uint32_t PHY_CTRL1;                   /* 0x214:  */
+    HPM_REG_RO uint8_t  RESERVED8[8];                /* 0x218 - 0x21F: Reserved */
+    HPM_REG_RO uint32_t TOP_STATUS;                  /* 0x220:  */
+    HPM_REG_RW uint32_t PHY_STATUS;                  /* 0x224:  */
 } USB_Type;
 
 

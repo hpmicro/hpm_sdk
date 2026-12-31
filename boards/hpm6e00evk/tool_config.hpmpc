@@ -1,15 +1,15 @@
 {
-  "clientKey": "cc5b267389d54282de1f8b8879762b2f",
-  "secretKey": "9eb7e28988eac2e031a62eb875ed8bca",
+  "clientKey": "e643e0de432a818b3b60d66b4a6a53a1",
+  "secretKey": "d1185f4d00dd9b18d274382214e6502d",
   "content": {
-    "pid": "78431983-1061-4c44-a825-85d4edf81a49",
+    "pid": "f5ae5d05-5163-491e-9c5e-4954649f01e1",
     "info": {
       "projectName": "tool_config",
-      "sdkName": "1.12.0",
+      "sdkName": "1.13.0",
       "socName": "HPM6E80",
       "packageName": "BGA289",
-      "createTime": 1787193648602,
-      "updateTime": 1787194302232,
+      "createTime": 1791428829590,
+      "updateTime": 1791437803990,
       "vscodePid": "de2f0331-9f80-4c0a-b7f3-189313875602"
     },
     "pinmux": {
@@ -943,6 +943,22 @@
             }
           }
         },
+        "init_plb_cs_ready_wait_pins": {
+          "selectPins": {
+            "PE08": {
+              "signal": "TRGM.E.P[08]",
+              "padCtls": {}
+            },
+            "PE10": {
+              "signal": "TRGM.E.P[10]",
+              "padCtls": {}
+            },
+            "PE12": {
+              "signal": "TRGM.E.P[12]",
+              "padCtls": {}
+            }
+          }
+        },
         "init_plb_filter_pins": {
           "selectPins": {
             "PE10": {
@@ -1870,7 +1886,8 @@
         "init_sdram_card_detect_pin",
         "init_brownout_indicate_pin",
         "board_init_i2c_eeprom_pin",
-        "init_trgm_gptmr4_cap2_invert_pins"
+        "init_trgm_gptmr4_cap2_invert_pins",
+        "init_plb_cs_ready_wait_pins"
       ]
     },
     "clock": {
@@ -2561,15 +2578,10 @@
             ],
             "funcClocks": [
               "clk_top_i2s0"
-            ],
-            "pllVcoClocks": [
-              "pll0",
-              "pll1",
-              "pll2"
             ]
           },
           "enableClocks": {
-            "clk_top_i2s0": "0"
+            "clk_top_i2s0": 0
           },
           "funcClkConfig": {
             "clk_top_aud0": {
@@ -2586,15 +2598,10 @@
             ],
             "funcClocks": [
               "clk_top_i2s0"
-            ],
-            "pllVcoClocks": [
-              "pll0",
-              "pll1",
-              "pll2"
             ]
           },
           "enableClocks": {
-            "clk_top_i2s0": "0"
+            "clk_top_i2s0": 0
           }
         },
         "init_i2s1_clock_22050": {
@@ -2605,15 +2612,10 @@
             ],
             "funcClocks": [
               "clk_top_i2s1"
-            ],
-            "pllVcoClocks": [
-              "pll0",
-              "pll1",
-              "pll2"
             ]
           },
           "enableClocks": {
-            "clk_top_i2s1": "0"
+            "clk_top_i2s1": 0
           },
           "funcClkConfig": {
             "clk_top_aud1": {
@@ -2630,15 +2632,10 @@
             ],
             "funcClocks": [
               "clk_top_i2s1"
-            ],
-            "pllVcoClocks": [
-              "pll0",
-              "pll1",
-              "pll2"
             ]
           },
           "enableClocks": {
-            "clk_top_i2s1": "0"
+            "clk_top_i2s1": 0
           }
         },
         "init_pdm_clock": {
@@ -2780,6 +2777,15 @@
           "enableClocks": {
             "clk_usb0": 0
           }
+        },
+        "init_puart_clock": {
+          "selectClocks": {
+            "srcClocks": [],
+            "funcClocks": []
+          },
+          "enableClocks": {
+            "clk_puart": 0
+          }
         }
       },
       "sorter": [
@@ -2791,6 +2797,7 @@
         "init_uart1_clock",
         "init_uart2_clock",
         "init_uart6_clock",
+        "init_puart_clock",
         "init_i2c0_clock",
         "init_i2c1_clock",
         "init_i2c2_clock",

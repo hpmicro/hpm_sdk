@@ -10,24 +10,24 @@
 #define HPM_OTP_H
 
 typedef struct {
-    __RW uint32_t SHADOW[128];                 /* 0x0 - 0x1FC: Fuse shadow registers */
-    __RW uint32_t SHADOW_LOCK[8];              /* 0x200 - 0x21C: Fuse shadow lock */
-    __R  uint8_t  RESERVED0[480];              /* 0x220 - 0x3FF: Reserved */
-    __RW uint32_t FUSE[128];                   /* 0x400 - 0x5FC: Fuse Array */
-    __RW uint32_t FUSE_LOCK[8];                /* 0x600 - 0x61C: Fuse lock */
-    __R  uint8_t  RESERVED1[480];              /* 0x620 - 0x7FF: Reserved */
-    __RW uint32_t UNLOCK;                      /* 0x800: UNLOCK */
-    __RW uint32_t DATA;                        /* 0x804: DATA */
-    __RW uint32_t ADDR;                        /* 0x808: ADDR */
-    __RW uint32_t CMD;                         /* 0x80C: CMD */
-    __R  uint8_t  RESERVED2[496];              /* 0x810 - 0x9FF: Reserved */
-    __RW uint32_t LOAD_REQ;                    /* 0xA00: LOAD Request */
-    __RW uint32_t LOAD_COMP;                   /* 0xA04: LOAD complete */
-    __R  uint8_t  RESERVED3[24];               /* 0xA08 - 0xA1F: Reserved */
-    __RW uint32_t REGION[4];                   /* 0xA20 - 0xA2C: LOAD region */
-    __R  uint8_t  RESERVED4[464];              /* 0xA30 - 0xBFF: Reserved */
-    __RW uint32_t INT_FLAG;                    /* 0xC00: interrupt flag */
-    __RW uint32_t INT_EN;                      /* 0xC04: interrupt enable */
+    HPM_REG_RW uint32_t SHADOW[128];                 /* 0x0 - 0x1FC: Fuse shadow registers */
+    HPM_REG_RW uint32_t SHADOW_LOCK[8];              /* 0x200 - 0x21C: Fuse shadow lock */
+    HPM_REG_RO uint8_t  RESERVED0[480];              /* 0x220 - 0x3FF: Reserved */
+    HPM_REG_RW uint32_t FUSE[128];                   /* 0x400 - 0x5FC: Fuse Array */
+    HPM_REG_RW uint32_t FUSE_LOCK[8];                /* 0x600 - 0x61C: Fuse lock */
+    HPM_REG_RO uint8_t  RESERVED1[480];              /* 0x620 - 0x7FF: Reserved */
+    HPM_REG_RW uint32_t UNLOCK;                      /* 0x800: UNLOCK */
+    HPM_REG_RW uint32_t DATA;                        /* 0x804: DATA */
+    HPM_REG_RW uint32_t ADDR;                        /* 0x808: ADDR */
+    HPM_REG_RW uint32_t CMD;                         /* 0x80C: CMD */
+    HPM_REG_RO uint8_t  RESERVED2[496];              /* 0x810 - 0x9FF: Reserved */
+    HPM_REG_RW uint32_t LOAD_REQ;                    /* 0xA00: LOAD Request */
+    HPM_REG_RW uint32_t LOAD_COMP;                   /* 0xA04: LOAD complete */
+    HPM_REG_RO uint8_t  RESERVED3[24];               /* 0xA08 - 0xA1F: Reserved */
+    HPM_REG_RW uint32_t REGION[4];                   /* 0xA20 - 0xA2C: LOAD region */
+    HPM_REG_RO uint8_t  RESERVED4[464];              /* 0xA30 - 0xBFF: Reserved */
+    HPM_REG_RW uint32_t INT_FLAG;                    /* 0xC00: interrupt flag */
+    HPM_REG_RW uint32_t INT_EN;                      /* 0xC04: interrupt enable */
 } OTP_Type;
 
 

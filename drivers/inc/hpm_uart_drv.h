@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 HPMicro
+ * Copyright (c) 2021-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -267,7 +267,7 @@ static inline uint8_t uart_get_fifo_size(UART_Type *ptr)
 /**
  * @brief uart config fifo control
  *
- * @note fifo control register(FCR) is WO access, if support FCCR register, it is RW access.
+ * @note fifo control register(FCR) is WO access, if support FCRR register, it is RW access.
  *
  * @param [in] ptr UART base address
  * @param [in] ctrl uart_fifo_ctrl_t
@@ -656,7 +656,7 @@ void uart_default_config(UART_Type *ptr, uart_config_t *config);
 hpm_stat_t uart_init(UART_Type *ptr, uart_config_t *config);
 
 /**
- * @brief Send one byte after checking thresh hold status
+ * @brief Send one byte after waiting for TX FIFO space
  *
  * @param [in] ptr UART base address
  * @param c Byte to be sent
@@ -674,7 +674,7 @@ hpm_stat_t uart_send_byte(UART_Type *ptr, uint8_t c);
 hpm_stat_t uart_receive_byte(UART_Type *ptr, uint8_t *c);
 
 /**
- * @brief Try to receive one byte without checking data ready status
+ * @brief Try to receive one byte without waiting for data ready
  *
  * @param [in] ptr UART base address
  * @param c Pointer to buffer to save the byte received on UART
@@ -706,7 +706,7 @@ hpm_stat_t uart_flush(UART_Type *ptr);
  *
  * @param [in] ptr UART base address
  * @param buf Pointer to the buffer to save received data
- * @param size_in_byte Size in byte to be sent
+ * @param size_in_byte Size in bytes to be received
  * @retval status_success only if it succeeds
  */
 hpm_stat_t uart_receive_data(UART_Type *ptr, uint8_t *buf, uint32_t size_in_byte);
@@ -952,7 +952,7 @@ static inline void uart_modem_write_rts_pin(UART_Type *ptr, uint8_t high)
 
 #if defined(HPM_IP_FEATURE_UART_DISABLE_DMA_TIMEOUT) && (HPM_IP_FEATURE_UART_DISABLE_DMA_TIMEOUT == 1)
 /**
- * @brief Diable rx timeout trigger dma
+ * @brief Disable rx timeout trigger dma
  *
  * @param [in] ptr UART base address
  */
@@ -976,7 +976,7 @@ static inline void uart_enable_rx_timeout_trig_dma(UART_Type *ptr)
 /**
  * @brief Determine receiving FIFO error status
  * @param [in] ptr UART base address
- * @retval false if uart data is not lost
+ * @retval false if no receive FIFO error is indicated
  */
 static inline bool uart_rx_is_fifo_error(UART_Type *ptr)
 {
@@ -995,7 +995,7 @@ static inline void uart_clear_rx_fifo_error_flag(UART_Type *ptr)
 /**
  * @brief Determine transmission break status
  * @param [in] ptr UART base address
- * @retval false if uart data is not lost
+ * @retval false if no receive break is indicated
  */
 static inline bool uart_rx_is_break(UART_Type *ptr)
 {
@@ -1014,7 +1014,7 @@ static inline void uart_clear_rx_break_flag(UART_Type *ptr)
 /**
  * @brief Determine framing error status
  * @param [in] ptr UART base address
- * @retval false if uart data is not lost
+ * @retval false if no framing error is indicated
  */
 static inline bool uart_rx_is_framing_error(UART_Type *ptr)
 {
@@ -1033,7 +1033,7 @@ static inline void uart_clear_rx_framing_error_flag(UART_Type *ptr)
 /**
  * @brief Determine parity error status
  * @param [in] ptr UART base address
- * @retval false if uart data is not lost
+ * @retval false if no parity error is indicated
  */
 static inline bool uart_rx_is_parity_error(UART_Type *ptr)
 {
@@ -1050,9 +1050,9 @@ static inline void uart_clear_rx_parity_error_flag(UART_Type *ptr)
 }
 
 /**
- * @brief Determine receive data overload status
+ * @brief Determine receive data overrun status
  * @param [in] ptr UART base address
- * @retval false if uart data is not lost
+ * @retval false if no receive overrun is indicated
  */
 static inline bool uart_rx_is_overrun(UART_Type *ptr)
 {
@@ -1060,7 +1060,7 @@ static inline bool uart_rx_is_overrun(UART_Type *ptr)
 }
 
 /**
- * @brief Clear UART receive data overload status
+ * @brief Clear UART receive data overrun status
  * @param [in] ptr UART base address
  */
 static inline void uart_clear_rx_overrun_flag(UART_Type *ptr)
@@ -1094,7 +1094,7 @@ static inline void uart_clear_rx_dma_auto_stop_flag(UART_Type *ptr)
 /**
  * @brief Set the delay between DE and START bit
  * @param [in] ptr UART base address
- * @param [in] delay the unit of clock dividered after dll/dlm
+ * @param [in] delay the unit of clock divided by DLL/DLM
  */
 static inline void uart_set_de_delay_before_start_bit(UART_Type *ptr, uint8_t delay)
 {
@@ -1104,7 +1104,7 @@ static inline void uart_set_de_delay_before_start_bit(UART_Type *ptr, uint8_t de
 /**
  * @brief Set the delay between DE and stop bit
  * @param [in] ptr UART base address
- * @param [in] delay the unit of clock dividered after dll/dlm
+ * @param [in] delay the unit of clock divided by DLL/DLM
  */
 static inline void uart_set_de_delay_after_stop_bit(UART_Type *ptr, uint8_t delay)
 {

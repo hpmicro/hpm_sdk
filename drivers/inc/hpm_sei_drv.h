@@ -764,6 +764,75 @@ static inline uint32_t sei_get_data_value(SEI_Type *ptr, uint8_t idx)
 }
 
 /**
+ * @brief Set multiple bits in the SEI data register atomically
+ * @param [in] ptr SEI base address
+ * @param [in] idx SEI data index, such as SEI_DAT_2, SEI_DAT_3, etc.
+ * @param [in] bit_mask Bits to set
+ */
+static inline void sei_set_data_bits(SEI_Type *ptr, uint8_t idx, uint32_t bit_mask)
+{
+    ptr->DAT[idx].SET = bit_mask;
+}
+
+/**
+ * @brief Clear multiple bits in the SEI data register atomically
+ * @param [in] ptr SEI base address
+ * @param [in] idx SEI data index, such as SEI_DAT_2, SEI_DAT_3, etc.
+ * @param [in] bit_mask Bits to clear
+ */
+static inline void sei_clear_data_bits(SEI_Type *ptr, uint8_t idx, uint32_t bit_mask)
+{
+    ptr->DAT[idx].CLR = bit_mask;
+}
+
+/**
+ * @brief Set or clear one bit in the SEI data register atomically
+ * @param [in] ptr SEI base address
+ * @param [in] idx SEI data index, such as SEI_DAT_2, SEI_DAT_3, etc.
+ * @param [in] bit_idx Data bit index, 0 - 31
+ * @param [in] value true - set bit, false - clear bit
+ */
+static inline void sei_set_data_bit(SEI_Type *ptr, uint8_t idx, uint8_t bit_idx, bool value)
+{
+    if (bit_idx >= 32U) {
+        return;
+    }
+
+    if (value) {
+        sei_set_data_bits(ptr, idx, 1UL << bit_idx);
+    } else {
+        sei_clear_data_bits(ptr, idx, 1UL << bit_idx);
+    }
+}
+
+/**
+ * @brief Get one bit from the SEI data register
+ * @param [in] ptr SEI base address
+ * @param [in] idx SEI data index, such as SEI_DAT_2, SEI_DAT_3, etc.
+ * @param [in] bit_idx Data bit index, 0 - 31
+ * @retval true - bit is set, false - bit is clear
+ */
+static inline bool sei_get_data_bit(SEI_Type *ptr, uint8_t idx, uint8_t bit_idx)
+{
+    if (bit_idx >= 32U) {
+        return false;
+    }
+
+    return ((ptr->DAT[idx].DATA & (1UL << bit_idx)) != 0U);
+}
+
+/**
+ * @brief Get the SEI data bit index used by the next transfer
+ * @param [in] ptr SEI base address
+ * @param [in] idx SEI data index, such as SEI_DAT_2, SEI_DAT_3, etc.
+ * @retval Data bit index used by the next transfer
+ */
+static inline uint8_t sei_get_data_next_bit_idx(SEI_Type *ptr, uint8_t idx)
+{
+    return (uint8_t) SEI_DAT_STS_BIT_IDX_GET(ptr->DAT[idx].STS);
+}
+
+/**
  * @brief Rewind the SEI data
  * @param [in] ptr SEI base address
  * @param [in] idx SEI data index, such as SEI_DAT_2, SEI_DAT_3, etc.

@@ -10,25 +10,25 @@
 #define HPM_HALL_H
 
 typedef struct {
-    __RW uint32_t CR;                          /* 0x0: Control Register */
-    __RW uint32_t PHCFG;                       /* 0x4: Phase configure register */
-    __RW uint32_t WDGCFG;                      /* 0x8: Watchdog configure register */
-    __RW uint32_t UVWCFG;                      /* 0xC: U,V,W configure register */
-    __RW uint32_t TRGOEN;                      /* 0x10: Trigger output enable register */
-    __RW uint32_t READEN;                      /* 0x14: Read event enable register */
-    __R  uint8_t  RESERVED0[12];               /* 0x18 - 0x23: Reserved */
-    __RW uint32_t DMAEN;                       /* 0x24: DMA enable register */
-    __RW uint32_t SR;                          /* 0x28: Status register */
-    __RW uint32_t IRQEN;                       /* 0x2C: Interrupt request enable register */
+    HPM_REG_RW uint32_t CR;                          /* 0x0: Control Register */
+    HPM_REG_RW uint32_t PHCFG;                       /* 0x4: Phase configure register */
+    HPM_REG_RW uint32_t WDGCFG;                      /* 0x8: Watchdog configure register */
+    HPM_REG_RW uint32_t UVWCFG;                      /* 0xC: U,V,W configure register */
+    HPM_REG_RW uint32_t TRGOEN;                      /* 0x10: Trigger output enable register */
+    HPM_REG_RW uint32_t READEN;                      /* 0x14: Read event enable register */
+    HPM_REG_RO uint8_t  RESERVED0[12];               /* 0x18 - 0x23: Reserved */
+    HPM_REG_RW uint32_t DMAEN;                       /* 0x24: DMA enable register */
+    HPM_REG_RW uint32_t SR;                          /* 0x28: Status register */
+    HPM_REG_RW uint32_t IRQEN;                       /* 0x2C: Interrupt request enable register */
     struct {
-        __R  uint32_t W;                       /* 0x30: W counter */
-        __R  uint32_t V;                       /* 0x34: V counter */
-        __R  uint32_t U;                       /* 0x38: U counter */
-        __R  uint32_t TMR;                     /* 0x3C: Timer counter */
+        HPM_REG_RO uint32_t W;                       /* 0x30: W counter */
+        HPM_REG_RO uint32_t V;                       /* 0x34: V counter */
+        HPM_REG_RO uint32_t U;                       /* 0x38: U counter */
+        HPM_REG_RO uint32_t TMR;                     /* 0x3C: Timer counter */
     } COUNT[4];
     struct {
-        __R  uint32_t HIS0;                    /* 0x70: history register 0 */
-        __R  uint32_t HIS1;                    /* 0x74: history register 1 */
+        HPM_REG_RO uint32_t HIS0;                    /* 0x70: history register 0 */
+        HPM_REG_RO uint32_t HIS1;                    /* 0x74: history register 1 */
     } HIS[3];
 } HALL_Type;
 

@@ -10,12 +10,12 @@
 #define HPM_TRGM_H
 
 typedef struct {
-    __RW uint32_t FILTCFG[20];                 /* 0x0 - 0x4C: Filter configure register */
-    __R  uint8_t  RESERVED0[176];              /* 0x50 - 0xFF: Reserved */
-    __RW uint32_t TRGOCFG[64];                 /* 0x100 - 0x1FC: Trigger manager output configure register */
-    __RW uint32_t DMACFG[4];                   /* 0x200 - 0x20C: DMA request configure register */
-    __R  uint8_t  RESERVED1[496];              /* 0x210 - 0x3FF: Reserved */
-    __RW uint32_t GCR;                         /* 0x400: General Control Register */
+    HPM_REG_RW uint32_t FILTCFG[20];                 /* 0x0 - 0x4C: Filter configure register */
+    HPM_REG_RO uint8_t  RESERVED0[176];              /* 0x50 - 0xFF: Reserved */
+    HPM_REG_RW uint32_t TRGOCFG[64];                 /* 0x100 - 0x1FC: Trigger manager output configure register */
+    HPM_REG_RW uint32_t DMACFG[4];                   /* 0x200 - 0x20C: DMA request configure register */
+    HPM_REG_RO uint8_t  RESERVED1[496];              /* 0x210 - 0x3FF: Reserved */
+    HPM_REG_RW uint32_t GCR;                         /* 0x400: General Control Register */
 } TRGM_Type;
 
 

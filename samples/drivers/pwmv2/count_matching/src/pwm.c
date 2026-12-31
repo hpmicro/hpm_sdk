@@ -178,6 +178,7 @@ int main(void)
 {
     board_init();
     init_pwm_pins(PWM);
+    init_pwm_fault_pins();
     printf("pwmv2 point trigger example\n");
     printf("choose PWM output channel [P%d P%d P%d]\n", PWM_OUTPUT_PIN1, PWM_OUTPUT_PIN2, PWM_OUTPUT_PIN3);
     freq = clock_get_frequency(PWM_CLOCK_NAME);

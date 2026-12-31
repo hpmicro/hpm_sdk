@@ -10,33 +10,33 @@
 #define HPM_CAM_H
 
 typedef struct {
-    __RW uint32_t CR1;                         /* 0x0: Control Register */
-    __RW uint32_t INT_EN;                      /* 0x4: Interrupt Enable Register */
-    __R  uint8_t  RESERVED0[8];                /* 0x8 - 0xF: Reserved */
-    __RW uint32_t CR2;                         /* 0x10: Control 2 Register */
-    __R  uint8_t  RESERVED1[16];               /* 0x14 - 0x23: Reserved */
-    __RW uint32_t STA;                         /* 0x24: Status Register */
-    __R  uint8_t  RESERVED2[8];                /* 0x28 - 0x2F: Reserved */
-    __RW uint32_t DMASA_FB1;                   /* 0x30: Pixel DMA Frame Buffer 1 Address */
-    __RW uint32_t DMASA_FB2;                   /* 0x34: Pixel DMA Frame Buffer 2 Address */
-    __RW uint32_t BUF_PARA;                    /* 0x38: Buffer Parameters Register */
-    __RW uint32_t IDEAL_WN_SIZE;               /* 0x3C: Ideal Image Size Register */
-    __R  uint8_t  RESERVED3[12];               /* 0x40 - 0x4B: Reserved */
-    __RW uint32_t CR18;                        /* 0x4C: Control CR18 Register */
-    __R  uint8_t  RESERVED4[8];                /* 0x50 - 0x57: Reserved */
-    __RW uint32_t CR20;                        /* 0x58: Control CR20 Register */
-    __R  uint8_t  RESERVED5[20];               /* 0x5C - 0x6F: Reserved */
-    __RW uint32_t CSC_COEF0;                   /* 0x70: Color Space Conversion Config Register 0 */
-    __RW uint32_t CSC_COEF1;                   /* 0x74: Color Space Conversion Config Register 1 */
-    __RW uint32_t CSC_COEF2;                   /* 0x78: Color Space Conversion Config Register 2 */
-    __RW uint32_t CLRKEY_LOW;                  /* 0x7C: Low Color Key Register */
-    __RW uint32_t CLRKEY_HIGH;                 /* 0x80: High Color Key Register */
-    __R  uint8_t  RESERVED6[12];               /* 0x84 - 0x8F: Reserved */
-    __R  uint32_t HISTOGRAM_FIFO[256];         /* 0x90 - 0x48C: Histogram Registers */
-    __RW uint32_t ROI_WIDTH;                   /* 0x490: Roi Width Config Register */
-    __RW uint32_t ROI_HEIGHT;                  /* 0x494: Roi Width Config Register */
-    __RW uint32_t PRO_CTRL;                    /* 0x498: Pro Config Register */
-    __RW uint32_t ACT_SIZE;                    /* 0x49C: actual size */
+    HPM_REG_RW uint32_t CR1;                         /* 0x0: Control Register */
+    HPM_REG_RW uint32_t INT_EN;                      /* 0x4: Interrupt Enable Register */
+    HPM_REG_RO uint8_t  RESERVED0[8];                /* 0x8 - 0xF: Reserved */
+    HPM_REG_RW uint32_t CR2;                         /* 0x10: Control 2 Register */
+    HPM_REG_RO uint8_t  RESERVED1[16];               /* 0x14 - 0x23: Reserved */
+    HPM_REG_RW uint32_t STA;                         /* 0x24: Status Register */
+    HPM_REG_RO uint8_t  RESERVED2[8];                /* 0x28 - 0x2F: Reserved */
+    HPM_REG_RW uint32_t DMASA_FB1;                   /* 0x30: Pixel DMA Frame Buffer 1 Address */
+    HPM_REG_RW uint32_t DMASA_FB2;                   /* 0x34: Pixel DMA Frame Buffer 2 Address */
+    HPM_REG_RW uint32_t BUF_PARA;                    /* 0x38: Buffer Parameters Register */
+    HPM_REG_RW uint32_t IDEAL_WN_SIZE;               /* 0x3C: Ideal Image Size Register */
+    HPM_REG_RO uint8_t  RESERVED3[12];               /* 0x40 - 0x4B: Reserved */
+    HPM_REG_RW uint32_t CR18;                        /* 0x4C: Control CR18 Register */
+    HPM_REG_RO uint8_t  RESERVED4[8];                /* 0x50 - 0x57: Reserved */
+    HPM_REG_RW uint32_t CR20;                        /* 0x58: Control CR20 Register */
+    HPM_REG_RO uint8_t  RESERVED5[20];               /* 0x5C - 0x6F: Reserved */
+    HPM_REG_RW uint32_t CSC_COEF0;                   /* 0x70: Color Space Conversion Config Register 0 */
+    HPM_REG_RW uint32_t CSC_COEF1;                   /* 0x74: Color Space Conversion Config Register 1 */
+    HPM_REG_RW uint32_t CSC_COEF2;                   /* 0x78: Color Space Conversion Config Register 2 */
+    HPM_REG_RW uint32_t CLRKEY_LOW;                  /* 0x7C: Low Color Key Register */
+    HPM_REG_RW uint32_t CLRKEY_HIGH;                 /* 0x80: High Color Key Register */
+    HPM_REG_RO uint8_t  RESERVED6[12];               /* 0x84 - 0x8F: Reserved */
+    HPM_REG_RO uint32_t HISTOGRAM_FIFO[256];         /* 0x90 - 0x48C: Histogram Registers */
+    HPM_REG_RW uint32_t ROI_WIDTH;                   /* 0x490: Roi Width Config Register */
+    HPM_REG_RW uint32_t ROI_HEIGHT;                  /* 0x494: Roi Width Config Register */
+    HPM_REG_RW uint32_t PRO_CTRL;                    /* 0x498: Pro Config Register */
+    HPM_REG_RW uint32_t ACT_SIZE;                    /* 0x49C: actual size */
 } CAM_Type;
 
 

@@ -10,19 +10,19 @@
 #define HPM_VAD_H
 
 typedef struct {
-    __RW uint32_t CTRL;                        /* 0x0: Control Register */
-    __RW uint32_t FILTCTRL;                    /* 0x4: Filter Control Register */
-    __RW uint32_t DEC_CTRL0;                   /* 0x8: Decision Control Register 0 */
-    __RW uint32_t DEC_CTRL1;                   /* 0xC: Decision Control Register 1 */
-    __RW uint32_t DEC_CTRL2;                   /* 0x10: Decision Control Register 2 */
-    __R  uint8_t  RESERVED0[4];                /* 0x14 - 0x17: Reserved */
-    __RW uint32_t ST;                          /* 0x18: Status */
-    __RW uint32_t OFIFO;                       /* 0x1C: Out FIFO */
-    __RW uint32_t RUN;                         /* 0x20: Run Command Register */
-    __RW uint32_t OFIFO_CTRL;                  /* 0x24: Out FIFO Control Register */
-    __RW uint32_t CIC_CFG;                     /* 0x28: CIC Configuration Register */
-    __R  uint8_t  RESERVED1[116];              /* 0x2C - 0x9F: Reserved */
-    __R  uint32_t COEF[1];                     /* 0xA0: Short Time Energy Register */
+    HPM_REG_RW uint32_t CTRL;                        /* 0x0: Control Register */
+    HPM_REG_RW uint32_t FILTCTRL;                    /* 0x4: Filter Control Register */
+    HPM_REG_RW uint32_t DEC_CTRL0;                   /* 0x8: Decision Control Register 0 */
+    HPM_REG_RW uint32_t DEC_CTRL1;                   /* 0xC: Decision Control Register 1 */
+    HPM_REG_RW uint32_t DEC_CTRL2;                   /* 0x10: Decision Control Register 2 */
+    HPM_REG_RO uint8_t  RESERVED0[4];                /* 0x14 - 0x17: Reserved */
+    HPM_REG_RW uint32_t ST;                          /* 0x18: Status */
+    HPM_REG_RW uint32_t OFIFO;                       /* 0x1C: Out FIFO */
+    HPM_REG_RW uint32_t RUN;                         /* 0x20: Run Command Register */
+    HPM_REG_RW uint32_t OFIFO_CTRL;                  /* 0x24: Out FIFO Control Register */
+    HPM_REG_RW uint32_t CIC_CFG;                     /* 0x28: CIC Configuration Register */
+    HPM_REG_RO uint8_t  RESERVED1[116];              /* 0x2C - 0x9F: Reserved */
+    HPM_REG_RO uint32_t COEF[1];                     /* 0xA0: Short Time Energy Register */
 } VAD_Type;
 
 

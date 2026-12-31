@@ -125,8 +125,6 @@ GPIO控制器
 
 - 从上述可快速知道IO的port端口号和引脚号，比如 ``IOC_PAD_PA26`` 的port端口号为 GPIO_GET_PORT_INDEX(IOC_PAD_PA26)，引脚号为 GPIO_GET_PIN_INDEX(IOC_PAD_PA26)。
 
-
-
 设置IO的输入输出模式
 """"""""""""""""""""""""
 

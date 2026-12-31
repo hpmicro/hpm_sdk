@@ -10,10 +10,10 @@
 #define HPM_BACC_H
 
 typedef struct {
-    __RW uint32_t CONFIG;                      /* 0x0: Access timing for access */
-    __R  uint8_t  RESERVED0[4];                /* 0x4 - 0x7: Reserved */
-    __RW uint32_t PRE_TIME;                    /* 0x8: Timing gap before rising edge */
-    __RW uint32_t POST_TIME;                   /* 0xC: Timing gap after rising edge */
+    HPM_REG_RW uint32_t CONFIG;                      /* 0x0: Access timing for access */
+    HPM_REG_RO uint8_t  RESERVED0[4];                /* 0x4 - 0x7: Reserved */
+    HPM_REG_RW uint32_t PRE_TIME;                    /* 0x8: Timing gap before rising edge */
+    HPM_REG_RW uint32_t POST_TIME;                   /* 0xC: Timing gap after rising edge */
 } BACC_Type;
 
 

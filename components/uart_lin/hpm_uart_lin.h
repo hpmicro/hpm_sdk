@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2025 HPMicro
+ * Copyright (c) 2023-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -97,9 +97,9 @@ uart_lin_stat_t hpm_uart_lin_master_send_frame(uart_lin_master_config_t *config)
 uart_lin_stat_t hpm_uart_lin_master_receive_frame(uart_lin_master_config_t *config);
 
 /**
- * @brief master send data and checksum
+ * @brief master send break, sync field and PID
  *
- * @note this function write 0x55 and pid into tx fifo
+ * @note this function generates break using GPIO delays, then writes 0x55 and PID into TX FIFO
  *
  * @param [in] config uart_lin_master_config_t
  */
@@ -146,7 +146,7 @@ void hpm_uart_lin_slave_send_data(uart_lin_slave_config_t *config);
 uart_lin_stat_t hpm_uart_lin_slave_receive_data(uart_lin_slave_config_t *config);
 
 /**
- * @brief uart_lin send break signal
+ * @brief uart_lin send wakeup signal
  *
  * @note The low-level length of the wakeup signal is defined as HPM_UART_LIN_WAKEUP_LENGTH
  *

@@ -23,4 +23,7 @@ hello_world示例工程展示了简单的串口输出及点灯实现功能。在
    hello world
 
 如果此时通过键盘手动输入"hello hpmicro"，串口终端会输出如下信息：
-> hello hpmicro
+
+.. code-block:: console
+
+   hello hpmicro

@@ -799,7 +799,8 @@ static inline void pwmv2_set_dead_area_hrpwm(PWMV2_Type *pwm_x, pwm_channel_t ch
 /**
  * @brief Check whether a CMP event is invalid for cross-period trigger, IRQ or DMA use
  *
- * This function detects unsupported cross-period compare events for CMP0~CMP15.
+ * On devices without the cross-period event fix, this function detects
+ * unsupported cross-period compare events for CMP0~CMP15.
  * These events should not be used as trigger output, compare IRQ or compare DMA
  * sources when the compare working value is greater than the related counter
  * reload working value.
@@ -811,6 +812,11 @@ static inline void pwmv2_set_dead_area_hrpwm(PWMV2_Type *pwm_x, pwm_channel_t ch
  */
 static inline bool pwmv2_is_cmp_cross_period_event_invalid(PWMV2_Type *pwm_x, uint8_t cmp_index)
 {
+#if defined(HPM_IP_FEATURE_PWMV2_CMP_EVENT_CROSS_PERIOD_FIX) && HPM_IP_FEATURE_PWMV2_CMP_EVENT_CROSS_PERIOD_FIX
+    (void)pwm_x;
+    (void)cmp_index;
+    return false;
+#else
     uint8_t counter_index;
 
     if (cmp_index >= PWM_CMP_UNABLE_OUTPUT_INDEX) {
@@ -824,13 +830,15 @@ static inline bool pwmv2_is_cmp_cross_period_event_invalid(PWMV2_Type *pwm_x, ui
 
     return PWMV2_CMP_VAL_WORK_VALUE_GET(pwm_x->CMP_VAL_WORK[cmp_index]) >
            PWMV2_CNT_RELOAD_WORK_VALUE_GET(pwm_x->CNT_RELOAD_WORK[counter_index]);
+#endif
 }
 
 /**
  * @brief Setting the comparator as an input to trigmux
  *
- * @warning Check the return value. status_invalid_argument means an unsupported
- *       cross-period trigger output is selected. Use CMP16~CMP23 for
+ * @warning On devices without the cross-period event fix, check the return value.
+ *       status_invalid_argument means an unsupported cross-period trigger output is
+ *       selected. Use CMP16~CMP23 for
  *       cross-period trigger output if the compare value is greater than the
  *       related counter reload value.
  *
@@ -1276,8 +1284,9 @@ static inline void pwmv2_clear_burstend__irq_status(PWMV2_Type *pwm_x, uint32_t 
 /**
  * @brief enable cmp irq
  *
- * @warning Check the return value. status_invalid_argument means an unsupported
- *       cross-period compare IRQ is selected. Use CMP16~CMP23 for
+ * @warning On devices without the cross-period event fix, check the return value.
+ *       status_invalid_argument means an unsupported cross-period compare IRQ is
+ *       selected. Use CMP16~CMP23 for
  *       cross-period compare IRQ if the compare value is greater than the
  *       related counter reload value.
  *
@@ -1430,8 +1439,9 @@ static inline void pwmv2_disable_burstend_irq(PWMV2_Type *pwm_x, pwm_counter_t c
 /**
  * @brief enable dma at compare point
  *
- * @warning Check the return value. status_invalid_argument means an unsupported
- *       cross-period DMA compare event is selected. Use CMP16~CMP23 for
+ * @warning On devices without the cross-period event fix, check the return value.
+ *       status_invalid_argument means an unsupported cross-period DMA compare event is
+ *       selected. Use CMP16~CMP23 for
  *       cross-period DMA compare event if the compare value is greater than the
  *       related counter reload value.
  *

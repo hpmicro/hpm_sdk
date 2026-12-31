@@ -98,7 +98,6 @@ void i2s_slave_config(uint32_t sample_rate, uint8_t audio_depth, uint8_t channel
     i2s_get_default_config(I2S_SLAVE, &i2s_config);
     i2s_config.tx_fifo_threshold = I2S_SLAVE_FIFO_THR;
     i2s_config.rx_fifo_threshold = I2S_SLAVE_FIFO_THR;
-    i2s_config.use_external_mclk = true;  /* Use external master clock */
     i2s_config.use_external_bclk = true;  /* Use external bit clock */
     i2s_config.use_external_fclk = true;  /* Use external frame clock */
     if (i2s_init(I2S_SLAVE, &i2s_config) != status_success) {

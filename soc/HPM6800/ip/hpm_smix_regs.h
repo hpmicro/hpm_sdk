@@ -10,58 +10,58 @@
 #define HPM_SMIX_H
 
 typedef struct {
-    __R  uint32_t DMAC_ID;                     /* 0x0: DMAC_ID Register */
-    __RW uint32_t DMAC_TC_ST;                  /* 0x4: Transfer Complete Status */
-    __RW uint32_t DMAC_ABRT_ST;                /* 0x8: Transfer Abort Status */
-    __RW uint32_t DMAC_ERR_ST;                 /* 0xC: Transfer Error Status */
-    __R  uint8_t  RESERVED0[16];               /* 0x10 - 0x1F: Reserved */
-    __RW uint32_t DMAC_CTRL;                   /* 0x20: Control Register */
-    __W  uint32_t DMAC_ABRT_CMD;               /* 0x24: Abort Command Register */
-    __R  uint8_t  RESERVED1[12];               /* 0x28 - 0x33: Reserved */
-    __RW uint32_t DMAC_CHEN;                   /* 0x34: Channel Enable Register */
-    __R  uint8_t  RESERVED2[8];                /* 0x38 - 0x3F: Reserved */
+    HPM_REG_RO uint32_t DMAC_ID;                     /* 0x0: DMAC_ID Register */
+    HPM_REG_RW uint32_t DMAC_TC_ST;                  /* 0x4: Transfer Complete Status */
+    HPM_REG_RW uint32_t DMAC_ABRT_ST;                /* 0x8: Transfer Abort Status */
+    HPM_REG_RW uint32_t DMAC_ERR_ST;                 /* 0xC: Transfer Error Status */
+    HPM_REG_RO uint8_t  RESERVED0[16];               /* 0x10 - 0x1F: Reserved */
+    HPM_REG_RW uint32_t DMAC_CTRL;                   /* 0x20: Control Register */
+    HPM_REG_WO uint32_t DMAC_ABRT_CMD;               /* 0x24: Abort Command Register */
+    HPM_REG_RO uint8_t  RESERVED1[12];               /* 0x28 - 0x33: Reserved */
+    HPM_REG_RW uint32_t DMAC_CHEN;                   /* 0x34: Channel Enable Register */
+    HPM_REG_RO uint8_t  RESERVED2[8];                /* 0x38 - 0x3F: Reserved */
     struct {
-        __RW uint32_t CTL;                     /* 0x40: Channel N Control Register */
-        __RW uint32_t BURST_COUNT;             /* 0x44: Channel N Source Total Beats Register */
-        __RW uint32_t SRCADDR;                 /* 0x48: Channel N Source Register */
-        __R  uint8_t  RESERVED0[4];            /* 0x4C - 0x4F: Reserved */
-        __RW uint32_t DSTADDR;                 /* 0x50: Channel N Destination Register */
-        __R  uint8_t  RESERVED1[4];            /* 0x54 - 0x57: Reserved */
-        __RW uint32_t LLP;                     /* 0x58: Channel N Linked List Pointer Register */
-        __R  uint8_t  RESERVED2[4];            /* 0x5C - 0x5F: Reserved */
+        HPM_REG_RW uint32_t CTL;                     /* 0x40: Channel N Control Register */
+        HPM_REG_RW uint32_t BURST_COUNT;             /* 0x44: Channel N Source Total Beats Register */
+        HPM_REG_RW uint32_t SRCADDR;                 /* 0x48: Channel N Source Register */
+        HPM_REG_RO uint8_t  RESERVED0[4];            /* 0x4C - 0x4F: Reserved */
+        HPM_REG_RW uint32_t DSTADDR;                 /* 0x50: Channel N Destination Register */
+        HPM_REG_RO uint8_t  RESERVED1[4];            /* 0x54 - 0x57: Reserved */
+        HPM_REG_RW uint32_t LLP;                     /* 0x58: Channel N Linked List Pointer Register */
+        HPM_REG_RO uint8_t  RESERVED2[4];            /* 0x5C - 0x5F: Reserved */
     } DMA_CH[26];
-    __R  uint8_t  RESERVED3[1152];             /* 0x380 - 0x7FF: Reserved */
-    __RW uint32_t CALSAT_ST;                   /* 0x800: SMIX Cal Saturation Status Register */
-    __RW uint32_t FDOT_DONE_ST;                /* 0x804: SMIX Fade-Out Done Status Register */
-    __R  uint32_t DATA_ST;                     /* 0x808: SMIX Data Status Register */
-    __R  uint8_t  RESERVED4[52];               /* 0x80C - 0x83F: Reserved */
+    HPM_REG_RO uint8_t  RESERVED3[1152];             /* 0x380 - 0x7FF: Reserved */
+    HPM_REG_RW uint32_t CALSAT_ST;                   /* 0x800: SMIX Cal Saturation Status Register */
+    HPM_REG_RW uint32_t FDOT_DONE_ST;                /* 0x804: SMIX Fade-Out Done Status Register */
+    HPM_REG_RO uint32_t DATA_ST;                     /* 0x808: SMIX Data Status Register */
+    HPM_REG_RO uint8_t  RESERVED4[52];               /* 0x80C - 0x83F: Reserved */
     struct {
-        __RW uint32_t CTRL;                    /* 0x840: SMIX Dstination N Control Register */
-        __RW uint32_t GAIN;                    /* 0x844: SMIX Dstination N Gain Register */
-        __RW uint32_t BUFSIZE;                 /* 0x848: SMIX Dstination N Max Index Register */
-        __RW uint32_t FADEIN;                  /* 0x84C: SMIX Dstination N Fade-In Configuration Register */
-        __RW uint32_t FADEOUT;                 /* 0x850: SMIX Dstination N Fade-Out Configuration Register */
-        __R  uint32_t ST;                      /* 0x854: SMIX Dstination N Status Register */
-        __R  uint32_t DATA;                    /* 0x858: SMIX Dstination N Data Out Register */
-        __R  uint8_t  RESERVED0[4];            /* 0x85C - 0x85F: Reserved */
-        __RW uint32_t SOURCE_EN;               /* 0x860: SMIX Dstination N Source Enable Register */
-        __RW uint32_t SOURCE_ACT;              /* 0x864: SMIX Dstination N Source Activation Register */
-        __RW uint32_t SOURCE_DEACT;            /* 0x868: SMIX Dstination N Source De-Activation Register */
-        __RW uint32_t SOURCE_FADEIN_CTRL;      /* 0x86C: SMIX Dstination N Source Fade-in Control Register */
-        __R  uint32_t DEACT_ST;                /* 0x870: SMIX Dstination N Source Deactivation Status Register */
-        __RW uint32_t SOURCE_MFADEOUT_CTRL;    /* 0x874: SMIX Dstination N Source Manual Fade-out Control Register */
-        __R  uint8_t  RESERVED1[8];            /* 0x878 - 0x87F: Reserved */
+        HPM_REG_RW uint32_t CTRL;                    /* 0x840: SMIX Dstination N Control Register */
+        HPM_REG_RW uint32_t GAIN;                    /* 0x844: SMIX Dstination N Gain Register */
+        HPM_REG_RW uint32_t BUFSIZE;                 /* 0x848: SMIX Dstination N Max Index Register */
+        HPM_REG_RW uint32_t FADEIN;                  /* 0x84C: SMIX Dstination N Fade-In Configuration Register */
+        HPM_REG_RW uint32_t FADEOUT;                 /* 0x850: SMIX Dstination N Fade-Out Configuration Register */
+        HPM_REG_RO uint32_t ST;                      /* 0x854: SMIX Dstination N Status Register */
+        HPM_REG_RO uint32_t DATA;                    /* 0x858: SMIX Dstination N Data Out Register */
+        HPM_REG_RO uint8_t  RESERVED0[4];            /* 0x85C - 0x85F: Reserved */
+        HPM_REG_RW uint32_t SOURCE_EN;               /* 0x860: SMIX Dstination N Source Enable Register */
+        HPM_REG_RW uint32_t SOURCE_ACT;              /* 0x864: SMIX Dstination N Source Activation Register */
+        HPM_REG_RW uint32_t SOURCE_DEACT;            /* 0x868: SMIX Dstination N Source De-Activation Register */
+        HPM_REG_RW uint32_t SOURCE_FADEIN_CTRL;      /* 0x86C: SMIX Dstination N Source Fade-in Control Register */
+        HPM_REG_RO uint32_t DEACT_ST;                /* 0x870: SMIX Dstination N Source Deactivation Status Register */
+        HPM_REG_RW uint32_t SOURCE_MFADEOUT_CTRL;    /* 0x874: SMIX Dstination N Source Manual Fade-out Control Register */
+        HPM_REG_RO uint8_t  RESERVED1[8];            /* 0x878 - 0x87F: Reserved */
     } DST_CH[2];
-    __R  uint8_t  RESERVED5[64];               /* 0x8C0 - 0x8FF: Reserved */
+    HPM_REG_RO uint8_t  RESERVED5[64];               /* 0x8C0 - 0x8FF: Reserved */
     struct {
-        __RW uint32_t CTRL;                    /* 0x900: SMIX Source N Control Register */
-        __RW uint32_t GAIN;                    /* 0x904: SMIX Source N Gain Register */
-        __RW uint32_t FADEIN;                  /* 0x908: SMIX Source N Fade-in Control Register */
-        __RW uint32_t FADEOUT;                 /* 0x90C: SMIX Source N Fade-out Control Register */
-        __RW uint32_t BUFSIZE;                 /* 0x910: SMIX Source N Buffer Size Register */
-        __RW uint32_t ST;                      /* 0x914: SMIX Source N Status Register */
-        __W  uint32_t DATA;                    /* 0x918: SMIX Source N Data Input Register */
-        __R  uint8_t  RESERVED0[4];            /* 0x91C - 0x91F: Reserved */
+        HPM_REG_RW uint32_t CTRL;                    /* 0x900: SMIX Source N Control Register */
+        HPM_REG_RW uint32_t GAIN;                    /* 0x904: SMIX Source N Gain Register */
+        HPM_REG_RW uint32_t FADEIN;                  /* 0x908: SMIX Source N Fade-in Control Register */
+        HPM_REG_RW uint32_t FADEOUT;                 /* 0x90C: SMIX Source N Fade-out Control Register */
+        HPM_REG_RW uint32_t BUFSIZE;                 /* 0x910: SMIX Source N Buffer Size Register */
+        HPM_REG_RW uint32_t ST;                      /* 0x914: SMIX Source N Status Register */
+        HPM_REG_WO uint32_t DATA;                    /* 0x918: SMIX Source N Data Input Register */
+        HPM_REG_RO uint8_t  RESERVED0[4];            /* 0x91C - 0x91F: Reserved */
     } SOURCE_CH[14];
 } SMIX_Type;
 

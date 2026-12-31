@@ -6,8 +6,6 @@
  */
 
 #include "board.h"
-#include "common_lwip.h"
-#include "netconf.h"
 #include "timer.h"
 #include "common_def.h"
 #include "network.h"
@@ -57,7 +55,7 @@ int main(void)
     agile_modbus_set_slave(ctx, 1);
 
     while (1) {
-        enet_common_handler(&gnetif);
+        hpm_lwip_enet_event_handle_loop();
         if (time_flag == true) {
             time_flag = false;
             if (!tcp_client_connect_state()) {
@@ -130,7 +128,7 @@ static int modbus_master_process(uint8_t *status)
             printf("recv slave msg len:%d\n", recv_len);
             printf("Hold Registers[0~%d]:", HOLD_REGISTERS_COUNT - 1);
             for (uint32_t i = 0; i < HOLD_REGISTERS_COUNT; i++) {
-                printf("0x%04X ", i, hold_register[i]);
+                printf("0x%04X ", hold_register[i]);
             }
             printf("\r\n\r\n");
             (*status) = send_start;

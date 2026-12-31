@@ -10,7 +10,7 @@
 #define HPM_DMAMUX_H
 
 typedef struct {
-    __W  uint32_t MUXCFG[64];                  /* 0x0 - 0xFC: HDMA MUX0 Configuration */
+    HPM_REG_WO uint32_t MUXCFG[64];                  /* 0x0 - 0xFC: HDMA MUX0 Configuration */
 } DMAMUX_Type;
 
 

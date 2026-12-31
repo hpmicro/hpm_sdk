@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 HPMicro
+ * Copyright (c) 2024-2026 HPMicro
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -18,11 +18,11 @@
 #include "hpm_misc.h"
 #include "hpm_l1c_drv.h"
 
-#ifndef USE_I2C_DMA_MGR
-#define USE_I2C_DMA_MGR      (0U)
+#ifndef I2C_USE_DMA_MGR
+#define I2C_USE_DMA_MGR      (0U)
 #endif
 
-#if USE_I2C_DMA_MGR
+#if I2C_USE_DMA_MGR
 #include "hpm_dma_mgr.h"
 typedef void (*hpm_i2c_dma_complete_cb)(uint32_t channel);
 #endif
@@ -140,7 +140,7 @@ hpm_stat_t hpm_i2c_master_addr_write_blocking(hpm_i2c_context_t *context, const 
  * @param [in] device_address Address of the I2C slave device (7-bit or 10-bit address, depending on the hardware).
  * @param [in] addr Internal address within the slave device to read from (can be a register or memory address).
  * @param [in] addr_size Size of the address in bytes, indicating the number of bits in the address.
- * @param [in] buf Pointer to the buffer where the read data will be stored.
+ * @param [out] buf Pointer to the buffer where the read data will be stored.
  * @param [in] buf_size Number of bytes to read.
  * @param [in] timeout Timeout value in milliseconds. If the read operation does not complete within this time, the function returns a timeout error.
  * @retval hpm_stat_t Operation status, indicating success or error codes
@@ -175,7 +175,7 @@ hpm_stat_t hpm_i2c_master_write_blocking(hpm_i2c_context_t *context, uint16_t de
  *
  * @param [in] context A pointer to the struct of "hpm_i2c_context_t"
  * @param [in] device_address Address of the I2C slave device (7-bit or 10-bit address, depending on the hardware)
- * @param [in] buf Pointer to the buffer where the read data will be stored
+ * @param [out] buf Pointer to the buffer where the read data will be stored
  * @param [in] size Number of bytes to read
  * @param [in] timeout Timeout for the operation in milliseconds
  * @retval hpm_stat_t Operation status, indicating success or error codes
@@ -190,8 +190,8 @@ hpm_stat_t hpm_i2c_master_read_blocking(hpm_i2c_context_t *context, const uint16
  * It waits until all data is successfully written or an error occurs, or the specified timeout is exceeded.
  *
  * @param [in] context A pointer to the struct of "hpm_i2c_context_t"
- * @param [in] buf Pointer to the buffer where received data will be stored
- * @param [in] size Number of bytes to receive
+ * @param [in] buf Pointer to the data buffer to transmit to the master
+ * @param [in] size Number of bytes to transmit
  * @param [in] timeout Timeout value for the operation; if the operation does not complete within this time, the function returns a timeout error
  * @retval hpm_stat_t Operation status, indicating success or error codes
  */
@@ -200,11 +200,11 @@ hpm_stat_t hpm_i2c_slave_write_blocking(hpm_i2c_context_t *context, uint8_t *buf
 /**
  * @brief I2C slave read operation in blocking mode.
  *
- * This function reads data from the I2C slave device using the specified I2C interface in a blocking mode.
+ * This function receives data from the I2C master using the specified I2C interface in blocking mode.
  *
  * @param [in] context A pointer to the struct of "hpm_i2c_context_t"
- * @param [in] buf Pointer to the buffer where the read data will be stored.
- * @param [in] size Number of bytes to read from the I2C slave device.
+ * @param [out] buf Pointer to the buffer where the read data will be stored.
+ * @param [in] size Number of bytes to receive from the I2C master.
  * @param [in] timeout Timeout value in milliseconds for the read operation. If the read operation does not complete within this time, it will be terminated.
  * @retval hpm_stat_t Operation status, indicating success or error codes
  */
@@ -227,7 +227,7 @@ hpm_stat_t hpm_i2c_slave_read_blocking(hpm_i2c_context_t *context, uint8_t *buf,
 hpm_stat_t hpm_i2c_master_seq_transfer_blocking(hpm_i2c_context_t *context, uint16_t device_address, uint8_t flags,
                                                 uint8_t *buf, uint32_t size, uint32_t timeout);
 
-#if USE_I2C_DMA_MGR
+#if I2C_USE_DMA_MGR
 /**
  * @brief Install I2C DMA transfer complete callback function
  *
@@ -268,7 +268,7 @@ hpm_stat_t hpm_i2c_master_addr_write_nonblocking(hpm_i2c_context_t *context, con
  * @param [in] device_address Address of the I2C slave device (7-bit or 10-bit address, depending on the hardware).
  * @param [in] addr Internal address within the slave device to read from (can be a register or memory address).
  * @param [in] addr_size Size of the address in bytes, indicating the number of bits in the address.
- * @param [in] buf Pointer to the buffer where the read data will be stored.
+ * @param [out] buf Pointer to the buffer where the read data will be stored.
  * @param [in] buf_size Number of bytes to read.
  * @retval hpm_stat_t Operation status, indicating success or error codes
  */
@@ -298,7 +298,7 @@ hpm_stat_t hpm_i2c_master_write_nonblocking(hpm_i2c_context_t *context, uint16_t
  *
  * @param [in] context A pointer to the struct of "hpm_i2c_context_t"
  * @param [in] device_address Address of the I2C slave device (7-bit or 10-bit address, depending on the hardware)
- * @param [in] buf Pointer to the buffer where the read data will be stored
+ * @param [out] buf Pointer to the buffer where the read data will be stored
  * @param [in] size Number of bytes to read
  * @retval hpm_stat_t Operation status, indicating success or error codes
  */
@@ -306,25 +306,25 @@ hpm_stat_t hpm_i2c_master_read_nonblocking(hpm_i2c_context_t *context, const uin
                            uint8_t *buf, const uint32_t size);
 
 /**
- * @brief I2C slave write operation in non-blocking mode
+ * @brief I2C slave read operation in non-blocking mode
  *
- * This function handles the write operation for an I2C slave in a non-blocking manner
+ * This function starts receiving data from the I2C master using DMA
  *
  * @param [in] context A pointer to the struct of "hpm_i2c_context_t"
- * @param [in] buf Pointer to the buffer where received data will be stored
+ * @param [out] buf Pointer to the buffer where received data will be stored
  * @param [in] size Number of bytes to receive
  * @retval hpm_stat_t Operation status, indicating success or error codes
  */
 hpm_stat_t hpm_i2c_slave_read_nonblocking(hpm_i2c_context_t *context, uint8_t *buf, uint32_t size);
 
 /**
- * @brief I2C slave read operation in non-blocking mode.
+ * @brief I2C slave write operation in non-blocking mode.
  *
- * This function reads data from the I2C slave device using the specified I2C interface in a non-blocking mode.
+ * This function starts transmitting data to the I2C master using DMA.
  *
  * @param [in] context A pointer to the struct of "hpm_i2c_context_t"
- * @param [in] buf Pointer to the buffer where the read data will be stored.
- * @param [in] size Number of bytes to read from the I2C slave device.
+ * @param [in] buf Pointer to the data buffer to transmit to the master.
+ * @param [in] size Number of bytes to transmit to the I2C master.
  * @retval hpm_stat_t Operation status, indicating success or error codes
  */
 hpm_stat_t hpm_i2c_slave_write_nonblocking(hpm_i2c_context_t *context, uint8_t *buf, uint32_t size);
