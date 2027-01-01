@@ -510,9 +510,9 @@ hpm_mcl_stat_t hpm_mcl_delta_pid(float setpoint, float feedback, mcl_control_pid
         pid_x->cfg.kd * (err - 2.0f * pid_x->error_n1 + pid_x->error_n2);
     /* Accumulate the integral term to eliminate steady-state error. */
     val += pid_x->integral;
-    pid_x->integral = val;
     /* Limit the output value to ensure it does not exceed the configured output range. */
     MCL_VALUE_LIMIT(val, pid_x->cfg.output_min, pid_x->cfg.output_max);
+    pid_x->integral = val;
 
     /* Update the error values for the next computation.
      * NOTE: shift in this order so error_n2 holds the previous error_n1 value;
